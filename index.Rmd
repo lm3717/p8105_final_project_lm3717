@@ -1,0 +1,11 @@
+---
+title: "Main page"
+output: 
+  html_document:
+    toc: true
+    toc_float: true
+---
+
+
+
+Here is the main page for the project
