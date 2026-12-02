@@ -1,0 +1,30 @@
+name: "nyc_quality_of_life"
+output_dir: "docs"
+
+navbar:
+  title: "NYC Quality of Life"
+  left:
+    - text: "Home"
+      href: index.html
+    - text: "Data"
+      href: data_sources.html
+    - text: "311 Complaints"
+      href: 311_eda.html
+    - text: "Housing"
+      href: housing_violations.html
+    - text: "Transportation"
+      href: transportation_eda.html
+    - text: "Integrated Analysis"
+      href: integrated_analysis.html
+    - text: "Conclusions"
+      href: conclusions.html
+  right:
+    - icon: fa-github
+      href: https://github.com/lm3717/p8105_final_project_lm3717
+
+output:
+  html_document:
+    theme: flatly
+    toc: true
+    toc_float: true
+    code_folding: hide
