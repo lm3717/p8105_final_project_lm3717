@@ -1,0 +1,29 @@
+name: "nyc-quality-of-life"
+output_dir: "docs"
+
+navbar:
+  title: "NYC Quality of Life"
+  left:
+    - text: "Home"
+      href: index.html
+    - text: "Data"
+      href: data.html
+    - text: "Exploratory Data Analysis"
+      href: eda.html
+    - text: "Additional Analysis"
+      href: additional_analysis.html
+    - text: "So What?"
+      href: conclusions.html
+    - text: "Report"
+      href: final_report.html
+    - text: "Screencast"
+      href: screencast.html
+  right:
+    - icon: fa-github
+      href: https://github.com/lm3717/p8105_final_project_lm3717
+
+output:
+  html_document:
+    theme: journal
+    toc: true
+    toc_float: true
