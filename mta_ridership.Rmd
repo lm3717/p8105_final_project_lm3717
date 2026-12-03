@@ -1,20 +1,22 @@
 ---
 title: "MTA Ridership"
 output: github_document
-date: "2026-11-23"
 ---
 
 ```{r message=FALSE}
 library(tidyverse)
 ```
 
-Loading in data:
+## Daily ridership counts data
+
+A broad dataset showing daily bus and subway ridership across both years. Subway ridership is consistently higher than bus ridership.
+
 * Cleaning names
 * Cutting it down to only bus and subway modes of transportation
-* Filtering to January through October 2025 and 2026
+* Filtering to January through November 15th 2025 and 2026
 
 ```{r}
-ridership_df = 
+citywide_df = 
   read_csv("data/MTA_Daily_Ridership_and_Traffic.csv") |>
   janitor::clean_names() |>
   mutate(
@@ -24,13 +26,53 @@ ridership_df =
   filter(
     mode %in% c("Bus", "Subway"),
     year(date) %in% c(2025, 2026),
-    month(date) <= 10
+    format(date, "%m-%d") <= "11-15"
   )
 ```
 
+```{r}
+citywide_df |>
+  ggplot(aes(x = date, y = count / 1000000, color = mode)) +
+  geom_line() +
+  facet_wrap(~ year(date), ncol = 1, scales = "free_x") +
+  labs(x = "Date", y = "Daily ridership (millions)", color = "Mode")
+```
 
+## Subway ridership by borough data
 
+A larger dataset delving deeper into subway usage. Hourly ridership is summed into daily totals for each borough, then averaged by month so 2025 and 2026 can be compared side by side.
 
+* Pulled from NY Open Data using a URL
+* Adding hourly ridership into daily totals by borough
+* Filtering to January through November 15th 2025 and 2026
 
+```{r cache = TRUE}
+url_mta = paste0(
+  "https://data.ny.gov/resource/5wq4-mkjj.csv?",
+  "$select=date_trunc_ymd(transit_timestamp) AS date, borough, sum(ridership) AS ridership",
+  "&$where=(transit_timestamp between '2025-01-01T00:00:00' and '2025-11-15T23:59:59')",
+  " or (transit_timestamp between '2026-01-01T00:00:00' and '2026-11-15T23:59:59')",
+  "&$group=date, borough",
+  "&$order=date, borough",
+  "&$limit=50000"
+) |>
+  URLencode()
 
+subway_boro_df = read_csv(url_mta)
+```
+
+```{r}
+subway_boro_df |>
+  mutate(
+    year  = factor(year(date)),
+    month = month(date, label = TRUE)
+  ) |>
+  group_by(borough, year, month) |>
+  summarize(ridership = mean(ridership), .groups = "drop") |>
+  ggplot(aes(x = month, y = ridership / 1000, color = year, group = year)) +
+  geom_line() +
+  facet_wrap(~ borough, scales = "free_y", ncol = 2) +
+  labs(x = "Month", y = "Average daily ridership (thousands)", color = "Year") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
 
