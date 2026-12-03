@@ -1,0 +1,40 @@
+---
+title: "Unemployment"
+author: "Yiman Rui"
+date: "2026-12-01"
+output: github_document
+---
+
+```{r}
+library(tidyverse)
+library(lubridate)
+```
+```{r}
+unemployment_df =
+  read_tsv(
+    "data/unemployment.csv",
+    locale = locale(encoding = "UTF-16LE"),
+    col_types = cols(.default = col_character())
+  ) |>
+  janitor::clean_names() |>
+  mutate(
+    year = as.integer(year),
+    month_num = match(month, month.name),
+    date = make_date(year, month_num, 1),
+    across(
+      c(employed, unemployed, labor_force,
+        unemployment_rate),
+      parse_number
+    ),
+    administration = if_else(
+      year >= 2026,
+      "Mamdani", "Pre-Mamdani"
+    ),
+    month = factor(month, levels = month.name)
+  ) |>
+  select(-area_name, -adjusted) |>
+  arrange(date)
+
+unemployment_df
+```
+

@@ -127,15 +127,6 @@ This data contains 6(?) boroughs, 13 complaint types, and 1946533 total complain
 
 Saving this CSV to github
 
-```{r}
-dir.create("data", showWarnings = FALSE)
-
-write_csv(
-  quality_of_life_clean,
-  "data/nyc_311_quality_of_life_2025_2026.csv"
-)
-```
-
 
 
 

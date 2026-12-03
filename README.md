@@ -14,6 +14,6 @@ Housing Violations: https://data.cityofnewyork.us/Housing-Development/Housing-Ma
 
 Daily MTA Ridership: https://data.ny.gov/Transportation/MTA-Daily-Ridership-and-Traffic-Beginning-2020/sayj-mze2/about_data
 
-Unemployment data: https://dol.ny.gov/local-area-unemployment-statistics?utm_source=chatgpt.com 
+Unemployment data: https://dol.ny.gov/local-area-unemployment-statistics
 
 Park Accessibility: https://data.cityofnewyork.us/dataset/Walk-to-a-Park-Service-Area-for-CEQR-Open-Space-As/k66c-pzws/data_preview
