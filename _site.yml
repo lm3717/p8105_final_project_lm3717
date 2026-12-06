@@ -19,6 +19,8 @@ navbar:
     - text: "Screencast"
       href: screencast.html
   right:
+    - text: Authors
+      href: authors.html
     - icon: fa-github
       href: https://github.com/lm3717/p8105_final_project_lm3717
 
