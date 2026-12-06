@@ -316,7 +316,7 @@ div.tocify {
         <span class="icon-bar"></span>
         <span class="icon-bar"></span>
       </button>
-      <a class="navbar-brand" href="index.html">NYC Quality of Life</a>
+      <a class="navbar-brand" href="index.html">P8105 Final Project</a>
     </div>
     <div id="navbar" class="navbar-collapse collapse">
       <ul class="nav navbar-nav">
@@ -333,17 +333,26 @@ div.tocify {
   <a href="additional_analysis.html">Additional Analysis</a>
 </li>
 <li>
-  <a href="conclusions.html">So What?</a>
+  <a href="conclusions.html">Discussion</a>
 </li>
 <li>
   <a href="final_report.html">Report</a>
 </li>
-<li>
-  <a href="screencast.html">Screencast</a>
-</li>
       </ul>
       <ul class="nav navbar-nav navbar-right">
         <li>
+  <a href="authors.html">
+    <span class="fa fa-people-group"></span>
+     
+  </a>
+</li>
+<li>
+  <a href="screencast.html">
+    <span class="fa fa-desktop"></span>
+     
+  </a>
+</li>
+<li>
   <a href="https://github.com/lm3717/p8105_final_project_lm3717">
     <span class="fa fa-github"></span>
      
@@ -363,7 +372,108 @@ div.tocify {
 </div>
 
 
-<p>Here, we delve deeper into some topics of interest.</p>
+<div id="everyone-pick-1-or-2-additional-analyses-for-their-data-or-idk"
+class="section level1">
+<h1>EVERYONE PICK 1 OR 2 ADDITIONAL ANALYSES FOR THEIR DATA?? OR
+IDK</h1>
+<div id="overview" class="section level2">
+<h2>Overview</h2>
+<p>Building upon our exploratory data analysis, we conduct additional
+statistical analyses to investigate changes in selected indicators of
+quality of life across New York City between 2025 and 2026. These
+analyses aim to quantify observed differences, assess statistical
+significance, and investigate potential explanations for emerging
+trends.</p>
+</div>
+<div id="housing-maintenance-code-violations" class="section level2">
+<h2>Housing Maintenance Code Violations</h2>
+</div>
+<div id="service-requests" class="section level2">
+<h2>311 Service Requests</h2>
+<div id="changes-in-the-composition-of-neighborhood-concerns"
+class="section level4">
+<h4>Changes in the Composition of Neighborhood Concerns</h4>
+<p>While our exploratory analysis identified changes in the overall
+volume of 311 service requests, we also investigate whether the relative
+composition of neighborhood concerns has changed between 2025 and 2026.
+A chi-square test of independence is used to assess the association
+between complaint type and year, followed by Cramér’s V to quantify the
+strength of this association. Standardized residuals are examined to
+identify which complaint categories contribute most substantially to the
+observed differences.</p>
+<table>
+<caption>Chi-square test of independence between complaint type and
+year.</caption>
+<thead>
+<tr class="header">
+<th align="left">Statistic</th>
+<th align="right">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Chi-square statistic</td>
+<td align="right">43,343.50</td>
+</tr>
+<tr class="even">
+<td align="left">Degrees of freedom</td>
+<td align="right">12</td>
+</tr>
+<tr class="odd">
+<td align="left">P-value</td>
+<td align="right">&lt;0.001</td>
+</tr>
+<tr class="even">
+<td align="left">Cramér’s V</td>
+<td align="right">0.1553</td>
+</tr>
+<tr class="odd">
+<td align="left">Total service requests</td>
+<td align="right">1,798,193</td>
+</tr>
+</tbody>
+</table>
+<p><img src="additional_analysis_files/figure-html/complaint_residual_plot-1.png" alt="" width="864" /></p>
+<p>The chi-square test reveals a statistically significant association
+between complaint type and year (χ² = 43,343.50, df = 12, p &lt; 0.001).
+However, Cramér’s V of 0.1553 suggests a relatively modest association.
+Water Maintenance and Street Condition are the most overrepresented
+categories in 2026, while residential noise is the most
+underrepresented. Given the large number of service requests and
+potential dependence between repeated complaints, these results should
+be interpreted cautiously. The substantial deviation in Water
+Maintenance motivates further investigation into potential changes in
+complaint classification.</p>
+</div>
+<div id="investigating-potential-complaint-reclassification"
+class="section level4">
+<h4>Investigating Potential Complaint Reclassification</h4>
+<p>To investigate whether the increase in Water Maintenance requests
+reflects changes in infrastructure conditions or administrative
+classification, we examine monthly trends across four related complaint
+categories: Water Maintenance, Water System, Sewer Maintenance, and
+Sewer.</p>
+<p><img src="additional_analysis_files/figure-html/water_category_trends-1.png" alt="" width="960" /></p>
+<p>Beginning in July 2026, Water Maintenance and Sewer Maintenance
+requests increase sharply, while the original Water System and Sewer
+categories cease appearing in August. This simultaneous transition is
+consistent with a potential administrative reclassification of service
+requests. Although this explanation remains unconfirmed, the pattern
+highlights how classification changes may influence year-over-year
+comparisons and supports our decision to conduct a sensitivity analysis
+excluding Water Maintenance in our exploratory analysis.</p>
+</div>
+</div>
+<div id="mta-daily-ridership-and-traffic" class="section level2">
+<h2>MTA Daily Ridership and Traffic</h2>
+</div>
+<div id="local-area-unemployment-statistics" class="section level2">
+<h2>Local Area Unemployment Statistics</h2>
+</div>
+<div id="park-accessibility" class="section level2">
+<h2>Park Accessibility</h2>
+</div>
+</div>
 
 
 

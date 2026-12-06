@@ -6,4 +6,36 @@ output:
     toc_float: true
 ---
 
-Here's a screencast with voiceover detailing our website's features.
+# Screencast
+
+*Video coming soon.*
+
+## Introduction 
+
+- Introduce our project and central research question.
+- Explain our motivation for examining NYC quality of life during Mamdani's first year in office.
+
+## Data and Approach 
+
+- Briefly introduce our five datasets.
+- Explain our comparison of equivalent periods in 2025 and 2026.
+
+## Key Findings 
+
+- Housing Maintenance Code Violations
+- 311 Service Requests
+- MTA Daily Ridership and Traffic
+- Local Area Unemployment Statistics
+- Park Accessibility
+
+Highlight one compelling finding from each dataset, supported by selected visualizations.
+
+## Discussion 
+
+- Synthesize findings across datasets.
+- Discuss broader implications for NYC residents.
+- Acknowledge key limitations and distinguish association from causation.
+
+## Closing 
+
+- Deliver our central takeaway.

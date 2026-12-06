@@ -1,15 +1,23 @@
 ---
-title: "So What?"
+title: "Discussion"
 output: 
   html_document:
     toc: true
     toc_float: true
 ---
 
-In our analysis of NYC, we explored a broad range of public data sources, from housing violations to unemployment status. Here, we will utilize the results from our analyses to draw conclusions on New York before and during Mamdani's time as Mayor. 
+# Overview
 
-# Conclusion 1
+Quality of life in New York City is shaped by a complex interaction of housing conditions, neighborhood environments, transportation, economic opportunities, and access to public spaces. Our analysis brings together these dimensions to better understand how the experiences of NYC residents have changed between 2025 and 2026.
 
-# Conclusion 2
+Rather than evaluating individual indicators in isolation, we synthesize our findings to identify broader patterns, geographic disparities, and areas of continued concern during Mamdani's first year in office.
 
-# Conclusion 3
+# Key Findings
+
+# Geographic Disparities
+
+# Implications for NYC Residents
+
+# Limitations and Future Directions
+
+# Final Takeaways

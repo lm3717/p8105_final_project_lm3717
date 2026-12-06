@@ -12,13 +12,13 @@ navbar:
       href: eda.html
     - text: "Additional Analysis"
       href: additional_analysis.html
-    - text: "So What?"
+    - text: "Discussion"
       href: conclusions.html
     - text: "Report"
       href: final_report.html
 
   right:
-    - text: "Authors"
+    - icon: fa-people-group
       href: authors.html
     - icon: fa-desktop
       href: screencast.html
