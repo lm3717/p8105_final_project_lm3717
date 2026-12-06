@@ -76,3 +76,22 @@ subway_boro_df |>
   theme(axis.text.x = element_text(angle = 45, hjust = 1))
 ```
 
+```{r cache = TRUE}
+url_fare = paste0(
+  "https://data.ny.gov/resource/5wq4-mkjj.csv?",
+  "$select=date_trunc_ym(transit_timestamp) AS month, fare_class_category, sum(ridership) AS ridership",
+  "&$where=(transit_timestamp between '2025-01-01T00:00:00' and '2025-11-15T23:59:59')",
+  " or (transit_timestamp between '2026-01-01T00:00:00' and '2026-11-15T23:59:59')",
+  "&$group=month, fare_class_category",
+  "&$limit=50000"
+) |>
+  URLencode()
+
+fare_df = read_csv(url_fare)
+```
+
+```{r}
+write_csv(citywide_df, "data/mta_citywide_clean.csv")
+write_csv(subway_boro_df, "data/mta_subway_boro_clean.csv")
+write_csv(fare_df, "data/mta_fare_clean.csv")
+```

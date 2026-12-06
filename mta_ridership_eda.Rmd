@@ -1,0 +1,159 @@
+---
+title: "MTA Ridership EDA"
+output: github_document
+---
+
+```{r message=FALSE}
+library(tidyverse)
+
+knicks = c("#F58426", "#006BB6", "#BEC0C2", "#1D428A", "#FFB570")
+
+options(
+  ggplot2.discrete.colour = knicks,
+  ggplot2.discrete.fill   = knicks
+)
+
+theme_set(theme_minimal())
+```
+
+Loading the cleaned datasets created in the original MTA Ridership Rmd. 
+
+```{r message=FALSE}
+citywide_df = read_csv("data/mta_citywide_clean.csv")
+subway_boro_df = read_csv("data/mta_subway_boro_clean.csv")
+```
+
+## Percent change in subway ridership by borough
+
+Comparing average daily subway ridership in 2026 to 2025 for each borough.
+
+```{r}
+subway_boro_df |>
+  mutate(year = year(date)) |>
+  group_by(borough, year) |>
+  summarize(avg = mean(ridership), .groups = "drop") |>
+  pivot_wider(names_from = year, values_from = avg) |>
+  mutate(
+    pct_change = (`2026` - `2025`) / `2025` * 100,
+    direction  = if_else(pct_change > 0, "Increase", "Decrease")
+  ) |>
+  ggplot(aes(x = reorder(borough, pct_change), y = pct_change, fill = direction)) +
+  geom_col() +
+  geom_hline(yintercept = 0) +
+  coord_flip() +
+  labs(x = "Borough", y = "% change in average daily ridership (2025 to 2026)", fill = "")
+```
+
+From 2025 to 2026, there was an increase in daily subway ridership for all NYC boroughs except for the Bronx, which showed a decrease of about 1.5%. 
+
+## Bus vs subway: monthly change from 2025 to 2026
+
+Checking whether bus and subway ridership changed differently in 2026. The dashed line marks no change.
+
+```{r}
+citywide_df |>
+  mutate(year = year(date), month = month(date, label = TRUE)) |>
+  group_by(mode, year, month) |>
+  summarize(avg = mean(count), .groups = "drop") |>
+  pivot_wider(names_from = year, values_from = avg) |>
+  mutate(pct_change = (`2026` - `2025`) / `2025` * 100) |>
+  ggplot(aes(x = month, y = pct_change, color = mode, group = mode)) +
+  geom_line(linewidth = 1) +
+  geom_hline(yintercept = 0, linetype = "dashed") +
+  labs(x = "Month", y = "% change from 2025", color = "Mode")
+```
+
+Subway ridership was slightly above 2025 most of the year. Bus ridership was 5–15% below 2025 through September, then returned to around 2025 levels in October and November.
+
+## Weekday vs weekend ridership by borough
+
+Separating commuting (weekday) from leisure (weekend) travel.
+
+```{r}
+subway_boro_df |>
+  mutate(
+    year = year(date),
+    day_type = if_else(wday(date) %in% c(1, 7), "Weekend", "Weekday")
+  ) |>
+  group_by(borough, day_type, year) |>
+  summarize(avg = mean(ridership), .groups = "drop") |>
+  pivot_wider(names_from = year, values_from = avg) |>
+  mutate(pct_change = (`2026` - `2025`) / `2025` * 100) |>
+  ggplot(aes(x = borough, y = pct_change, fill = day_type)) +
+  geom_col(position = "dodge") +
+  geom_hline(yintercept = 0) +
+  labs(x = "Borough", y = "% change from 2025 to 2026", fill = "")
+```
+
+Manhattan, Queens, and Staten Island all had larger ridership changes on the weekends as compared to weekdays. Brooklyn had a slightly higher change for weekdays. Overall, every borough but the Bronx experienced an increase in subway ridership from 2025 to 2026.
+
+## Percent change by borough and month
+
+Each square shows how much a borough's average daily subway ridership changed from 2025 to 2026 in that month. Blue is an increase, orange is a decrease.
+
+```{r}
+subway_boro_df |>
+  mutate(year = year(date), month = month(date, label = TRUE)) |>
+  group_by(borough, year, month) |>
+  summarize(avg = mean(ridership), .groups = "drop") |>
+  pivot_wider(names_from = year, values_from = avg) |>
+  mutate(pct_change = (`2026` - `2025`) / `2025` * 100) |>
+  ggplot(aes(x = month, y = borough, fill = pct_change)) +
+  geom_tile(color = "white") +
+  scale_fill_gradient2(low = "#F58426", mid = "white", high = "#006BB6", midpoint = 0) +
+  labs(x = "Month", y = "Borough", fill = "% change")
+```
+
+March and June showed consistent increases in every borough. Manhattan and Brooklyn also increased in almost every month, with little change by November. Staten Island had the largest single-month increase (about 15% in October) but declined slightly in January and February. The Bronx declined in most months, with the most significant in September, and Queens was mixed, with small declines in late summer and fall.
+
+## Average subway ridership by day of week
+
+Comparing average total subway ridership on each day of the week in 2025 and 2026.
+
+```{r}
+subway_boro_df |>
+  group_by(date) |>
+  summarize(total = sum(ridership)) |>
+  mutate(
+    year = factor(year(date)),
+    weekday = wday(date, label = TRUE)
+  ) |>
+  group_by(year, weekday) |>
+  summarize(avg = mean(total) / 1000000, .groups = "drop") |>
+  ggplot(aes(x = weekday, y = avg, fill = year)) +
+  geom_col(position = "dodge") +
+  labs(x = "Day of week", y = "Average daily subway ridership (millions)", fill = "Year")
+```
+
+Average subway ridership was higher in 2026 than in 2025 on every day of the week except Monday, which stayed about the same. Ridership peaked in the middle of the week (Tuesday through Thursday with about 4.3 million riders per day in 2026) and was lowest on Sundays (about 2.2 million). Saturday and the middle of the week saw the largest increases.
+
+## Subway ridership by fare type
+
+Pulling monthly subway ridership by fare type (for example Fair Fares, students and seniors) from NY Open Data to see which groups changed most.
+
+```{r cache = TRUE}
+fare_df = read_csv("data/mta_fare_clean.csv")
+```
+
+```{r}
+fare_df |>
+  mutate(
+    year = year(month),
+    rider_group = str_remove(fare_class_category, "^(OMNY|Metrocard) - "),
+    rider_group = if_else(str_detect(rider_group, "Unlimited"), "Full Fare", rider_group)
+  ) |>
+  group_by(rider_group, year) |>
+  summarize(total = sum(ridership), .groups = "drop") |>
+  pivot_wider(names_from = year, values_from = total) |>
+  mutate(
+    pct_change = (`2026` - `2025`) / `2025` * 100,
+    direction  = if_else(pct_change > 0, "Increase", "Decrease")
+  ) |>
+  ggplot(aes(x = reorder(rider_group, pct_change), y = pct_change, fill = direction)) +
+  geom_col() +
+  geom_hline(yintercept = 0) +
+  coord_flip() +
+  labs(x = "Rider group", y = "% change in ridership (2025 to 2026)", fill = "")
+```
+
+Ridership grew most among reduced-fare riders: seniors and people with disabilities (about 22%) and Fair Fares users (about 16%). Full-fare ridership increased only slightly (about 2%). Student ridership decreased slightly (about 3%), while the "Other" category had the largest decrease (about 14%).
