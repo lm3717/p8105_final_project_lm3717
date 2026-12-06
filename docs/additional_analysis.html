@@ -333,7 +333,7 @@ div.tocify {
   <a href="additional_analysis.html">Additional Analysis</a>
 </li>
 <li>
-  <a href="conclusions.html">So What?</a>
+  <a href="conclusions.html">Discussion</a>
 </li>
 <li>
   <a href="final_report.html">Report</a>
@@ -341,7 +341,10 @@ div.tocify {
       </ul>
       <ul class="nav navbar-nav navbar-right">
         <li>
-  <a href="authors.html">Authors</a>
+  <a href="authors.html">
+    <span class="fa fa-people-group"></span>
+     
+  </a>
 </li>
 <li>
   <a href="screencast.html">
@@ -369,145 +372,107 @@ div.tocify {
 </div>
 
 
-<p>Here, we delve deeper into some topics of interest.</p>
-<div id="housing-maintenance-code-violations" class="section level1">
-<h1>Housing Maintenance Code Violations</h1>
-<p>For some additional analysis, we can investigate which subgroups of
-our data were positively or negatively impacted through Mamdani’s time
-as Mayor. One crucial variable we can analyze in “class”, which
-represents the severity of the code violation and includes Class A
-(non-hazardous), Class B (hazardous), Class C (immediately hazardous)
-and Class I (information orders).</p>
-<p><img src="additional_analysis_files/figure-html/unnamed-chunk-2-1.png" alt="" width="672" /></p>
-<p>Again, a fairly similar distribution is seen between our 2025 and
-2026 period. For Class A violations (Non-hazardous), both years have a
-consistent baseline monthly count, which sharp peaks in hte late spring
-months. Although the spike in 2026 began in April and carried over into
-May, the total monthly violation for those months between the two time
-periods is close enough and lacks sufficient statistical significance to
-establish conclusions. For Class B violations (Hazardous), we can see a
-relatively flat/uniform distribution for all months between 2025 and
-2026, indicating no significant differences. For Class C violations
-(Immedietly Hazardous), we even see matching wide-parabolic
-distributions where January slowly declines into June and then increases
-to the end of the year. These distributions are likely due to the
-increasing amount of home repairs and immediately hazardous situations
-increasing in the wintertime where snow and rain can cause the most
-damage. Lastly, we have Class I (Information Orders), but since they
-have relatively such small sample sizes, the change is
-negligible/non-significant.</p>
-<p>We can factor in Boroughs as an additional variable to see whether
-the impact between Neighborhoods is negligible or apparent.</p>
+<div id="everyone-pick-1-or-2-additional-analyses-for-their-data-or-idk"
+class="section level1">
+<h1>EVERYONE PICK 1 OR 2 ADDITIONAL ANALYSES FOR THEIR DATA?? OR
+IDK</h1>
+<div id="overview" class="section level2">
+<h2>Overview</h2>
+<p>Building upon our exploratory data analysis, we conduct additional
+statistical analyses to investigate changes in selected indicators of
+quality of life across New York City between 2025 and 2026. These
+analyses aim to quantify observed differences, assess statistical
+significance, and investigate potential explanations for emerging
+trends.</p>
+</div>
+<div id="housing-maintenance-code-violations" class="section level2">
+<h2>Housing Maintenance Code Violations</h2>
+</div>
+<div id="service-requests" class="section level2">
+<h2>311 Service Requests</h2>
+<div id="changes-in-the-composition-of-neighborhood-concerns"
+class="section level4">
+<h4>Changes in the Composition of Neighborhood Concerns</h4>
+<p>While our exploratory analysis identified changes in the overall
+volume of 311 service requests, we also investigate whether the relative
+composition of neighborhood concerns has changed between 2025 and 2026.
+A chi-square test of independence is used to assess the association
+between complaint type and year, followed by Cramér’s V to quantify the
+strength of this association. Standardized residuals are examined to
+identify which complaint categories contribute most substantially to the
+observed differences.</p>
 <table>
-<caption>Percent Change from 2025 to 2026 in Housing Code Violations by
-Class</caption>
+<caption>Chi-square test of independence between complaint type and
+year.</caption>
 <thead>
 <tr class="header">
-<th align="left">borough</th>
-<th align="right">A</th>
-<th align="right">B</th>
-<th align="right">C</th>
-<th align="right">I</th>
+<th align="left">Statistic</th>
+<th align="right">Value</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td align="left">BRONX</td>
-<td align="right">0.084</td>
-<td align="right">-0.011</td>
-<td align="right">-0.051</td>
-<td align="right">0.230</td>
+<td align="left">Chi-square statistic</td>
+<td align="right">43,343.50</td>
 </tr>
 <tr class="even">
-<td align="left">BROOKLYN</td>
-<td align="right">0.041</td>
-<td align="right">0.087</td>
-<td align="right">0.011</td>
-<td align="right">0.009</td>
+<td align="left">Degrees of freedom</td>
+<td align="right">12</td>
 </tr>
 <tr class="odd">
-<td align="left">MANHATTAN</td>
-<td align="right">0.174</td>
-<td align="right">0.105</td>
-<td align="right">0.003</td>
-<td align="right">-0.199</td>
+<td align="left">P-value</td>
+<td align="right">&lt;0.001</td>
 </tr>
 <tr class="even">
-<td align="left">QUEENS</td>
-<td align="right">0.001</td>
-<td align="right">0.073</td>
-<td align="right">-0.009</td>
-<td align="right">0.290</td>
+<td align="left">Cramér’s V</td>
+<td align="right">0.1553</td>
 </tr>
 <tr class="odd">
-<td align="left">STATEN ISLAND</td>
-<td align="right">0.429</td>
-<td align="right">0.106</td>
-<td align="right">0.030</td>
-<td align="right">-0.142</td>
+<td align="left">Total service requests</td>
+<td align="right">1,798,193</td>
 </tr>
 </tbody>
 </table>
-<p>In the table above, we show each Boroughs relative change in number
-of Housing Maintenance Code Violations per Class, where the change value
-is the number of cases in 2026 minus the number of cases in 2025,
-divided by the number of cases in 2025. From the table, our evidence
-actually points to Mamdani’s time in office having a positive
-association with the number of Housing Maintenance Code Violations as
-75% of change values are positive, which means that our 2026 time period
-had more violations than 2025. If we remove our Class I violations since
-the sample size is so small, then 80% of change values are positive.</p>
-<p>The last variable column that we’ll investigate is Rent-Impairing
-Violations. A Rent-Impairing Violation is when there is a physical
-condition severe enough to where the tenant has the legal power to
-withold rent if it is not fixed within a certain time period. First,
-lets look at the number of Rent-Impairing Violations per Borough:</p>
-<table>
-<caption>Proportion of Code Violations that were
-Rent-Impairing</caption>
-<thead>
-<tr class="header">
-<th align="left">borough</th>
-<th align="right">2025</th>
-<th align="right">2026</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td align="left">BRONX</td>
-<td align="right">0.074</td>
-<td align="right">0.081</td>
-</tr>
-<tr class="even">
-<td align="left">BROOKLYN</td>
-<td align="right">0.074</td>
-<td align="right">0.079</td>
-</tr>
-<tr class="odd">
-<td align="left">MANHATTAN</td>
-<td align="right">0.091</td>
-<td align="right">0.101</td>
-</tr>
-<tr class="even">
-<td align="left">QUEENS</td>
-<td align="right">0.055</td>
-<td align="right">0.060</td>
-</tr>
-<tr class="odd">
-<td align="left">STATEN ISLAND</td>
-<td align="right">0.049</td>
-<td align="right">0.053</td>
-</tr>
-</tbody>
-</table>
-<p>In the table above, we describe the proportion of Housing Maintenance
-Code Violations that were rent-impairing, and we observe that across all
-five boroughs, the proportion increases from 2025 to 2026. No borough
-had a proportion difference greater than 1%, but all of them had at
-least a 0.4% difference. We can note that there is a total of 118407
-code violations that were rent-impairing, which is a large enough sample
-size for the difference in proportion to likely be significant and not a
-cause of random variance.</p>
+<p><img src="additional_analysis_files/figure-html/complaint_residual_plot-1.png" alt="" width="864" /></p>
+<p>The chi-square test reveals a statistically significant association
+between complaint type and year (χ² = 43,343.50, df = 12, p &lt; 0.001).
+However, Cramér’s V of 0.1553 suggests a relatively modest association.
+Water Maintenance and Street Condition are the most overrepresented
+categories in 2026, while residential noise is the most
+underrepresented. Given the large number of service requests and
+potential dependence between repeated complaints, these results should
+be interpreted cautiously. The substantial deviation in Water
+Maintenance motivates further investigation into potential changes in
+complaint classification.</p>
+</div>
+<div id="investigating-potential-complaint-reclassification"
+class="section level4">
+<h4>Investigating Potential Complaint Reclassification</h4>
+<p>To investigate whether the increase in Water Maintenance requests
+reflects changes in infrastructure conditions or administrative
+classification, we examine monthly trends across four related complaint
+categories: Water Maintenance, Water System, Sewer Maintenance, and
+Sewer.</p>
+<p><img src="additional_analysis_files/figure-html/water_category_trends-1.png" alt="" width="960" /></p>
+<p>Beginning in July 2026, Water Maintenance and Sewer Maintenance
+requests increase sharply, while the original Water System and Sewer
+categories cease appearing in August. This simultaneous transition is
+consistent with a potential administrative reclassification of service
+requests. Although this explanation remains unconfirmed, the pattern
+highlights how classification changes may influence year-over-year
+comparisons and supports our decision to conduct a sensitivity analysis
+excluding Water Maintenance in our exploratory analysis.</p>
+</div>
+</div>
+<div id="mta-daily-ridership-and-traffic" class="section level2">
+<h2>MTA Daily Ridership and Traffic</h2>
+</div>
+<div id="local-area-unemployment-statistics" class="section level2">
+<h2>Local Area Unemployment Statistics</h2>
+</div>
+<div id="park-accessibility" class="section level2">
+<h2>Park Accessibility</h2>
+</div>
 </div>
 
 

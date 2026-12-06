@@ -6,6 +6,7 @@ output:
     toc_float: true
 ---
 
+<<<<<<< HEAD
 Here, we delve deeper into some topics of interest. 
 
 
@@ -146,3 +147,232 @@ In the table above, we describe the proportion of Housing Maintenance Code Viola
 
 
 
+=======
+# EVERYONE PICK 1 OR 2 ADDITIONAL ANALYSES FOR THEIR DATA?? OR IDK
+
+## Overview 
+
+Building upon our exploratory data analysis, we conduct additional statistical analyses to investigate changes in selected indicators of quality of life across New York City between 2025 and 2026. These analyses aim to quantify observed differences, assess statistical significance, and investigate potential explanations for emerging trends.
+
+## Housing Maintenance Code Violations
+
+## 311 Service Requests
+
+```{r, include=FALSE}
+library(tidyverse)
+library(lubridate)
+library(broom)
+library(knitr)
+library(scales)
+
+knicks_blue = "#006BB6"
+knicks_orange = "#F58426"
+knicks_silver = "#BEC0C2"
+
+year_colors = c(
+  "2025" = knicks_blue,
+  "2026" = knicks_orange
+)
+
+requests_df = 
+  read_csv(
+    "data/nyc_311_quality_of_life_2025_2026.csv",
+    show_col_types = FALSE
+  ) |>
+  mutate(
+    year = factor(year(month)),
+    month_num = month(month)
+  )
+```
+
+#### Changes in the Composition of Neighborhood Concerns
+
+While our exploratory analysis identified changes in the overall volume of 311 service requests, we also investigate whether the relative composition of neighborhood concerns has changed between 2025 and 2026. A chi-square test of independence is used to assess the association between complaint type and year, followed by Cramér's V to quantify the strength of this association. Standardized residuals are examined to identify which complaint categories contribute most substantially to the observed differences.
+
+```{r complaint_contingency, include=FALSE}
+complaint_table = xtabs(
+  n ~ year + complaint_type,
+  data = requests_df
+)
+
+complaint_test = chisq.test(complaint_table)
+
+cramers_v = sqrt(
+  as.numeric(complaint_test$statistic) /
+    (sum(complaint_table) *
+       min(nrow(complaint_table) - 1,
+           ncol(complaint_table) - 1))
+)
+```
+
+```{r complaint_test_results, echo=FALSE}
+tibble(
+  Statistic = c(
+    "Chi-square statistic",
+    "Degrees of freedom",
+    "P-value",
+    "Cramér's V",
+    "Total service requests"
+  ),
+  Value = c(
+    comma(as.numeric(complaint_test$statistic),
+          accuracy = 0.01),
+    as.character(complaint_test$parameter),
+    format.pval(complaint_test$p.value,
+                digits = 3, eps = 0.001),
+    sprintf("%.4f", cramers_v),
+    comma(sum(complaint_table))
+  )
+) |>
+  kable(
+    caption = "Chi-square test of independence between complaint type and year.",
+    align = c("l", "r")
+  )
+```
+
+```{r complaint_residual_plot, echo=FALSE, fig.width=9, fig.height=6}
+residuals_df = 
+  as.data.frame(as.table(complaint_test$stdres)) |>
+  as_tibble() |>
+  rename(
+    standardized_residual = Freq
+  ) |>
+  filter(year == "2026") |>
+  mutate(
+    direction = if_else(
+      standardized_residual > 0,
+      "Higher than expected",
+      "Lower than expected"
+    ),
+    complaint_type = fct_reorder(
+      complaint_type,
+      standardized_residual
+    )
+  )
+
+residuals_df |>
+  ggplot(
+    aes(
+      x = standardized_residual,
+      y = complaint_type,
+      fill = direction
+    )
+  ) +
+  geom_col(width = 0.7) +
+  geom_vline(
+    xintercept = 0,
+    color = "gray40"
+  ) +
+  scale_fill_manual(
+    values = c(
+      "Higher than expected" = knicks_orange,
+      "Lower than expected" = knicks_blue
+    )
+  ) +
+  labs(
+    title = "Shifts in the Composition of Neighborhood Concerns",
+    subtitle = "Standardized residuals for 2026 service requests",
+    x = "Standardized Residual",
+    y = NULL,
+    fill = NULL,
+    caption = "Source: NYC Open Data, 311 Service Requests."
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    legend.position = "bottom",
+    panel.grid.major.y = element_blank(),
+    panel.grid.minor = element_blank(),
+    plot.title = element_text(face = "bold")
+  )
+```
+
+The chi-square test reveals a statistically significant association between complaint type and year (χ² = 43,343.50, df = 12, p < 0.001). However, Cramér's V of 0.1553 suggests a relatively modest association. Water Maintenance and Street Condition are the most overrepresented categories in 2026, while residential noise is the most underrepresented. Given the large number of service requests and potential dependence between repeated complaints, these results should be interpreted cautiously. The substantial deviation in Water Maintenance motivates further investigation into potential changes in complaint classification.
+
+#### Investigating Potential Complaint Reclassification
+
+To investigate whether the increase in Water Maintenance requests reflects changes in infrastructure conditions or administrative classification, we examine monthly trends across four related complaint categories: Water Maintenance, Water System, Sewer Maintenance, and Sewer.
+
+
+```{r water_data_import, include=FALSE}
+water_df = read_csv(
+  "data/nyc_311_water_sewer_2025_2026.csv",
+  show_col_types = FALSE
+) |>
+  mutate(month = as.Date(month))
+```
+
+
+```{r water_category_trends, echo=FALSE, fig.width=10, fig.height=6}
+water_df |>
+  mutate(
+    category = if_else(
+      str_detect(complaint_type, "Water"),
+      "Water-Related Requests",
+      "Sewer-Related Requests"
+    ),
+    classification = if_else(
+      str_detect(complaint_type, "Maintenance"),
+      "Maintenance",
+      "Original Category"
+    )
+  ) |>
+  ggplot(
+    aes(
+      x = month,
+      y = n,
+      color = classification
+    )
+  ) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 2) +
+  geom_vline(
+    xintercept = as.Date("2026-08-01"),
+    linetype = "dashed",
+    color = "gray50"
+  ) +
+  facet_wrap(
+    ~ category,
+    scales = "free_y",
+    ncol = 1
+  ) +
+  scale_color_manual(
+    values = c(
+      "Original Category" = knicks_blue,
+      "Maintenance" = knicks_orange
+    )
+  ) +
+  scale_x_date(
+    date_breaks = "3 months",
+    date_labels = "%b %Y"
+  ) +
+  scale_y_continuous(
+    labels = scales::comma
+  ) +
+  labs(
+    title = "Changes in Water and Sewer Complaint Categories",
+    subtitle = "Investigating potential changes in administrative classification",
+    x = NULL,
+    y = "Monthly Service Requests",
+    color = NULL,
+    caption = paste(
+      "Source: NYC Open Data, 311 Service Requests.",
+      "November includes only the first 15 days."
+    )
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    legend.position = "bottom",
+    panel.grid.minor = element_blank(),
+    plot.title = element_text(face = "bold"),
+    strip.text = element_text(face = "bold")
+  )
+```
+
+Beginning in July 2026, Water Maintenance and Sewer Maintenance requests increase sharply, while the original Water System and Sewer categories cease appearing in August. This simultaneous transition is consistent with a potential administrative reclassification of service requests. Although this explanation remains unconfirmed, the pattern highlights how classification changes may influence year-over-year comparisons and supports our decision to conduct a sensitivity analysis excluding Water Maintenance in our exploratory analysis.
+
+## MTA Daily Ridership and Traffic
+
+## Local Area Unemployment Statistics
+
+## Park Accessibility
+>>>>>>> 85a4dea959c354627983feb7fcce36be79f10e36
