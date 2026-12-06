@@ -21,7 +21,7 @@ The calendar year and month below are derived from the actual inspection date. T
 
 ```{r import-cleaned-data}
 park_inspection <- read_csv(
-  "Parks_Inspection_Program_–_Inspections.csv",
+  "./data/Parks_Inspection_Program_–_Inspections.csv",
   col_types = cols(.default = col_character())
 ) |>
   janitor::clean_names() |>
