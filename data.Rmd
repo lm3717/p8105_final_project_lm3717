@@ -1,0 +1,32 @@
+---
+title: "Data"
+output: html_document
+date: "2026-12-06"
+---
+
+# Overview
+
+In our analysis of NYC, we are interested in understanding how Mamdani's time as Mayor has impacted the city and support a healthier quality of life for its residents. To do so, we've gathered data from several different sources that are directly and indirectly associated with a better quality of life. Our data spans from January 1st 2025 to November 15th, 2025 for the "pre-Mamdani" data, which will act as our reference/control group, and January 1st 2026 to Nov 15th, 2026 as our Mamdani time period. Through the following datasets, we will describe each datasets purpose, variables and number of entries, and contextualize what information we can focus on and what information we need to be weary of. Its important to note that its nearly impossible to account for all confounders as year to year statistics may change, looking at Mamdani's early time in office may lack prominent results as policies may not have been voted on or implemented yet, and our datasets may not capture all crucial variables, but we can still gather insightful analysis on the trends of the city.
+
+
+# Housing Maintenance Code Violations
+
+One of Mamdani's socioeconomic focuses was to secure a 0% rent freeze through the NYC Rent Guidelines Board, which froze rent for several hundred thousand apartment. While we do not have data for how the specific rent freeze positively or negatively impacted the population, we do have data on Housing Maintenance Code Violations, which can be seen as a proxy for housing quality, neighborhood social health, and crime related incidences that directly relate to quality of life. For example, if the cost of rent in a neighborhood causes disputes or poor landlord-tenant relationships, it can delay house improvements/renovations, which can ultimately lead to health issues or increase homelessness rates.
+
+Our data originates from the Department of Housing Preservation and Development and includes individual housing violations across all 5 boroughs in NYC, issued by Housing Inspectors after a physical inspection is conducted and split into four classes: Class A (non-hazardous), Class B (hazardous), Class C (immediately hazardous) and Class I (information orders). From January 1st, 2025 to November 15th, 2025, we have 752,821 total violation observations and from January 1st, 2026 to November 15th, 2026, we have 778,791 total violation observations. Its a good indicator that these values are relatively similar since stark differences would likely imply some bigger causal determinants are at play. Our data also includes 41 columns/variables per observation and we utilize variables like borough, Inspection Date, and Violation Class (least to most serious) to make our analysis.
+
+
+
+# 311 Service Requests
+
+
+
+# MTA Daily Ridership and Traffic
+
+
+
+# Local Area Unemployment Statistics
+
+
+# Park Accessibility
+
