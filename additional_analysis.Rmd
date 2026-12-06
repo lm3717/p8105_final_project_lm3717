@@ -150,50 +150,15 @@ The chi-square test reveals a statistically significant association between comp
 
 To investigate whether the increase in Water Maintenance requests reflects changes in infrastructure conditions or administrative classification, we examine monthly trends across four related complaint categories: Water Maintenance, Water System, Sewer Maintenance, and Sewer.
 
+
 ```{r water_data_import, include=FALSE}
-library(httr)
-
-get_water_data = function(start_date, end_date) {
-  
-  response = GET(
-    "https://data.cityofnewyork.us/resource/erm2-nwe9.json",
-    query = list(
-      `$select` = paste(
-        "date_trunc_ym(created_date) AS month,",
-        "complaint_type, count(*) AS n"
-      ),
-      `$where` = paste0(
-        "created_date >= '", start_date, 
-        "' AND created_date < '", end_date, 
-        "' AND complaint_type IN ",
-        "('Water Maintenance', 'Water System', ",
-        "'Sewer Maintenance', 'Sewer')",
-        " AND borough IN ",
-        "('BRONX', 'BROOKLYN', 'MANHATTAN', ",
-        "'QUEENS', 'STATEN ISLAND')"
-      ),
-      `$group` = "month, complaint_type",
-      `$order` = "month, complaint_type",
-      `$limit` = 5000
-    )
-  )
-  
-  stop_for_status(response)
-  
-  content(response, as = "text", encoding = "UTF-8") |>
-    jsonlite::fromJSON() |>
-    as_tibble() |>
-    mutate(
-      month = as.Date(substr(month, 1, 10)),
-      n = as.numeric(n)
-    )
-}
-
-water_df = bind_rows(
-  get_water_data("2025-01-01", "2025-11-16"),
-  get_water_data("2026-01-01", "2026-11-16")
-)
+water_df = read_csv(
+  "data/nyc_311_water_sewer_2025_2026.csv",
+  show_col_types = FALSE
+) |>
+  mutate(month = as.Date(month))
 ```
+
 
 ```{r water_category_trends, echo=FALSE, fig.width=10, fig.height=6}
 water_df |>
