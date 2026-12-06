@@ -316,7 +316,7 @@ div.tocify {
         <span class="icon-bar"></span>
         <span class="icon-bar"></span>
       </button>
-      <a class="navbar-brand" href="index.html">NYC Quality of Life</a>
+      <a class="navbar-brand" href="index.html">P8105 Final Project</a>
     </div>
     <div id="navbar" class="navbar-collapse collapse">
       <ul class="nav navbar-nav">
@@ -344,6 +344,9 @@ div.tocify {
       </ul>
       <ul class="nav navbar-nav navbar-right">
         <li>
+  <a href="authors.html">Authors</a>
+</li>
+<li>
   <a href="https://github.com/lm3717/p8105_final_project_lm3717">
     <span class="fa fa-github"></span>
      
@@ -455,7 +458,53 @@ year and when Mamdani took office. You could argue that the Mamdani’s
 era has increased the number of violations, but believe that the
 potential variance and confounders that are related to housing
 violations, given the magnitude of change, does not allow us to make
-concrete associations. # 311 Service Requests</p>
+concrete associations.</p>
+</div>
+<div id="service-requests" class="section level1">
+<h1>311 Service Requests</h1>
+<p>To examine changes in reported quality-of-life concerns across New
+York City, we analyze 311 service requests across 13 selected complaint
+categories. Consistent with our four other dataset analyses, we compare
+January 1 through November 15 of 2025 and 2026, allowing for equivalent
+observation periods across both years.</p>
+<p>We begin by examining the total number of reported quality-of-life
+complaints across the five boroughs in 2025 and 2026.</p>
+<p><img src="eda_files/figure-html/unnamed-chunk-8-1.png" alt="" width="672" /></p>
+<p>During our initial exploratory analysis, we identified a substantial
+increase in Water Maintenance complaints, potentially reflecting changes
+in 311 complaint classification rather than changes in infrastructure
+conditions. To assess whether this influences our findings, we compare
+borough-level percentage changes with and without Water Maintenance
+complaints.</p>
+<p><img src="eda_files/figure-html/unnamed-chunk-10-1.png" alt="" width="672" /></p>
+<p>The sensitivity analysis reveals that the direction of year-over-year
+changes in reported quality-of-life complaints remains consistent after
+excluding Water Maintenance complaints. Queens (19.2%), Staten Island
+(19.1%), Brooklyn (13.5%), and Manhattan (5.6%) experienced increases,
+while the Bronx experienced a 22.3% decrease. Although excluding Water
+Maintenance reduces the magnitude of increases across four boroughs, the
+overall geographic pattern remains unchanged. These findings suggest
+that the observed differences are not solely attributable to potential
+changes in water-related complaint classification. However, changes in
+reported complaint volume do not necessarily reflect equivalent changes
+in underlying quality-of-life conditions.</p>
+<p>To better understand the factors contributing to these borough-level
+trends, we examine year-over-year percentage changes across individual
+complaint categories. Water Maintenance complaints are excluded to
+improve comparability between the two observation periods.</p>
+<p><img src="eda_files/figure-html/unnamed-chunk-12-1.png" alt="" width="864" /></p>
+<p>Across all five boroughs, street condition, indoor air quality, and
+dirty condition complaints increased between 2025 and 2026, while rodent
+and lead complaints decreased. Street condition complaints experienced
+particularly substantial increases, ranging from 56% in Manhattan to
+106% in Queens. Other complaint categories exhibited considerable
+geographic variation, particularly vehicle noise, residential noise, and
+air quality. Notably, the Bronx experienced a 43% decrease in
+residential noise complaints despite increases across several other
+categories. These findings highlight the importance of examining
+individual complaint categories rather than relying solely on aggregate
+complaint volumes when assessing changes in quality of life across New
+York City.</p>
 </div>
 <div id="mta-daily-ridership-and-traffic" class="section level1">
 <h1>MTA Daily Ridership and Traffic</h1>

@@ -2,7 +2,7 @@ name: "nyc-quality-of-life"
 output_dir: "docs"
 
 navbar:
-  title: "NYC Quality of Life"
+  title: "P8105 Final Project"
   left:
     - text: "Home"
       href: index.html
