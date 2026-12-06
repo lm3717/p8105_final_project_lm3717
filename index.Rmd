@@ -1,5 +1,5 @@
 ---
-title: "Mamdani's New York: Better or Worse?"
+title: "The Mamdani Effect: Examining Quality of Life in New York City"
 output: 
   html_document:
     toc: true
