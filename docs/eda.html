@@ -372,9 +372,90 @@ adjust our observations to show different findings, and visualize our
 results for interpretation and discussion.</p>
 <div id="housing-maintenance-code-violations" class="section level1">
 <h1>Housing Maintenance Code Violations</h1>
-</div>
-<div id="service-requests" class="section level1">
-<h1>311 Service Requests</h1>
+<p>We first import our dataset, set the NA values, and clean the names
+so that they have consistent formatting. Starting with some simple
+analysis, we can take a look at the raw number of violations per month
+in 2025 compared to 2026. We count a violation as the day its inspected,
+and we can confirm that there are 0 data entries with missing inspection
+dates. Additionally there are 0 missing approved dates, so all
+inspections in this dataset are followed by an approval.</p>
+<p><img src="eda_files/figure-html/unnamed-chunk-3-1.png" alt="" width="672" /></p>
+<p>As we can see in this initial plot, the average monthly number of
+violations between 2025 and 2026 is similar, with both peaking in
+May/June and relatively consistent numbers for the other months. Note,
+November monthly count for both years is low because we only counted
+half of the month. Since it seems like the most change happens during
+the late spring and early summer months, we can zoom in on the daily
+count distribution for those months.</p>
+<p><img src="eda_files/figure-html/unnamed-chunk-4-1.png" alt="" width="672" /></p>
+<p>Looking at the plot above, we can see peaks for 2025 between June 4th
+and June 13th, and for 2026, the peak is between May 1st to May 9th.
+After conducting some literature review and web surfing, we were able to
+find that that the NYC heat season runs through May 31st, so when the
+season comes to an end, the Housing Preservation and Development
+violation records often close out backlogged spring inspections, which
+would explain some of the increase during those periods. Ignoring those
+two peaks, the violation counts are remarkably similar between the two
+years, with 2026 having slightly increased numbers during this period.
+From this plot alone, there is insufficient evidence that Mandani’s
+changes to rent stabilization and housing increased or decreased the
+number of housing violations in NYC as a whole.</p>
+<p>Instead of looking at NYC as a whole, we can break down the
+violations between different boroughs, given that Mandani’s policies had
+a variety of impact on different areas. To do this, we re-create our
+violation count dataset, but include a grouping by borough.</p>
+<p><img src="eda_files/figure-html/unnamed-chunk-5-1.png" alt="" width="672" /></p>
+<p>We can also show in a table the different total counts per borough
+per year.</p>
+<table>
+<thead>
+<tr class="header">
+<th align="left">borough</th>
+<th align="right">years_2025</th>
+<th align="right">years_2026</th>
+<th align="right">change</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">BRONX</td>
+<td align="right">275993</td>
+<td align="right">274668</td>
+<td align="right">-0.005</td>
+</tr>
+<tr class="even">
+<td align="left">BROOKLYN</td>
+<td align="right">244683</td>
+<td align="right">257026</td>
+<td align="right">0.048</td>
+</tr>
+<tr class="odd">
+<td align="left">MANHATTAN</td>
+<td align="right">124950</td>
+<td align="right">135376</td>
+<td align="right">0.077</td>
+</tr>
+<tr class="even">
+<td align="left">QUEENS</td>
+<td align="right">93418</td>
+<td align="right">95855</td>
+<td align="right">0.025</td>
+</tr>
+<tr class="odd">
+<td align="left">STATEN ISLAND</td>
+<td align="right">13777</td>
+<td align="right">15866</td>
+<td align="right">0.132</td>
+</tr>
+</tbody>
+</table>
+<p>From the table, we can see that most of the boroughs, when measuring
+by total violations counted yearly, are minimally impacted between last
+year and when Mamdani took office. You could argue that the Mamdani’s
+era has increased the number of violations, but believe that the
+potential variance and confounders that are related to housing
+violations, given the magnitude of change, does not allow us to make
+concrete associations. # 311 Service Requests</p>
 </div>
 <div id="mta-daily-ridership-and-traffic" class="section level1">
 <h1>MTA Daily Ridership and Traffic</h1>
