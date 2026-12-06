@@ -1,0 +1,15 @@
+---
+title: "So What?"
+output: 
+  html_document:
+    toc: true
+    toc_float: true
+---
+
+In our analysis of NYC, we explored a broad range of public data sources, from housing violations to unemployment status. Here, we will utilize the results from our analyses to draw conclusions on New York before and during Mamdani's time as Mayor. 
+
+# Conclusion 1
+
+# Conclusion 2
+
+# Conclusion 3
