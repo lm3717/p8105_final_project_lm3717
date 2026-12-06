@@ -16,8 +16,7 @@ navbar:
       href: conclusions.html
     - text: "Report"
       href: final_report.html
-    - text: "Screencast"
-      href: screencast.html
+
   right:
     - text: "Authors"
       href: authors.html
