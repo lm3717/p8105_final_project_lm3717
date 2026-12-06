@@ -1,0 +1,29 @@
+---
+title: "Exploratory Data Analysis"
+output: 
+  html_document:
+    toc: true
+    toc_float: true
+---
+
+In the following analysis section, we investigate and analyze individual datasets, and build conclusions on these isolated areas. In further sections, we will compile our findings together to have a more complete and multi-faceted analysis of Mamdani's impact in New York's Quality of Life. Using concepts from class, we import and tidy data, adjust our observations to show different findings, and visualize our results for interpretation and discussion.
+
+
+# Housing Maintenance Code Violations
+
+
+
+
+
+# 311 Service Requests
+
+
+
+# MTA Daily Ridership and Traffic
+
+
+
+# Local Area Unemployment Statistics
+
+
+# Park Accessibility
