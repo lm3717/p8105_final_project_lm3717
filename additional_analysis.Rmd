@@ -6,16 +6,30 @@ output:
     toc_float: true
 ---
 
-<<<<<<< HEAD
-Here, we delve deeper into some topics of interest. 
 
+# EVERYONE PICK 1 OR 2 ADDITIONAL ANALYSES FOR THEIR DATA?? OR IDK
 
-# Housing Maintenance Code Violations
+## Overview 
+
+Building upon our exploratory data analysis, we conduct additional statistical analyses to investigate changes in selected indicators of quality of life across New York City between 2025 and 2026. These analyses aim to quantify observed differences, assess statistical significance, and investigate potential explanations for emerging trends.
+
+## Housing Maintenance Code Violations
 
 For some additional analysis, we can investigate which subgroups of our data were positively or negatively impacted through Mamdani's time as Mayor. One crucial variable we can analyze in "class", which represents the severity of the code violation and includes Class A (non-hazardous), Class B (hazardous), Class C (immediately hazardous) and Class I (information orders). 
 
 ```{r include = FALSE}
 library(tidyverse)
+
+#Adding Color Scheme
+knicks_blue = "#006BB6"
+knicks_orange = "#F58426"
+knicks_silver = "#BEC0C2"
+
+year_colors = c(
+  "2025" = knicks_blue,
+  "2026" = knicks_orange
+)
+
 #Data from Jan 1st-Nov 15th 2026
 housing_data_2026 = 
   read_csv(
@@ -68,6 +82,7 @@ violation_class_count |>
   ggplot(aes(x = inspection_month, y = monthly_count, fill = inspection_year)) +
   geom_col(position = "dodge") +
   facet_wrap(~ class, nrow=2) + 
+  scale_fill_manual(values = year_colors) +
   labs(
     title = "Monthly Housing Violations by Class per Year",
     x = "Month",
@@ -140,21 +155,7 @@ all_data |>
 ```
 
 
-In the table above, we describe the proportion of Housing Maintenance Code Violations that were rent-impairing, and we observe that across all five boroughs, the proportion increases from 2025 to 2026. No borough had a proportion difference greater than 1%, but all of them had at least a 0.4% difference. We can note that there is a total of `r nrow(filter(all_data, rent_impairing == "Y"))` code violations that were rent-impairing, which is a large enough sample size for the difference in proportion to likely be significant and not a cause of random variance. 
-
-
-
-
-
-
-=======
-# EVERYONE PICK 1 OR 2 ADDITIONAL ANALYSES FOR THEIR DATA?? OR IDK
-
-## Overview 
-
-Building upon our exploratory data analysis, we conduct additional statistical analyses to investigate changes in selected indicators of quality of life across New York City between 2025 and 2026. These analyses aim to quantify observed differences, assess statistical significance, and investigate potential explanations for emerging trends.
-
-## Housing Maintenance Code Violations
+In the table above, we describe the proportion of Housing Maintenance Code Violations that were rent-impairing, and we observe that across all five boroughs, the proportion increases from 2025 to 2026. No borough had a proportion difference greater than 1%, but all of them had at least a 0.4% difference. We can note that there is a total of `r nrow(filter(all_data, rent_impairing == "Y"))` code violations that were rent-impairing, which is a large enough sample size for the difference in proportion to likely be significant and not a cause of random variance.
 
 ## 311 Service Requests
 
@@ -164,15 +165,6 @@ library(lubridate)
 library(broom)
 library(knitr)
 library(scales)
-
-knicks_blue = "#006BB6"
-knicks_orange = "#F58426"
-knicks_silver = "#BEC0C2"
-
-year_colors = c(
-  "2025" = knicks_blue,
-  "2026" = knicks_orange
-)
 
 requests_df = 
   read_csv(
@@ -375,4 +367,4 @@ Beginning in July 2026, Water Maintenance and Sewer Maintenance requests increas
 ## Local Area Unemployment Statistics
 
 ## Park Accessibility
->>>>>>> 85a4dea959c354627983feb7fcce36be79f10e36
+
