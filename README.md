@@ -16,4 +16,4 @@ Daily MTA Ridership: https://data.ny.gov/Transportation/MTA-Daily-Ridership-and-
 
 Unemployment data: https://dol.ny.gov/local-area-unemployment-statistics
 
-Park Accessibility: https://data.cityofnewyork.us/dataset/Walk-to-a-Park-Service-Area-for-CEQR-Open-Space-As/k66c-pzws/data_preview
+Park accessibility: https://data.cityofnewyork.us/dataset/Walk-to-a-Park-Service-Area-for-CEQR-Open-Space-As/k66c-pzws/data_preview; Parks Inspection Program: https://data.cityofnewyork.us/dataset/Parks-Inspection-Program-Inspections/yg3y-7juh/about_data, https://data.cityofnewyork.us/City-Government/Parks-Inspection-Program-All-Sites-MAPPED-/buk3-3qpr/about_data
