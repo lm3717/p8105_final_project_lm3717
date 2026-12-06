@@ -1,11 +1,11 @@
 ---
 title: "Mamdani's New York: Better or Worse?"
-subtitle: "by Lina Marcinczyk, Felix Song, Lauren Holley, Yiman Rui, and Haoyun Tong"
 output: 
   html_document:
     toc: true
     toc_float: true
 ---
+##### by Lina Marcinczyk, Felix Song, Lauren Holley, Yiman Rui, and Haoyun Tong
 
 The transition to a new mayoral administration presents an opportunity to examine how everyday living conditions may evolve across New York City. Following his election in November 2025, Zohran Mamdani assumed office in January 2026, bringing a policy agenda centered on affordability, accessibility, and improving the lives of New Yorkers. As his first year in office draws to a close, we seek to explore how measurable indicators of urban quality of life have changed during this period.
 
