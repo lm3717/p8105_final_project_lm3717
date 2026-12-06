@@ -303,7 +303,7 @@ ggplot(cleanliness_monthly, aes(x = month, y = a_share, color = year, group = ye
   geom_line(linewidth = 0.9, na.rm = TRUE) +
   geom_point(na.rm = TRUE) +
   scale_y_continuous(labels = scales::label_percent(accuracy = 1), limits = c(0, 1)) +
-  scale_color_manual(values = c("2025" = "#636363", "2026" = "#2171B5")) +
+  scale_color_manual(values = c("2025" = "#F58426", "2026" = "#006BB6")) +
   labs(
     title = "Share of PIP Inspections Rated Acceptable for Cleanliness",
     subtitle = "January–September; A share among A/U cleanliness ratings",
