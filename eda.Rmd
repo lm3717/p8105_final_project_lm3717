@@ -48,7 +48,7 @@ housing_data_2025 =
 We first import our dataset, set the NA values, and clean the names so that they have consistent formatting. Starting with some simple analysis, we can take a look at the raw number of violations per month in 2025 compared to 2026. We count a violation as the day its inspected, and we can confirm that there are `r sum(is.na(pull(housing_data_2025, inspection_date)))` data entries with missing inspection dates. Additionally there are `r sum(is.na(pull(housing_data_2025, approved_date)))` missing approved dates, so all inspections in this dataset are followed by an approval.
 
 ```{r include = FALSE}
-violation_count = 
+all_data = 
   bind_rows(housing_data_2025, housing_data_2026) |> 
   mutate(
     inspection_date = mdy(inspection_date),
@@ -56,7 +56,13 @@ violation_count =
     inspection_month = month(inspection_date),
     inspection_day = day(inspection_date)
   ) |> 
-  filter(!is.na(inspection_date)) |> 
+  mutate(
+    inspection_month = month(inspection_month, label = TRUE, abbr = TRUE),
+    inspection_year = factor(inspection_year)
+  ) |> 
+  filter(!is.na(inspection_date))
+  
+violation_count = all_data |> 
   group_by(inspection_year, inspection_month, inspection_day) |> 
   summarize(
     daily_count = n(),
@@ -70,10 +76,6 @@ violation_count |>
   summarize(
     monthly_count = sum(daily_count),
     .groups = "drop"
-  ) |> 
-  mutate(
-    inspection_month = month(inspection_month, label = TRUE, abbr = TRUE),
-    inspection_year = factor(inspection_year)
   ) |> 
   ggplot(aes(x = inspection_month, y = monthly_count, fill = inspection_year)) +
   geom_col(position = "dodge") +
@@ -91,10 +93,9 @@ As we can see in this initial plot, the average monthly number of violations bet
 
 ```{r echo = FALSE}
 violation_count |> 
-  filter(inspection_month %in% c(5,6)) |> 
+  filter(inspection_month %in% c("May","Jun")) |> 
   mutate(
-    calendar_date = make_date(2000, inspection_month, inspection_day),
-    inspection_year = factor(inspection_year)
+    calendar_date = make_date(2000, inspection_month, inspection_day)
   ) |> 
   ggplot(aes(x = calendar_date, y = daily_count, fill = inspection_year)) +
   geom_col(position = "dodge") +
@@ -115,15 +116,7 @@ Looking at the plot above, we can see peaks for 2025 between June 4th and June 1
 Instead of looking at NYC as a whole, we can break down the violations between different boroughs, given that Mandani's policies had a variety of impact on different areas. To do this, we re-create our violation count dataset, but include a grouping by borough.
 
 ```{r echo = FALSE}
-violation_count_borough = 
-  bind_rows(housing_data_2025, housing_data_2026) |> 
-  mutate(
-    inspection_date = mdy(inspection_date),
-    inspection_year = year(inspection_date),
-    inspection_month = month(inspection_date),
-    inspection_day = day(inspection_date)
-  ) |> 
-  filter(!is.na(inspection_date), !is.na(borough)) |> 
+violation_count_borough = all_data |> 
   group_by(inspection_year, inspection_month, inspection_day, borough) |> 
   summarize(
     daily_count = n(),
@@ -135,10 +128,6 @@ violation_count_borough |>
   summarize(
     monthly_count = sum(daily_count),
     .groups = "drop"
-  ) |> 
-  mutate(
-    inspection_month = month(inspection_month, label = TRUE, abbr = TRUE),
-    inspection_year = factor(inspection_year)
   ) |> 
   ggplot(aes(x = inspection_month, y = monthly_count, fill = inspection_year)) +
   geom_col(position = "dodge") +
@@ -169,7 +158,7 @@ violation_count_borough |>
     names_prefix = "years_"
   ) |> 
   mutate(
-    change = (years_2026 - years_2025) / years_2026
+    change = (years_2026 - years_2025) / years_2025
   ) |> 
   knitr::kable(digits = 3)
 ```
