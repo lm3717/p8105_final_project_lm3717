@@ -12,22 +12,316 @@ The written report produced by your team is central to this project. This will d
 
 Your report should include the following topics. Depending on your project type the amount of discussion you devote to each of them will vary:
 
-Motivation: Provide an overview of the project goals and motivation.
+# Motivation and Research Objectives
 
-Related work: Anything that inspired you, such as a paper, a web site, or something we discussed in class.
+New York City is a diverse and dynamic urban environment in which residents' quality of life is influenced by a wide range of social, economic, and environmental factors. Housing conditions, neighborhood maintenance, public transportation, economic opportunities, and access to public spaces collectively shape the experiences of millions of New Yorkers. Understanding how these conditions change over time is important for identifying emerging challenges, evaluating urban development, and informing public policy.
 
-- I owuld say just we spoke a lot about NYC datasets in class throughout the semester etc.
+The transition to Mamdani's mayoral administration in 2026 provides a relevant temporal framework for examining changes in these indicators. Rather than attempting to evaluate the direct effectiveness of the administration, this project seeks to characterize changes in measurable aspects of urban quality of life between 2025 and 2026 using publicly available data.
 
-Initial questions: What questions are you trying to answer? How did these questions evolve over the course of the project? What new questions did you consider in the course of your analysis?
+Our primary research question is:
 
-Data: Source, scraping method, cleaning, etc.
+**How have measurable indicators of quality of life in New York City changed between 2025 and 2026, and how do these changes vary across boroughs and dimensions of urban living?**
 
-Exploratory analysis: Visualizations, summaries, and exploratory statistical analyses. Justify the steps you took, and show any major changes to your ideas.
+To address this question, our project focuses on the following objectives:
 
-Additional analysis: If you undertake formal statistical analyses, describe these in detail
-Discussion: What were your findings? Are they what you expect? What insights into the data can you make?
+- Quantify changes in selected quality-of-life indicators between 2025 and 2026.
+- Identify geographic disparities across New York City's five boroughs.
+- Examine temporal trends and emerging patterns within individual datasets.
+- Investigate potential explanations for observed changes, including changes in administrative reporting and data classification.
+- Synthesize findings across multiple dimensions of urban living to develop a more comprehensive understanding of residents' experiences.
 
-As this will be your only chance to describe your project in detail, make sure that your report is a standalone document that fully describes your process and results. We also expect you to write high-quality code that is understandable to an outside reader. Coding collaboratively and actively reviewing code within the team will help with this!
+By integrating multiple municipal datasets with exploratory data visualization and statistical analysis, this project aims to provide an accessible, data-driven assessment of changing urban conditions while recognizing the limitations of observational data.
 
-example: https://shivalikachavan.github.io/house-always-wins/Final_Report.html
+# Related Work
+
+Throughout the semester in P8105, we worked extensively with publicly available New York City datasets, including data on weather, Citi Bike ridership, and other aspects of urban living. These assignments introduced us to the breadth of publicly accessible municipal data and demonstrated how data science can be used to investigate real-world questions. As graduate students living and studying in New York City, we were particularly interested in applying these skills to better understand the city we call home.
+
+The transition to Mamdani's mayoral administration provided a timely opportunity to apply the analytical skills developed throughout the semester to a contemporary issue. Rather than focusing on a single dataset or outcome, we sought to integrate multiple sources of information to develop a more comprehensive understanding of how conditions in New York City have changed between 2025 and 2026.
+
+# Initial Questions
+
+## Original Research Questions
+
+Our initial motivation was to investigate whether measurable aspects of quality of life in New York City had changed during Mamdani's first year in office. Given the complexity of defining and measuring quality of life, we sought to examine several dimensions of urban living rather than relying on a single indicator.
+
+Our overarching research question was:
+
+**How has quality of life in New York City changed between 2025 and 2026, and how do these changes vary across boroughs and dimensions of urban living?**
+
+To address this broader question, we initially considered the following:
+
+- Have the frequency and types of neighborhood concerns reported by NYC residents changed?
+- Have residential housing conditions improved or worsened?
+- How have public transportation usage and commuting patterns changed?
+- Have economic conditions and opportunities shifted across the city?
+- How have the conditions of public parks and recreational spaces changed?
+- Are changes consistent across the five boroughs, or do certain communities experience disproportionately different outcomes?
+
+## Evolution of Our Research Questions
+
+As we began acquiring, cleaning, and exploring the data, our research questions evolved beyond simply identifying whether conditions had improved or worsened. Differences in data availability, reporting practices, geographic coverage, and temporal patterns highlighted the complexity of making direct year-over-year comparisons.
+
+We consequently shifted toward investigating not only the magnitude and direction of observed changes, but also the factors that might explain them. This included examining whether changes were widespread or concentrated within particular boroughs, time periods, or categories.
+
+We also refined our approach to distinguish measurable changes in administrative records from changes in residents' actual quality of life. Given the observational nature of our data, our objective became characterizing and contextualizing changes rather than attributing them directly to the mayoral administration.
+
+## Emerging Questions
+
+Several additional questions emerged throughout our exploratory data analysis:
+
+- Are overall citywide trends driven by a small number of boroughs or categories?
+- Do apparent changes remain consistent when potentially influential categories are excluded?
+- Have changes in administrative reporting or classification contributed to observed year-over-year differences?
+- Has the relative composition of neighborhood concerns changed, rather than simply the total volume of reported concerns?
+- Do different quality-of-life indicators reveal consistent patterns, or do they suggest contrasting experiences across communities?
+
+For example, our exploratory analysis of 311 service requests revealed notable changes in water- and sewer-related complaint categories. This prompted an additional investigation into potential changes in complaint classification and whether these changes influenced our interpretation of broader neighborhood trends.
+
+These emerging questions guided our additional statistical analyses and reinforced the importance of critically evaluating the underlying data before drawing conclusions about changes in urban conditions.
+
+# Data Acquisition and Processing
+
+## Data Sources
+
+To capture the multidimensional nature of quality of life in New York City, we selected five complementary areas of urban living. Our data were obtained from publicly available sources, primarily NYC Open Data and government agencies.
+
+| Dataset | Dimension of Quality of Life |
+|---|---|
+| Housing Maintenance Code Violations | Housing conditions |
+| 311 Service Requests | Neighborhood conditions |
+| MTA Ridership | Public transportation |
+| Income and Employment | Economic conditions |
+| Parks Inspection Program | Public spaces |
+
+Where data availability permitted, we restricted our analyses to comparable periods in 2025 and 2026 to facilitate year-over-year comparisons and minimize the influence of seasonal variation.
+
+## Housing Maintenance Code Violations
+
+### Data Acquisition
+
+### Data Cleaning and Processing
+
+## 311 Service Requests
+
+### Data Acquisition
+
+We obtained 311 service request data from the [NYC Open Data 311 Service Requests dataset](https://data.cityofnewyork.us/d/erm2-nwe9) using the Socrata Open Data API. We selected 13 complaint types related to neighborhood conditions, including noise, air quality, sanitation, and street and sidewalk conditions. The API counted requests by month, borough, and complaint type before returning the data.
+
+We queried January 1 through November 15 in both 2025 and 2026 so the two years covered the same period. The query uses November 16 as the exclusive end date, so November is a partial month in both years.
+
+```{r report_311_acquisition, eval=FALSE, echo=TRUE}
+library(tidyverse)
+library(httr2)
+
+get_311_data = function(start_date, end_date) {
+  complaint_types = c(
+    "Noise - Residential",
+    "Noise - Street/Sidewalk",
+    "Noise - Vehicle",
+    "Noise",
+    "Lead",
+    "Indoor Air Quality",
+    "Air Quality",
+    "Water Maintenance",
+    "Dirty Condition",
+    "Rodent",
+    "Illegal Dumping",
+    "Street Condition",
+    "Sidewalk Condition"
+  )
+
+  types_sql = paste0("'", complaint_types, "'", collapse = ", ")
+
+  request("https://data.cityofnewyork.us/resource/erm2-nwe9.json") |>
+    req_url_query(
+      `$select` = paste(
+        "date_trunc_ym(created_date) AS month,",
+        "borough, complaint_type, count(*) AS n"
+      ),
+      `$where` = paste0(
+        "created_date >= '", start_date, "'",
+        " AND created_date < '", end_date, "'",
+        " AND complaint_type IN (", types_sql, ")"
+      ),
+      `$group` = "month, borough, complaint_type",
+      `$order` = "month, borough, complaint_type",
+      `$limit` = 50000
+    ) |>
+    req_perform() |>
+    resp_body_json(simplifyVector = TRUE) |>
+    as_tibble() |>
+    mutate(
+      month = as.Date(month),
+      n = as.integer(n)
+    )
+}
+
+quality_of_life_2025 = get_311_data(
+  start_date = "2025-01-01",
+  end_date = "2025-11-16"
+)
+
+quality_of_life_2026 = get_311_data(
+  start_date = "2026-01-01",
+  end_date = "2026-11-16"
+)
+```
+
+### Data Cleaning and Processing
+
+After retrieving the counts, we combined the two yearly extracts and kept records assigned to one of New York City's five boroughs. We saved the processed data as a CSV so that subsequent analyses could use the same dataset without querying the API again.
+
+```{r report_311_cleaning, eval=FALSE, echo=TRUE}
+quality_of_life_clean =
+  bind_rows(quality_of_life_2025, quality_of_life_2026) |>
+  filter(
+    borough %in% c(
+      "BRONX", "BROOKLYN", "MANHATTAN",
+      "QUEENS", "STATEN ISLAND"
+    )
+  )
+
+write_csv(
+  quality_of_life_clean,
+  "data/nyc_311_quality_of_life_2025_2026.csv"
+)
+```
+
+The processed dataset contained 1,429 rows representing 1,798,193 service requests. Each row gives the number of requests (`n`) for a single month, borough, and complaint type.
+
+| Year | Aggregated rows | Total service requests |
+| --- | ---: | ---: |
+| 2025 | 714 | 873,710 |
+| 2026 | 715 | 924,483 |
+
+## MTA Ridership
+
+### Data Acquisition
+
+### Data Cleaning and Processing
+
+## Income and Employment
+
+### Data Acquisition
+
+### Data Cleaning and Processing
+
+## Parks Inspection Program
+
+### Data Acquisition
+
+### Data Cleaning and Processing
+
+## Reproducibility
+
+All data processing, visualization, and statistical analyses were conducted in R. The project was developed collaboratively using Git and GitHub for version control, with R Markdown used to integrate code, analytical results, and written interpretations into a reproducible website.
+
+The underlying code and processed datasets are available through our [GitHub repository](https://github.com/lm3717/p8105_final_project_lm3717). Additional dataset descriptions and variable definitions are provided on our [Data page](data.html).
+
+# Exploratory Data Analysis
+
+## Housing Code Violations
+
+## 311 Service Requests
+
+### How did request counts change by borough?
+
+We first compared the total number of requests across the 13 selected complaint types for January 1 through November 15 in 2025 and 2026. This comparison showed whether the citywide increase was shared across boroughs. Requests increased in Brooklyn, Manhattan, Queens, and Staten Island. The Bronx was the only borough where the total declined.
+
+### Did the increase in Water Maintenance requests affect the comparison?
+
+When we broke down requests by complaint type, we found a sharp increase in Water Maintenance. We pulled a supplementary extract of water and sewer complaint types to see whether related categories shifted at the same time. From July to August 2026, Water System and Sewer stopped appearing in the retrieved records, while Water Maintenance and Sewer Maintenance increased. The timing suggests a possible change in how requests were classified.
+
+We repeated the borough comparison with Water Maintenance excluded to see whether this category was driving the results. The direction of change was the same in all five boroughs.
+
+| Borough | Change in requests excluding Water Maintenance |
+| --- | ---: |
+| Bronx | −22.3% |
+| Brooklyn | +13.5% |
+| Manhattan | +5.6% |
+| Queens | +19.2% |
+| Staten Island | +19.1% |
+
+### Which complaint types drove the borough patterns?
+
+We then compared individual complaint types across boroughs, keeping Water Maintenance excluded. Street condition, indoor air quality, and dirty condition requests increased in all five boroughs, while rodent and lead requests declined in all five. In the Bronx, residential noise requests fell by 67,847, more than the borough’s overall decline. The remaining complaint types collectively increased, showing how a borough total can obscure changes in specific categories.
+
+These patterns describe what people reported to 311. Changes in reporting behavior and complaint classification can also affect request counts.
+
+## MTA Ridership
+
+## Income and Employment
+
+## Parks Inspection Program
+
+# Statistical Methods and Additional Analyses
+
+## Housing Maintenance Code Violations
+
+## 311 Service Requests
+
+We used a Pearson chi-square test of independence to assess whether the mix of 311 service requests differed between 2025 and 2026. We summed requests across months and boroughs to create a table of counts for each year and each of the 13 selected complaint types. Both years covered January 1 through November 15. The null hypothesis was that each complaint type accounted for the same proportion of requests in both years.
+
+We calculated Cramér’s V to measure the strength of the association between year and complaint type. We also examined standardized residuals for 2026 to identify the categories that departed most from the counts expected under the null hypothesis. Positive residuals indicate more requests than expected given the table totals, and negative residuals indicate fewer.
+
+To follow up on the increase in Water Maintenance requests, we plotted monthly counts from the supplementary extract. We compared Water Maintenance with Water System and Sewer Maintenance with Sewer to see whether changes in the related categories coincided. The chi-square analysis included all 13 complaint types. The borough sensitivity comparison described in the exploratory analysis excluded Water Maintenance.
+
+## MTA Ridership
+
+## Income and Employment
+
+## Parks Inspection Program
+
+# Results
+
+## Housing Maintenance Code Violations
+
+## 311 Service Requests
+
+Across the 13 selected complaint types, requests increased from 873,710 in 2025 to 924,483 in 2026, a 5.8% increase. The distribution of requests across complaint types also differed by year (χ²(12) = 43,343.50, p < 0.001). Cramér’s V was 0.1553, indicating a modest association. Water Maintenance and Street Condition had the largest positive standardized residuals in 2026, and residential noise had the largest negative residual.
+
+In the supplementary extract, Water System and Sewer stopped appearing in August 2026 as Water Maintenance and Sewer Maintenance counts increased. Excluding Water Maintenance from the borough comparison preserved the direction of change in all five boroughs. Requests still increased in Brooklyn, Manhattan, Queens, and Staten Island and declined in the Bronx.
+
+## MTA Ridership
+
+## Income and Employment
+
+## Parks Inspection Program
+
+# Discussion and Limitations
+
+## Housing Maintenance Code Violations
+
+## 311 Service Requests
+
+The citywide increase obscured differences across boroughs and complaint types. The Bronx illustrates this most clearly. Its total fell largely because residential noise requests declined, even as street condition, indoor air quality, and dirty condition requests increased. Looking at the mix of requests alongside the totals helped us identify which issues drove each borough’s change.
+
+The simultaneous changes in water and sewer complaint labels are consistent with a possible administrative reclassification. The records alone cannot confirm whether the labels changed or what caused the change. The borough sensitivity comparison shows that the geographic pattern was still present after removing Water Maintenance.
+
+The analysis covers 13 selected categories, and 311 counts depend on residents’ willingness and ability to report issues and on how agencies record them. Multiple requests can also refer to the same incident or location, which may violate the chi-square test’s independence assumption. With nearly 1.8 million requests, the test can detect modest differences, so we interpreted the p-value alongside Cramér’s V and the category-level patterns. The comparison describes changes in reported concerns during the two study periods and cannot establish the effect of the mayoral administration.
+
+## MTA Ridership
+
+## Income and Employment
+
+## Parks Inspection Program
+
+# Conclusions
+
+## Housing Maintenance Code Violations
+
+## 311 Service Requests
+
+From January 1 through November 15, reported requests in the selected categories were higher in 2026 than in 2025. The increase was uneven across boroughs and complaint types. Street condition requests became more prominent in the citywide mix, while the decline in residential noise requests accounted for much of the Bronx’s overall decrease. The comparison also identified a possible change in how water and sewer requests were classified, illustrating why changes in complaint labels matter when comparing 311 records over time.
+
+## MTA Ridership
+
+## Income and Employment
+
+## Parks Inspection Program
+
+# References
+
+NYC Open Data. *311 Service Requests from 2020 to Present*. [Dataset](https://data.cityofnewyork.us/d/erm2-nwe9).
+
 
