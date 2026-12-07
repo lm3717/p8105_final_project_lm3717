@@ -326,7 +326,7 @@ The All Sites (MAPPED) file contains a row for each park property or sub-propert
 
 ```{r import-mapped-sites}
 park_sites <- read_csv(
-  "Parks_Inspection_Program_–_All_Sites_MAPPED.csv",
+  "./data/Parks_Inspection_Program_–_All_Sites_MAPPED.csv",
   col_types = cols(.default = col_character())
 ) |>
   janitor::clean_names() |>
@@ -553,7 +553,7 @@ pip_features <- c(
 )
 
 feature_ratings <- read_csv(
-  "Parks_Inspection_Program_–_Feature_Ratings.csv",
+  "./data/Parks_Inspection_Program_–_Feature_Ratings.csv",
   col_types = cols(.default = col_character())
 ) |>
   janitor::clean_names() |>
