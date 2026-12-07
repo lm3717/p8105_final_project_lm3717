@@ -154,7 +154,7 @@ Insert biography here.
 <h2>Lina Marcinczyk</h2>
 
 <p>
-Lina is a graduate student studying biostatistics at Columbia University's Mailman School of Public Health. Her interests include data science, statistical modeling, and applied research, particularly using data to investigate real-world problems across different fields.
+Lina is an M.S. Biostatistics student at Columbia University's Mailman School of Public Health, pursuing the Statistical Genetics track. Her interests lie at the intersection of data science, genetics, and applied research, with a particular focus on using statistical methods to better understand how genetic and environmental factors contribute to human health and disease.
 </p>
 
 <div class="author-links">
