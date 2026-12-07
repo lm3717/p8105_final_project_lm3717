@@ -14,10 +14,42 @@ Rather than evaluating individual indicators in isolation, we synthesize our fin
 
 # Key Findings
 
+TBD
+
 # Geographic Disparities
+
+TBD of relevant 
 
 # Implications for NYC Residents
 
+TBD
+
 # Limitations and Future Directions
 
+## Limitations
+
+While our analysis provides a multidimensional perspective on quality of life in New York City, several limitations should be considered when interpreting our findings.
+
+- **Observational nature of the study:** Our comparison of 2025 and 2026 identifies changes over time but cannot establish causality. Although the study period coincides with Mamdani's first year in office, observed changes cannot be attributed directly to his administration or its policies. Broader economic conditions, seasonal patterns, population changes, and existing policy initiatives may also influence these outcomes.
+
+- **Data availability and reporting periods:** Differences in data availability, reporting frequency, and publication schedules across municipal datasets may affect comparability. Furthermore, the analysis does not capture the entirety of 2026, limiting our ability to assess longer-term trends.
+
+- **Reporting and measurement bias:** Administrative records do not necessarily capture the full extent of residents' experiences. For example, 311 service requests reflect reported concerns rather than the true prevalence of neighborhood problems. Differences in awareness, access to reporting systems, and willingness to submit complaints may influence observed patterns.
+
+- **Changes in data classification:** Changes in administrative practices, reporting procedures, or complaint classifications may contribute to apparent differences between years. Our investigation of water- and sewer-related service requests highlights the importance of distinguishing changes in recorded complaints from changes in underlying neighborhood conditions.
+
+- **Geographic aggregation:** Borough-level comparisons may obscure substantial variation between neighborhoods. Differences in population size, density, socioeconomic characteristics, and infrastructure should also be considered when interpreting geographic disparities.
+
+- **Defining quality of life:** Quality of life is inherently multidimensional and subjective. Although our selected indicators capture several important aspects of urban living, they cannot fully represent residents' individual experiences, perceptions, or overall well-being.
+
+## Future Directions
+
+Future research could build upon this analysis by incorporating additional years of historical data to distinguish short-term fluctuations from sustained trends. Extending the analysis to the neighborhood or census tract level would also provide a more detailed understanding of geographic and socioeconomic disparities.
+
+Incorporating population-adjusted measures, demographic characteristics, and socioeconomic indicators could improve comparability across communities. Additionally, combining administrative records with resident surveys would help capture subjective experiences that are not directly reflected in municipal datasets.
+
+As additional data become available throughout Mamdani's administration, longitudinal analyses could examine whether the patterns identified in this study persist, improve, or worsen over time. More rigorous statistical approaches, such as interrupted time series analysis or quasi-experimental study designs, could also help evaluate the potential effects of specific policy initiatives.
+
 # Final Takeaways
+
+TBD
