@@ -436,25 +436,25 @@ per year.</p>
 <td align="left">BROOKLYN</td>
 <td align="right">244683</td>
 <td align="right">257026</td>
-<td align="right">0.048</td>
+<td align="right">0.050</td>
 </tr>
 <tr class="odd">
 <td align="left">MANHATTAN</td>
 <td align="right">124950</td>
 <td align="right">135376</td>
-<td align="right">0.077</td>
+<td align="right">0.083</td>
 </tr>
 <tr class="even">
 <td align="left">QUEENS</td>
 <td align="right">93418</td>
 <td align="right">95855</td>
-<td align="right">0.025</td>
+<td align="right">0.026</td>
 </tr>
 <tr class="odd">
 <td align="left">STATEN ISLAND</td>
 <td align="right">13777</td>
 <td align="right">15866</td>
-<td align="right">0.132</td>
+<td align="right">0.152</td>
 </tr>
 </tbody>
 </table>
@@ -514,6 +514,52 @@ York City.</p>
 </div>
 <div id="mta-daily-ridership-and-traffic" class="section level1">
 <h1>MTA Daily Ridership and Traffic</h1>
+<p>To examine changes in New Yorkers’ travel methods around the city, we
+analyzed MTA ridership using two datasets from NY Open Data: daily
+citywide bus and subway ridership, and hourly subway ridership. These
+datasets were summarized into daily totals by borough and monthly totals
+by fare type, utilizing data ranging from January 1st to November 15th
+of 2025 and 2026. The data were downloaded and cleaned in a separate R
+markdown before being saved as separate CSV files for ease of use.</p>
+<p>We begin by comparing average daily subway ridership in each borough
+between the two years.</p>
+<p><img src="eda_files/figure-html/unnamed-chunk-14-1.png" alt="" width="672" /></p>
+<p>Average daily subway ridership increased in four of the five
+boroughs. Staten Island had the largest increase (about 4.5%), followed
+by Manhattan and Brooklyn (around 3% each) and Queens (about 1%). The
+Bronx was the only borough with a decline, at about 1.5%. Notably, the
+Bronx was also the only borough where reported 311 quality-of-life
+complaints decreased.</p>
+<p>To see whether these trends extended beyond the subway, we compared
+modes of transport, observing monthly changes in citywide bus and subway
+ridership.</p>
+<p><img src="eda_files/figure-html/unnamed-chunk-15-1.png" alt="" width="672" /></p>
+<p>Subway ridership was slightly higher than it was in 2025 for most of
+the year. Bus ridership followed a different pattern: it was 5–15% below
+2025 levels from January through September, then returned to around 2025
+levels in October and November. Bus ridership counts are largely
+estimated from fare payments. Due to this fact, we recognized that
+changes in fare collection methods should be considered when
+interpreting these findings.</p>
+<p>Finally, we examined changes in subway ridership by fare type. A
+major shift in fare payment systems occurred when the MTA ended
+MetroCard sales at the end of 2025 and moved riders to OMNY. Due to
+this, we combined MetroCard and OMNY ridership within each rider group
+so both payment methods were counted as the same type of ridership.</p>
+<p><img src="eda_files/figure-html/unnamed-chunk-16-1.png" alt="" width="672" /></p>
+<p>Ridership grew the most among reduced-fare riders, defined as seniors
+and people with disabilities (about 22%) and Fair Fares users (about
+16%). Full-fare ridership increased only slightly (about 2%), student
+ridership decreased slightly (about 3%), and the “Other” category had
+the largest decrease (about 14%). Part of the growth for reduced-fare
+ridership may be a result of more accurate classification after the
+switch to OMNY. A logical next step might be comparing these results
+with Fair Fares enrollment data to determine how much of this growth
+reflects true new riders versus reclassified riders.</p>
+<p>Overall, subway ridership grew modestly in 2026, with the most
+distinctive increases in reduced-fare riders and in every borough except
+the Bronx. Bus ridership lagged behind 2025’s rates for most of the
+year.</p>
 </div>
 <div id="local-area-unemployment-statistics" class="section level1">
 <h1>Local Area Unemployment Statistics</h1>

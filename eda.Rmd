@@ -359,8 +359,108 @@ borough_type_changes |>
 
 Across all five boroughs, street condition, indoor air quality, and dirty condition complaints increased between 2025 and 2026, while rodent and lead complaints decreased. Street condition complaints experienced particularly substantial increases, ranging from 56% in Manhattan to 106% in Queens. Other complaint categories exhibited considerable geographic variation, particularly vehicle noise, residential noise, and air quality. Notably, the Bronx experienced a 43% decrease in residential noise complaints despite increases across several other categories. These findings highlight the importance of examining individual complaint categories rather than relying solely on aggregate complaint volumes when assessing changes in quality of life across New York City.
 
+
 # MTA Daily Ridership and Traffic
 
+To examine changes in New Yorkers' travel methods around the city, we analyzed MTA ridership using two datasets from NY Open Data: daily citywide bus and subway ridership, and hourly subway ridership. These datasets were summarized into daily totals by borough and monthly totals by fare type, utilizing data ranging from January 1st to November 15th of 2025 and 2026. The data were downloaded and cleaned in a separate R markdown before being saved as separate CSV files for ease of use.
+
+```{r include = FALSE}
+citywide_df = read_csv("data/mta_citywide_clean.csv", show_col_types = FALSE)
+subway_boro_df = read_csv("data/mta_subway_boro_clean.csv", show_col_types = FALSE)
+fare_df = read_csv("data/mta_fare_clean.csv", show_col_types = FALSE)
+```
+
+We begin by comparing average daily subway ridership in each borough between the two years.
+
+```{r echo = FALSE}
+subway_boro_df |>
+  mutate(year = year(date)) |>
+  group_by(borough, year) |>
+  summarize(avg = mean(ridership), .groups = "drop") |>
+  pivot_wider(names_from = year, values_from = avg) |>
+  mutate(
+    pct_change = (`2026` - `2025`) / `2025`,
+    direction  = if_else(pct_change > 0, "Increase", "Decrease")
+  ) |>
+  ggplot(aes(x = reorder(borough, pct_change), y = pct_change, fill = direction)) +
+  geom_col() +
+  geom_hline(yintercept = 0, color = "gray40") +
+  coord_flip() +
+  scale_fill_manual(values = c("Increase" = knicks_orange, "Decrease" = knicks_blue)) +
+  scale_y_continuous(labels = scales::percent) +
+  labs(
+    title = "Change in Average Daily Subway Ridership by Borough",
+    subtitle = "January 1 to November 15 (2026 relative to 2025)",
+    x = NULL,
+    y = "Percentage Change",
+    fill = NULL
+  ) +
+  theme_minimal()
+```
+
+Average daily subway ridership increased in four of the five boroughs. Staten Island had the largest increase (about 4.5%), followed by Manhattan and Brooklyn (around 3% each) and Queens (about 1%). The Bronx was the only borough with a decline, at about 1.5%. Notably, the Bronx was also the only borough where reported 311 quality-of-life complaints decreased.
+
+To see whether these trends extended beyond the subway, we compared modes of transport, observing monthly changes in citywide bus and subway ridership.
+
+```{r echo = FALSE}
+citywide_df |>
+  mutate(year = year(date), month = month(date, label = TRUE)) |>
+  group_by(mode, year, month) |>
+  summarize(avg = mean(count), .groups = "drop") |>
+  pivot_wider(names_from = year, values_from = avg) |>
+  mutate(pct_change = (`2026` - `2025`) / `2025`) |>
+  ggplot(aes(x = month, y = pct_change, color = mode, group = mode)) +
+  geom_line(linewidth = 1) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "gray40") +
+  scale_color_manual(values = c("Subway" = knicks_blue, "Bus" = knicks_orange)) +
+  scale_y_continuous(labels = scales::percent) +
+  labs(
+    title = "Monthly Change in Bus and Subway Ridership",
+    subtitle = "January 1 to November 15 (2026 relative to 2025)",
+    x = "Month",
+    y = "Percentage Change",
+    color = "Mode"
+  ) +
+  theme_minimal()
+```
+
+Subway ridership was slightly higher than it was in 2025 for most of the year. Bus ridership followed a different pattern: it was 5–15% below 2025 levels from January through September, then returned to around 2025 levels in October and November. Bus ridership counts are largely estimated from fare payments. Due to this fact, we recognized that changes in fare collection methods should be considered when interpreting these findings.
+
+Finally, we examined changes in subway ridership by fare type. A major shift in fare payment systems occurred when the MTA ended MetroCard sales at the end of 2025 and moved riders to OMNY. Due to this, we combined MetroCard and OMNY ridership within each rider group so both payment methods were counted as the same type of ridership. 
+
+```{r echo = FALSE}
+fare_df |>
+  mutate(
+    year = year(month),
+    rider_group = str_remove(fare_class_category, "^(OMNY|Metrocard) - "),
+    rider_group = if_else(str_detect(rider_group, "Unlimited"), "Full Fare", rider_group)
+  ) |>
+  group_by(rider_group, year) |>
+  summarize(total = sum(ridership), .groups = "drop") |>
+  pivot_wider(names_from = year, values_from = total) |>
+  mutate(
+    pct_change = (`2026` - `2025`) / `2025`,
+    direction  = if_else(pct_change > 0, "Increase", "Decrease")
+  ) |>
+  ggplot(aes(x = reorder(rider_group, pct_change), y = pct_change, fill = direction)) +
+  geom_col() +
+  geom_hline(yintercept = 0, color = "gray40") +
+  coord_flip() +
+  scale_fill_manual(values = c("Increase" = knicks_orange, "Decrease" = knicks_blue)) +
+  scale_y_continuous(labels = scales::percent) +
+  labs(
+    title = "Change in Subway Ridership by Rider Group",
+    subtitle = "January 1 to November 15 (2026 relative to 2025)",
+    x = NULL,
+    y = "Percentage Change",
+    fill = NULL
+  ) +
+  theme_minimal()
+```
+
+Ridership grew the most among reduced-fare riders, defined as seniors and people with disabilities (about 22%) and Fair Fares users (about 16%). Full-fare ridership increased only slightly (about 2%), student ridership decreased slightly (about 3%), and the "Other" category had the largest decrease (about 14%). Part of the growth for reduced-fare ridership may be a result of more accurate classification after the switch to OMNY. A logical next step might be comparing these results with Fair Fares enrollment data to determine how much of this growth reflects true new riders versus reclassified riders. 
+
+Overall, subway ridership grew modestly in 2026, with the most distinctive increases in reduced-fare riders and in every borough except the Bronx. Bus ridership lagged behind 2025's rates for most of the year. 
 
 
 # Local Area Unemployment Statistics

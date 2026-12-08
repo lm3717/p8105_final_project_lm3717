@@ -127,16 +127,16 @@ Insert biography here.
 
 <!-- Author 4 -->
 
-<div class="author-profile reverse">
+<div class="author-profile">
 
-<img src="images/author4.jpg" class="author-photo" alt="Author 4">
+<img src="images/lauren.jpeg" class="author-photo" alt="Lauren Holley">
 
 <div class="author-bio">
 
-<h2>Author 4</h2>
+<h2>Lauren Holley</h2>
 
 <p>
-Insert biography here.
+Lauren is a first-year M.S. Biostatistics student at Columbia University's Mailman School of Public Health, on the Public Health Data Science track. She's interested in analytics and consulting work at the intersection of healthcare and business, with the goal of turning complex data into practical insights for health and life sciences organizations. In her free time, she loves trying new matcha spots, taking pilates and [solidcore] classes, and reading literary fiction.
 </p>
 
 </div>
