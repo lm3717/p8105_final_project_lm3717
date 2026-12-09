@@ -127,7 +127,7 @@ Insert biography here.
 
 <!-- Author 4 -->
 
-<div class="author-profile">
+<div class="author-profile reverse">
 
 <img src="images/lauren.jpeg" class="author-photo" alt="Lauren Holley">
 
