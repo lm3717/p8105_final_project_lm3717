@@ -1,0 +1,179 @@
+---
+title: "About the Authors"
+output:
+  html_document:
+    toc: false
+---
+
+<style>
+
+.author-profile {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  padding: 35px 0;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.author-profile:last-child {
+  border-bottom: none;
+}
+
+.author-profile.reverse {
+  flex-direction: row-reverse;
+}
+
+.author-photo {
+  width: 180px;
+  height: 180px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 4px solid #006BB6;
+  flex-shrink: 0;
+}
+
+.author-profile.reverse .author-photo {
+  border-color: #F58426;
+}
+
+.author-bio {
+  flex: 1;
+}
+
+.author-bio h2 {
+  color: #006BB6;
+  margin-top: 0;
+  font-weight: bold;
+}
+
+.author-profile.reverse h2 {
+  color: #F58426;
+}
+
+.author-bio p {
+  line-height: 1.7;
+}
+
+.author-links a {
+  margin-right: 15px;
+}
+
+@media (max-width: 600px) {
+  .author-profile,
+  .author-profile.reverse {
+    flex-direction: column;
+    text-align: center;
+    gap: 20px;
+  }
+}
+
+</style>
+
+We are a team of five graduate students at Columbia University's Mailman School of Public Health. Through our shared interests in data science, statistics, and public health, we developed this project to explore changes in quality of life across New York City.
+
+<!-- Author 1 -->
+
+<div class="author-profile">
+
+<img src="images/author1.jpg" class="author-photo" alt="Author 1">
+
+<div class="author-bio">
+
+<h2>Author 1</h2>
+
+<p>
+Insert biography here.
+</p>
+
+</div>
+</div>
+
+
+<!-- Author 2 -->
+
+<div class="author-profile reverse">
+
+<img src="images/author2.jpg" class="author-photo" alt="Author 2">
+
+<div class="author-bio">
+
+<h2>Author 2</h2>
+
+<p>
+Insert biography here.
+</p>
+
+</div>
+</div>
+
+
+<!-- Author 3 -->
+
+<div class="author-profile">
+
+<img src="images/author3.jpg" class="author-photo" alt="Author 3">
+
+<div class="author-bio">
+
+<h2>Author 3</h2>
+
+<p>
+Insert biography here.
+</p>
+
+</div>
+</div>
+
+
+<!-- Author 4 -->
+
+<div class="author-profile reverse">
+
+<img src="images/lauren.jpeg" class="author-photo" alt="Lauren Holley">
+
+<div class="author-bio">
+
+<h2>Lauren Holley</h2>
+
+<p>
+Lauren is a first-year M.S. Biostatistics student at Columbia University's Mailman School of Public Health, on the Public Health Data Science track. She's interested in analytics and consulting work at the intersection of healthcare and business, with the goal of turning complex data into practical insights for health and life sciences organizations. In her free time, she loves trying new matcha spots, taking pilates and [solidcore] classes, and reading literary fiction.
+</p>
+
+</div>
+</div>
+
+
+<!-- Author 5 -->
+
+<div class="author-profile">
+
+<img src="images/lina.jpeg" class="author-photo" alt="Lina Marcinczyk">
+
+<div class="author-bio">
+
+<h2>Lina Marcinczyk</h2>
+
+<p>
+Lina is an M.S. Biostatistics student at Columbia University's Mailman School of Public Health, pursuing the Statistical Genetics track. Her interests lie at the intersection of data science, genetics, and applied research, with a particular focus on using statistical methods to better understand how genetic and environmental factors contribute to human health and disease.
+</p>
+
+<div class="author-links">
+<a href="https://github.com/lm3717">GitHub</a>
+</div>
+
+</div>
+</div>
+
+---
+
+# Acknowledgments
+
+We would like to thank Dr. Jeff Goldsmith and the rest of the P8105 team for their guidance and support throughout the semester.
+
+We also acknowledge the public agencies and organizations that make their data publicly accessible. Their commitment to open data and transparency made our project possible.
+
+# Project Repository
+
+This project was developed as our final project for P8105: Data Science I during the Fall 2026 semester at Columbia University.
+
+Our source code, data processing workflows, visualizations, and statistical analyses are available in our [GitHub repository](https://github.com/lm3717/p8105_final_project_lm3717).

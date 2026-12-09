@@ -1,0 +1,81 @@
+month,complaint_type,n
+2025-01-01,Sewer,1376
+2025-01-01,Sewer Maintenance,95
+2025-01-01,Water Maintenance,103
+2025-01-01,Water System,6581
+2025-02-01,Sewer,1569
+2025-02-01,Sewer Maintenance,73
+2025-02-01,Water Maintenance,98
+2025-02-01,Water System,5165
+2025-03-01,Sewer,1965
+2025-03-01,Sewer Maintenance,100
+2025-03-01,Water Maintenance,102
+2025-03-01,Water System,3887
+2025-04-01,Sewer,1708
+2025-04-01,Sewer Maintenance,72
+2025-04-01,Water Maintenance,53
+2025-04-01,Water System,3464
+2025-05-01,Sewer,2452
+2025-05-01,Sewer Maintenance,84
+2025-05-01,Water Maintenance,55
+2025-05-01,Water System,3530
+2025-06-01,Sewer,1984
+2025-06-01,Sewer Maintenance,63
+2025-06-01,Water Maintenance,87
+2025-06-01,Water System,15127
+2025-07-01,Sewer,2683
+2025-07-01,Sewer Maintenance,92
+2025-07-01,Water Maintenance,103
+2025-07-01,Water System,15022
+2025-08-01,Sewer,2424
+2025-08-01,Sewer Maintenance,74
+2025-08-01,Water Maintenance,92
+2025-08-01,Water System,7059
+2025-09-01,Sewer,1793
+2025-09-01,Sewer Maintenance,92
+2025-09-01,Water Maintenance,72
+2025-09-01,Water System,4146
+2025-10-01,Sewer,3490
+2025-10-01,Sewer Maintenance,121
+2025-10-01,Water Maintenance,89
+2025-10-01,Water System,4987
+2025-11-01,Sewer,1281
+2025-11-01,Sewer Maintenance,25
+2025-11-01,Water Maintenance,32
+2025-11-01,Water System,1829
+2026-01-01,Sewer,1498
+2026-01-01,Sewer Maintenance,84
+2026-01-01,Water Maintenance,103
+2026-01-01,Water System,6234
+2026-02-01,Sewer,1704
+2026-02-01,Sewer Maintenance,128
+2026-02-01,Water Maintenance,91
+2026-02-01,Water System,7945
+2026-03-01,Sewer,2942
+2026-03-01,Sewer Maintenance,182
+2026-03-01,Water Maintenance,144
+2026-03-01,Water System,5385
+2026-04-01,Sewer,1889
+2026-04-01,Sewer Maintenance,173
+2026-04-01,Water Maintenance,123
+2026-04-01,Water System,5615
+2026-05-01,Sewer,4243
+2026-05-01,Sewer Maintenance,269
+2026-05-01,Water Maintenance,257
+2026-05-01,Water System,6195
+2026-06-01,Sewer,2611
+2026-06-01,Sewer Maintenance,312
+2026-06-01,Water Maintenance,378
+2026-06-01,Water System,8791
+2026-07-01,Sewer,2918
+2026-07-01,Sewer Maintenance,1546
+2026-07-01,Water Maintenance,2241
+2026-07-01,Water System,15930
+2026-08-01,Sewer Maintenance,5057
+2026-08-01,Water Maintenance,8923
+2026-09-01,Sewer Maintenance,3120
+2026-09-01,Water Maintenance,5381
+2026-10-01,Sewer Maintenance,2096
+2026-10-01,Water Maintenance,5219
+2026-11-01,Sewer Maintenance,2016
+2026-11-01,Water Maintenance,1910

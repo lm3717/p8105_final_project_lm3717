@@ -1,0 +1,370 @@
+---
+title: "Additional Analyses"
+output: 
+  html_document:
+    toc: true
+    toc_float: true
+---
+
+
+# EVERYONE PICK 1 OR 2 ADDITIONAL ANALYSES FOR THEIR DATA?? OR IDK
+
+## Overview 
+
+Building upon our exploratory data analysis, we conduct additional statistical analyses to investigate changes in selected indicators of quality of life across New York City between 2025 and 2026. These analyses aim to quantify observed differences, assess statistical significance, and investigate potential explanations for emerging trends.
+
+## Housing Maintenance Code Violations
+
+For some additional analysis, we can investigate which subgroups of our data were positively or negatively impacted through Mamdani's time as Mayor. One crucial variable we can analyze in "class", which represents the severity of the code violation and includes Class A (non-hazardous), Class B (hazardous), Class C (immediately hazardous) and Class I (information orders). 
+
+```{r include = FALSE}
+library(tidyverse)
+
+#Adding Color Scheme
+knicks_blue = "#006BB6"
+knicks_orange = "#F58426"
+knicks_silver = "#BEC0C2"
+
+year_colors = c(
+  "2025" = knicks_blue,
+  "2026" = knicks_orange
+)
+
+#Data from Jan 1st-Nov 15th 2026
+housing_data_2026 = 
+  read_csv(
+    "data/Housing_Maintenance_code_Violations_2026.csv",
+    na = c("NA", ".", ""),
+    show_col_types = FALSE
+  ) |> 
+  janitor::clean_names() 
+
+#Data from Jan 1st-Nov 15th 2025
+housing_data_2025 = 
+  read_csv(
+    "data/Housing_Maintenance_Code_Violations_2025.csv",
+    na = c("NA", ".", ""),
+    show_col_types = FALSE
+  ) |> 
+  janitor::clean_names() 
+
+all_data = 
+  bind_rows(housing_data_2025, housing_data_2026) |> 
+  mutate(
+    inspection_date = mdy(inspection_date),
+    inspection_year = year(inspection_date),
+    inspection_month = month(inspection_date),
+    inspection_day = day(inspection_date)
+  ) |> 
+  mutate(
+    inspection_month = month(inspection_month, label = TRUE, abbr = TRUE),
+    inspection_year = factor(inspection_year)
+  ) |> 
+  filter(!is.na(inspection_date))
+```
+
+
+```{r echo = FALSE}
+
+violation_class_count = all_data |> 
+  group_by(inspection_year, inspection_month, class) |> 
+  summarize(
+    daily_count = n(),
+    .groups = "drop"
+  )
+
+violation_class_count |> 
+  group_by(inspection_month, inspection_year, class) |> 
+  summarize(
+    monthly_count = sum(daily_count),
+    .groups = "drop"
+  ) |> 
+  ggplot(aes(x = inspection_month, y = monthly_count, fill = inspection_year)) +
+  geom_col(position = "dodge") +
+  facet_wrap(~ class, nrow=2) + 
+  scale_fill_manual(values = year_colors) +
+  labs(
+    title = "Monthly Housing Violations by Class per Year",
+    x = "Month",
+    y = "Total Violations",
+    fill = "Year"
+  ) +
+  theme_minimal()
+```
+
+
+Again, a fairly similar distribution is seen between our 2025 and 2026 period. For Class A violations (Non-hazardous), both years have a consistent baseline monthly count, which sharp peaks in hte late spring months. Although the spike in 2026 began in April and carried over into May, the total monthly violation for those months between the two time periods is close enough and lacks sufficient statistical significance to establish conclusions. For Class B violations (Hazardous), we can see a relatively flat/uniform distribution for all months between 2025 and 2026, indicating no significant differences. For Class C violations (Immedietly Hazardous), we even see matching wide-parabolic distributions where January slowly declines into June and then increases to the end of the year. These distributions are likely due to the increasing amount of home repairs and immediately hazardous situations increasing in the wintertime where snow and rain can cause the most damage. Lastly, we have Class I (Information Orders), but since they have relatively such small sample sizes, the change is negligible/non-significant.
+
+We can factor in Boroughs as an additional variable to see whether the impact between Neighborhoods is negligible or apparent.
+
+
+```{r echo = FALSE}
+violation_count_CB = all_data |> 
+  group_by(inspection_year, inspection_month, class, borough) |> 
+  summarize(
+    daily_count = n(),
+    .groups = "drop"
+  )
+
+violation_count_CB |> 
+  group_by(inspection_year, class, borough) |> 
+  summarize(
+    yearly_count = sum(daily_count),
+    .groups = "drop"
+  ) |> 
+  pivot_wider(
+    names_from = inspection_year,
+    values_from = yearly_count,
+    names_prefix = "years_"
+  ) |> 
+  mutate(
+    change = (years_2026 - years_2025) / years_2025
+  ) |> 
+  select(borough, class, change) |> 
+  pivot_wider(
+    names_from = class,
+    values_from = change
+  ) |> 
+  knitr::kable(digits = 3,
+               caption = "Percent Change from 2025 to 2026 in Housing Code Violations by Class")
+```
+
+In the table above, we show each Boroughs relative change in number of Housing Maintenance Code Violations per Class, where the change value is the number of cases in 2026 minus the number of cases in 2025, divided by the number of cases in 2025. From the table, our evidence actually points to Mamdani's time in office having a positive association with the number of Housing Maintenance Code Violations as 75% of change values are positive, which means that our 2026 time period had more violations than 2025. If we remove our Class I violations since the sample size is so small, then 80% of change values are positive. 
+
+
+The last variable column that we'll investigate is Rent-Impairing Violations. A Rent-Impairing Violation is when there is a physical condition severe enough to where the tenant has the legal power to withold rent if it is not fixed within a certain time period. First, lets look at the number of Rent-Impairing Violations per Borough:
+
+```{r echo = FALSE}
+all_data |> 
+  filter(!is.na(rent_impairing)) |> 
+  group_by(inspection_year, borough) |> 
+  summarize(
+    total = n(),
+    RI_true = sum(rent_impairing == "Y"),
+    prop = RI_true/total,
+    .groups = "drop"
+  ) |> 
+  select(inspection_year, borough, prop) |> 
+  pivot_wider(
+    names_from = inspection_year,
+    values_from = prop
+  ) |> 
+  knitr::kable(digits=3,
+               caption = "Proportion of Code Violations that were Rent-Impairing")
+  
+```
+
+
+In the table above, we describe the proportion of Housing Maintenance Code Violations that were rent-impairing, and we observe that across all five boroughs, the proportion increases from 2025 to 2026. No borough had a proportion difference greater than 1%, but all of them had at least a 0.4% difference. We can note that there is a total of `r nrow(filter(all_data, rent_impairing == "Y"))` code violations that were rent-impairing, which is a large enough sample size for the difference in proportion to likely be significant and not a cause of random variance.
+
+## 311 Service Requests
+
+```{r, include=FALSE}
+library(tidyverse)
+library(lubridate)
+library(broom)
+library(knitr)
+library(scales)
+
+requests_df = 
+  read_csv(
+    "data/nyc_311_quality_of_life_2025_2026.csv",
+    show_col_types = FALSE
+  ) |>
+  mutate(
+    year = factor(year(month)),
+    month_num = month(month)
+  )
+```
+
+#### Changes in the Composition of Neighborhood Concerns
+
+While our exploratory analysis identified changes in the overall volume of 311 service requests, we also investigate whether the relative composition of neighborhood concerns has changed between 2025 and 2026. A chi-square test of independence is used to assess the association between complaint type and year, followed by Cramér's V to quantify the strength of this association. Standardized residuals are examined to identify which complaint categories contribute most substantially to the observed differences.
+
+```{r complaint_contingency, include=FALSE}
+complaint_table = xtabs(
+  n ~ year + complaint_type,
+  data = requests_df
+)
+
+complaint_test = chisq.test(complaint_table)
+
+cramers_v = sqrt(
+  as.numeric(complaint_test$statistic) /
+    (sum(complaint_table) *
+       min(nrow(complaint_table) - 1,
+           ncol(complaint_table) - 1))
+)
+```
+
+```{r complaint_test_results, echo=FALSE}
+tibble(
+  Statistic = c(
+    "Chi-square statistic",
+    "Degrees of freedom",
+    "P-value",
+    "Cramér's V",
+    "Total service requests"
+  ),
+  Value = c(
+    comma(as.numeric(complaint_test$statistic),
+          accuracy = 0.01),
+    as.character(complaint_test$parameter),
+    format.pval(complaint_test$p.value,
+                digits = 3, eps = 0.001),
+    sprintf("%.4f", cramers_v),
+    comma(sum(complaint_table))
+  )
+) |>
+  kable(
+    caption = "Chi-square test of independence between complaint type and year.",
+    align = c("l", "r")
+  )
+```
+
+```{r complaint_residual_plot, echo=FALSE, fig.width=9, fig.height=6}
+residuals_df = 
+  as.data.frame(as.table(complaint_test$stdres)) |>
+  as_tibble() |>
+  rename(
+    standardized_residual = Freq
+  ) |>
+  filter(year == "2026") |>
+  mutate(
+    direction = if_else(
+      standardized_residual > 0,
+      "Higher than expected",
+      "Lower than expected"
+    ),
+    complaint_type = fct_reorder(
+      complaint_type,
+      standardized_residual
+    )
+  )
+
+residuals_df |>
+  ggplot(
+    aes(
+      x = standardized_residual,
+      y = complaint_type,
+      fill = direction
+    )
+  ) +
+  geom_col(width = 0.7) +
+  geom_vline(
+    xintercept = 0,
+    color = "gray40"
+  ) +
+  scale_fill_manual(
+    values = c(
+      "Higher than expected" = knicks_orange,
+      "Lower than expected" = knicks_blue
+    )
+  ) +
+  labs(
+    title = "Shifts in the Composition of Neighborhood Concerns",
+    subtitle = "Standardized residuals for 2026 service requests",
+    x = "Standardized Residual",
+    y = NULL,
+    fill = NULL,
+    caption = "Source: NYC Open Data, 311 Service Requests."
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    legend.position = "bottom",
+    panel.grid.major.y = element_blank(),
+    panel.grid.minor = element_blank(),
+    plot.title = element_text(face = "bold")
+  )
+```
+
+The chi-square test reveals a statistically significant association between complaint type and year (χ² = 43,343.50, df = 12, p < 0.001). However, Cramér's V of 0.1553 suggests a relatively modest association. Water Maintenance and Street Condition are the most overrepresented categories in 2026, while residential noise is the most underrepresented. Given the large number of service requests and potential dependence between repeated complaints, these results should be interpreted cautiously. The substantial deviation in Water Maintenance motivates further investigation into potential changes in complaint classification.
+
+#### Investigating Potential Complaint Reclassification
+
+To investigate whether the increase in Water Maintenance requests reflects changes in infrastructure conditions or administrative classification, we examine monthly trends across four related complaint categories: Water Maintenance, Water System, Sewer Maintenance, and Sewer.
+
+
+```{r water_data_import, include=FALSE}
+water_df = read_csv(
+  "data/nyc_311_water_sewer_2025_2026.csv",
+  show_col_types = FALSE
+) |>
+  mutate(month = as.Date(month))
+```
+
+
+```{r water_category_trends, echo=FALSE, fig.width=10, fig.height=6}
+water_df |>
+  mutate(
+    category = if_else(
+      str_detect(complaint_type, "Water"),
+      "Water-Related Requests",
+      "Sewer-Related Requests"
+    ),
+    classification = if_else(
+      str_detect(complaint_type, "Maintenance"),
+      "Maintenance",
+      "Original Category"
+    )
+  ) |>
+  ggplot(
+    aes(
+      x = month,
+      y = n,
+      color = classification
+    )
+  ) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 2) +
+  geom_vline(
+    xintercept = as.Date("2026-08-01"),
+    linetype = "dashed",
+    color = "gray50"
+  ) +
+  facet_wrap(
+    ~ category,
+    scales = "free_y",
+    ncol = 1
+  ) +
+  scale_color_manual(
+    values = c(
+      "Original Category" = knicks_blue,
+      "Maintenance" = knicks_orange
+    )
+  ) +
+  scale_x_date(
+    date_breaks = "3 months",
+    date_labels = "%b %Y"
+  ) +
+  scale_y_continuous(
+    labels = scales::comma
+  ) +
+  labs(
+    title = "Changes in Water and Sewer Complaint Categories",
+    subtitle = "Investigating potential changes in administrative classification",
+    x = NULL,
+    y = "Monthly Service Requests",
+    color = NULL,
+    caption = paste(
+      "Source: NYC Open Data, 311 Service Requests.",
+      "November includes only the first 15 days."
+    )
+  ) +
+  theme_minimal(base_size = 12) +
+  theme(
+    legend.position = "bottom",
+    panel.grid.minor = element_blank(),
+    plot.title = element_text(face = "bold"),
+    strip.text = element_text(face = "bold")
+  )
+```
+
+Beginning in July 2026, Water Maintenance and Sewer Maintenance requests increase sharply, while the original Water System and Sewer categories cease appearing in August. This simultaneous transition is consistent with a potential administrative reclassification of service requests. Although this explanation remains unconfirmed, the pattern highlights how classification changes may influence year-over-year comparisons and supports our decision to conduct a sensitivity analysis excluding Water Maintenance in our exploratory analysis.
+
+## MTA Daily Ridership and Traffic
+
+## Local Area Unemployment Statistics
+
+## Park Accessibility
+

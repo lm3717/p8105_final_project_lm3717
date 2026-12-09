@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+
+
+
+<title>Exploratory Data Analysis</title>
+
+<script src="site_libs/header-attrs-2.32/header-attrs.js"></script>
+<script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link href="site_libs/bootstrap-3.3.5/css/journal.min.css" rel="stylesheet" />
+<script src="site_libs/bootstrap-3.3.5/js/bootstrap.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/html5shiv.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/respond.min.js"></script>
+<style>h1 {font-size: 34px;}
+       h1.title {font-size: 38px;}
+       h2 {font-size: 30px;}
+       h3 {font-size: 24px;}
+       h4 {font-size: 18px;}
+       h5 {font-size: 16px;}
+       h6 {font-size: 12px;}
+       code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
+       pre:not([class]) { background-color: white }</style>
+<script src="site_libs/jqueryui-1.13.2/jquery-ui.min.js"></script>
+<link href="site_libs/tocify-1.9.1/jquery.tocify.css" rel="stylesheet" />
+<script src="site_libs/tocify-1.9.1/jquery.tocify.js"></script>
+<script src="site_libs/navigation-1.1/tabsets.js"></script>
+<link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
+<script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
+<link href="site_libs/font-awesome-6.5.2/css/all.min.css" rel="stylesheet" />
+<link href="site_libs/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet" />
+
+<style type="text/css">
+  code{white-space: pre-wrap;}
+  span.smallcaps{font-variant: small-caps;}
+  span.underline{text-decoration: underline;}
+  div.column{display: inline-block; vertical-align: top; width: 50%;}
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+  ul.task-list{list-style: none;}
+    </style>
+
+<style type="text/css">code{white-space: pre;}</style>
+<script type="text/javascript">
+if (window.hljs) {
+  hljs.configure({languages: []});
+  hljs.initHighlightingOnLoad();
+  if (document.readyState && document.readyState === "complete") {
+    window.setTimeout(function() { hljs.initHighlighting(); }, 0);
+  }
+}
+</script>
+
+
+
+
+
+
+
+
+
+<style type = "text/css">
+.main-container {
+  max-width: 940px;
+  margin-left: auto;
+  margin-right: auto;
+}
+img {
+  max-width:100%;
+}
+.tabbed-pane {
+  padding-top: 12px;
+}
+.html-widget {
+  margin-bottom: 20px;
+}
+button.code-folding-btn:focus {
+  outline: none;
+}
+summary {
+  display: list-item;
+}
+details > summary > p:only-child {
+  display: inline;
+}
+pre code {
+  padding: 0;
+}
+</style>
+
+
+<style type="text/css">
+.dropdown-submenu {
+  position: relative;
+}
+.dropdown-submenu>.dropdown-menu {
+  top: 0;
+  left: 100%;
+  margin-top: -6px;
+  margin-left: -1px;
+  border-radius: 0 6px 6px 6px;
+}
+.dropdown-submenu:hover>.dropdown-menu {
+  display: block;
+}
+.dropdown-submenu>a:after {
+  display: block;
+  content: " ";
+  float: right;
+  width: 0;
+  height: 0;
+  border-color: transparent;
+  border-style: solid;
+  border-width: 5px 0 5px 5px;
+  border-left-color: #cccccc;
+  margin-top: 5px;
+  margin-right: -10px;
+}
+.dropdown-submenu:hover>a:after {
+  border-left-color: #adb5bd;
+}
+.dropdown-submenu.pull-left {
+  float: none;
+}
+.dropdown-submenu.pull-left>.dropdown-menu {
+  left: -100%;
+  margin-left: 10px;
+  border-radius: 6px 0 6px 6px;
+}
+</style>
+
+<script type="text/javascript">
+// manage active state of menu based on current page
+$(document).ready(function () {
+  // active menu anchor
+  href = window.location.pathname
+  href = href.substr(href.lastIndexOf('/') + 1)
+  if (href === "")
+    href = "index.html";
+  var menuAnchor = $('a[href="' + href + '"]');
+
+  // mark the anchor link active (and if it's in a dropdown, also mark that active)
+  var dropdown = menuAnchor.closest('li.dropdown');
+  if (window.bootstrap) { // Bootstrap 4+
+    menuAnchor.addClass('active');
+    dropdown.find('> .dropdown-toggle').addClass('active');
+  } else { // Bootstrap 3
+    menuAnchor.parent().addClass('active');
+    dropdown.addClass('active');
+  }
+
+  // Navbar adjustments
+  var navHeight = $(".navbar").first().height() + 15;
+  var style = document.createElement('style');
+  var pt = "padding-top: " + navHeight + "px; ";
+  var mt = "margin-top: -" + navHeight + "px; ";
+  var css = "";
+  // offset scroll position for anchor links (for fixed navbar)
+  for (var i = 1; i <= 6; i++) {
+    css += ".section h" + i + "{ " + pt + mt + "}\n";
+  }
+  style.innerHTML = "body {" + pt + "padding-bottom: 40px; }\n" + css;
+  document.head.appendChild(style);
+});
+</script>
+
+<!-- tabsets -->
+
+<style type="text/css">
+.tabset-dropdown > .nav-tabs {
+  display: inline-table;
+  max-height: 500px;
+  min-height: 44px;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.tabset-dropdown > .nav-tabs > li.active:before, .tabset-dropdown > .nav-tabs.nav-tabs-open:before {
+  content: "\e259";
+  font-family: 'Glyphicons Halflings';
+  display: inline-block;
+  padding: 10px;
+  border-right: 1px solid #ddd;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li.active:before {
+  content: "\e258";
+  font-family: 'Glyphicons Halflings';
+  border: none;
+}
+
+.tabset-dropdown > .nav-tabs > li.active {
+  display: block;
+}
+
+.tabset-dropdown > .nav-tabs > li > a,
+.tabset-dropdown > .nav-tabs > li > a:focus,
+.tabset-dropdown > .nav-tabs > li > a:hover {
+  border: none;
+  display: inline-block;
+  border-radius: 4px;
+  background-color: transparent;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li {
+  display: block;
+  float: none;
+}
+
+.tabset-dropdown > .nav-tabs > li {
+  display: none;
+}
+</style>
+
+<!-- code folding -->
+
+
+
+<style type="text/css">
+
+#TOC {
+  margin: 25px 0px 20px 0px;
+}
+@media (max-width: 768px) {
+#TOC {
+  position: relative;
+  width: 100%;
+}
+}
+
+@media print {
+.toc-content {
+  /* see https://github.com/w3c/csswg-drafts/issues/4434 */
+  float: right;
+}
+}
+
+.toc-content {
+  padding-left: 30px;
+  padding-right: 40px;
+}
+
+div.main-container {
+  max-width: 1200px;
+}
+
+div.tocify {
+  width: 20%;
+  max-width: 260px;
+  max-height: 85%;
+}
+
+@media (min-width: 768px) and (max-width: 991px) {
+  div.tocify {
+    width: 25%;
+  }
+}
+
+@media (max-width: 767px) {
+  div.tocify {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+.tocify ul, .tocify li {
+  line-height: 20px;
+}
+
+.tocify-subheader .tocify-item {
+  font-size: 0.90em;
+}
+
+.tocify .list-group-item {
+  border-radius: 0px;
+}
+
+
+</style>
+
+
+
+</head>
+
+<body>
+
+
+<div class="container-fluid main-container">
+
+
+<!-- setup 3col/9col grid for toc_float and main content  -->
+<div class="row">
+<div class="col-xs-12 col-sm-4 col-md-3">
+<div id="TOC" class="tocify">
+</div>
+</div>
+
+<div class="toc-content col-xs-12 col-sm-8 col-md-9">
+
+
+
+
+<div class="navbar navbar-default  navbar-fixed-top" role="navigation">
+  <div class="container">
+    <div class="navbar-header">
+      <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-bs-toggle="collapse" data-target="#navbar" data-bs-target="#navbar">
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </button>
+      <a class="navbar-brand" href="index.html">P8105 Final Project</a>
+    </div>
+    <div id="navbar" class="navbar-collapse collapse">
+      <ul class="nav navbar-nav">
+        <li>
+  <a href="index.html">Home</a>
+</li>
+<li>
+  <a href="data.html">Data</a>
+</li>
+<li>
+  <a href="eda.html">Exploratory Data Analysis</a>
+</li>
+<li>
+  <a href="additional_analysis.html">Additional Analysis</a>
+</li>
+<li>
+  <a href="conclusions.html">Discussion</a>
+</li>
+<li>
+  <a href="final_report.html">Report</a>
+</li>
+      </ul>
+      <ul class="nav navbar-nav navbar-right">
+        <li>
+  <a href="authors.html">
+    <span class="fa fa-people-group"></span>
+     
+  </a>
+</li>
+<li>
+  <a href="screencast.html">
+    <span class="fa fa-desktop"></span>
+     
+  </a>
+</li>
+<li>
+  <a href="https://github.com/lm3717/p8105_final_project_lm3717">
+    <span class="fa fa-github"></span>
+     
+  </a>
+</li>
+      </ul>
+    </div><!--/.nav-collapse -->
+  </div><!--/.container -->
+</div><!--/.navbar -->
+
+<div id="header">
+
+
+
+<h1 class="title toc-ignore">Exploratory Data Analysis</h1>
+
+</div>
+
+
+<p>In the following analysis section, we investigate and analyze
+individual datasets, and build conclusions on these isolated areas. In
+further sections, we will compile our findings together to have a more
+complete and multi-faceted analysis of Mamdani’s impact in New York’s
+Quality of Life. Using concepts from class, we import and tidy data,
+adjust our observations to show different findings, and visualize our
+results for interpretation and discussion.</p>
+<div id="housing-maintenance-code-violations" class="section level1">
+<h1>Housing Maintenance Code Violations</h1>
+<p>We first import our dataset, set the NA values, and clean the names
+so that they have consistent formatting. Starting with some simple
+analysis, we can take a look at the raw number of violations per month
+in 2025 compared to 2026. We count a violation as the day its inspected,
+and we can confirm that there are 0 data entries with missing inspection
+dates. Additionally there are 0 missing approved dates, so all
+inspections in this dataset are followed by an approval.</p>
+<p><img src="eda_files/figure-html/unnamed-chunk-3-1.png" alt="" width="672" /></p>
+<p>As we can see in this initial plot, the average monthly number of
+violations between 2025 and 2026 is similar, with both peaking in
+May/June and relatively consistent numbers for the other months. Note,
+November monthly count for both years is low because we only counted
+half of the month. Since it seems like the most change happens during
+the late spring and early summer months, we can zoom in on the daily
+count distribution for those months.</p>
+<p><img src="eda_files/figure-html/unnamed-chunk-4-1.png" alt="" width="672" /></p>
+<p>Looking at the plot above, we can see peaks for 2025 between June 4th
+and June 13th, and for 2026, the peak is between May 1st to May 9th.
+After conducting some literature review and web surfing, we were able to
+find that that the NYC heat season runs through May 31st, so when the
+season comes to an end, the Housing Preservation and Development
+violation records often close out backlogged spring inspections, which
+would explain some of the increase during those periods. Ignoring those
+two peaks, the violation counts are remarkably similar between the two
+years, with 2026 having slightly increased numbers during this period.
+From this plot alone, there is insufficient evidence that Mandani’s
+changes to rent stabilization and housing increased or decreased the
+number of housing violations in NYC as a whole.</p>
+<p>Instead of looking at NYC as a whole, we can break down the
+violations between different boroughs, given that Mandani’s policies had
+a variety of impact on different areas. To do this, we re-create our
+violation count dataset, but include a grouping by borough.</p>
+<p><img src="eda_files/figure-html/unnamed-chunk-5-1.png" alt="" width="672" /></p>
+<p>We can also show in a table the different total counts per borough
+per year.</p>
+<table>
+<thead>
+<tr class="header">
+<th align="left">borough</th>
+<th align="right">years_2025</th>
+<th align="right">years_2026</th>
+<th align="right">change</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">BRONX</td>
+<td align="right">275993</td>
+<td align="right">274668</td>
+<td align="right">-0.005</td>
+</tr>
+<tr class="even">
+<td align="left">BROOKLYN</td>
+<td align="right">244683</td>
+<td align="right">257026</td>
+<td align="right">0.050</td>
+</tr>
+<tr class="odd">
+<td align="left">MANHATTAN</td>
+<td align="right">124950</td>
+<td align="right">135376</td>
+<td align="right">0.083</td>
+</tr>
+<tr class="even">
+<td align="left">QUEENS</td>
+<td align="right">93418</td>
+<td align="right">95855</td>
+<td align="right">0.026</td>
+</tr>
+<tr class="odd">
+<td align="left">STATEN ISLAND</td>
+<td align="right">13777</td>
+<td align="right">15866</td>
+<td align="right">0.152</td>
+</tr>
+</tbody>
+</table>
+<p>From the table, we can see that most of the boroughs, when measuring
+by total violations counted yearly, are minimally impacted between last
+year and when Mamdani took office. You could argue that the Mamdani’s
+era has increased the number of violations, but potential variance and
+confounders that are related to housing violations, given the magnitude
+of change, could explain the changes and do not allow us to make
+concrete associations.</p>
+</div>
+<div id="service-requests" class="section level1">
+<h1>311 Service Requests</h1>
+<p>To examine changes in reported quality-of-life concerns across New
+York City, we analyze 311 service requests across 13 selected complaint
+categories. Consistent with our four other dataset analyses, we compare
+January 1 through November 15 of 2025 and 2026, allowing for equivalent
+observation periods across both years.</p>
+<p>We begin by examining the total number of reported quality-of-life
+complaints across the five boroughs in 2025 and 2026.</p>
+<p><img src="eda_files/figure-html/unnamed-chunk-8-1.png" alt="" width="672" /></p>
+<p>During our initial exploratory analysis, we identified a substantial
+increase in Water Maintenance complaints, potentially reflecting changes
+in 311 complaint classification rather than changes in infrastructure
+conditions. To assess whether this influences our findings, we compare
+borough-level percentage changes with and without Water Maintenance
+complaints.</p>
+<p><img src="eda_files/figure-html/unnamed-chunk-10-1.png" alt="" width="672" /></p>
+<p>The sensitivity analysis reveals that the direction of year-over-year
+changes in reported quality-of-life complaints remains consistent after
+excluding Water Maintenance complaints. Queens (19.2%), Staten Island
+(19.1%), Brooklyn (13.5%), and Manhattan (5.6%) experienced increases,
+while the Bronx experienced a 22.3% decrease. Although excluding Water
+Maintenance reduces the magnitude of increases across four boroughs, the
+overall geographic pattern remains unchanged. These findings suggest
+that the observed differences are not solely attributable to potential
+changes in water-related complaint classification. However, changes in
+reported complaint volume do not necessarily reflect equivalent changes
+in underlying quality-of-life conditions.</p>
+<p>To better understand the factors contributing to these borough-level
+trends, we examine year-over-year percentage changes across individual
+complaint categories. Water Maintenance complaints are excluded to
+improve comparability between the two observation periods.</p>
+<p><img src="eda_files/figure-html/unnamed-chunk-12-1.png" alt="" width="864" /></p>
+<p>Across all five boroughs, street condition, indoor air quality, and
+dirty condition complaints increased between 2025 and 2026, while rodent
+and lead complaints decreased. Street condition complaints experienced
+particularly substantial increases, ranging from 56% in Manhattan to
+106% in Queens. Other complaint categories exhibited considerable
+geographic variation, particularly vehicle noise, residential noise, and
+air quality. Notably, the Bronx experienced a 43% decrease in
+residential noise complaints despite increases across several other
+categories. These findings highlight the importance of examining
+individual complaint categories rather than relying solely on aggregate
+complaint volumes when assessing changes in quality of life across New
+York City.</p>
+</div>
+<div id="mta-daily-ridership-and-traffic" class="section level1">
+<h1>MTA Daily Ridership and Traffic</h1>
+<p>To examine changes in New Yorkers’ travel methods around the city, we
+analyzed MTA ridership using two datasets from NY Open Data: daily
+citywide bus and subway ridership, and hourly subway ridership. These
+datasets were summarized into daily totals by borough and monthly totals
+by fare type, utilizing data ranging from January 1st to November 15th
+of 2025 and 2026. The data were downloaded and cleaned in a separate R
+markdown before being saved as separate CSV files for ease of use.</p>
+<p>We begin by comparing average daily subway ridership in each borough
+between the two years.</p>
+<p><img src="eda_files/figure-html/unnamed-chunk-14-1.png" alt="" width="672" /></p>
+<p>Average daily subway ridership increased in four of the five
+boroughs. Staten Island had the largest increase (about 4.5%), followed
+by Manhattan and Brooklyn (around 3% each) and Queens (about 1%). The
+Bronx was the only borough with a decline, at about 1.5%. Notably, the
+Bronx was also the only borough where reported 311 quality-of-life
+complaints decreased.</p>
+<p>To see whether these trends extended beyond the subway, we compared
+modes of transport, observing monthly changes in citywide bus and subway
+ridership.</p>
+<p><img src="eda_files/figure-html/unnamed-chunk-15-1.png" alt="" width="672" /></p>
+<p>Subway ridership was slightly higher than it was in 2025 for most of
+the year. Bus ridership followed a different pattern: it was 5–15% below
+2025 levels from January through September, then returned to around 2025
+levels in October and November. Bus ridership counts are largely
+estimated from fare payments. Due to this fact, we recognized that
+changes in fare collection methods should be considered when
+interpreting these findings.</p>
+<p>Finally, we examined changes in subway ridership by fare type. A
+major shift in fare payment systems occurred when the MTA ended
+MetroCard sales at the end of 2025 and moved riders to OMNY. Due to
+this, we combined MetroCard and OMNY ridership within each rider group
+so both payment methods were counted as the same type of ridership.</p>
+<p><img src="eda_files/figure-html/unnamed-chunk-16-1.png" alt="" width="672" /></p>
+<p>Ridership grew the most among reduced-fare riders, defined as seniors
+and people with disabilities (about 22%) and Fair Fares users (about
+16%). Full-fare ridership increased only slightly (about 2%), student
+ridership decreased slightly (about 3%), and the “Other” category had
+the largest decrease (about 14%). Part of the growth for reduced-fare
+ridership may be a result of more accurate classification after the
+switch to OMNY. A logical next step might be comparing these results
+with Fair Fares enrollment data to determine how much of this growth
+reflects true new riders versus reclassified riders.</p>
+<p>Overall, subway ridership grew modestly in 2026, with the most
+distinctive increases in reduced-fare riders and in every borough except
+the Bronx. Bus ridership lagged behind 2025’s rates for most of the
+year.</p>
+</div>
+<div id="local-area-unemployment-statistics" class="section level1">
+<h1>Local Area Unemployment Statistics</h1>
+</div>
+<div id="park-accessibility" class="section level1">
+<h1>Park Accessibility</h1>
+</div>
+
+
+
+</div>
+</div>
+
+</div>
+
+<script>
+
+// add bootstrap table styles to pandoc tables
+function bootstrapStylePandocTables() {
+  $('tr.odd').parent('tbody').parent('table').addClass('table table-condensed');
+}
+$(document).ready(function () {
+  bootstrapStylePandocTables();
+});
+
+
+</script>
+
+<!-- tabsets -->
+
+<script>
+$(document).ready(function () {
+  window.buildTabsets("TOC");
+});
+
+$(document).ready(function () {
+  $('.tabset-dropdown > .nav-tabs > li').click(function () {
+    $(this).parent().toggleClass('nav-tabs-open');
+  });
+});
+</script>
+
+<!-- code folding -->
+
+<script>
+$(document).ready(function ()  {
+
+    // temporarily add toc-ignore selector to headers for the consistency with Pandoc
+    $('.unlisted.unnumbered').addClass('toc-ignore')
+
+    // move toc-ignore selectors from section div to header
+    $('div.section.toc-ignore')
+        .removeClass('toc-ignore')
+        .children('h1,h2,h3,h4,h5').addClass('toc-ignore');
+
+    // establish options
+    var options = {
+      selectors: "h1,h2,h3",
+      theme: "bootstrap3",
+      context: '.toc-content',
+      hashGenerator: function (text) {
+        return text.replace(/[.\\/?&!#<>]/g, '').replace(/\s/g, '_');
+      },
+      ignoreSelector: ".toc-ignore",
+      scrollTo: 0
+    };
+    options.showAndHide = true;
+    options.smoothScroll = true;
+
+    // tocify
+    var toc = $("#TOC").tocify(options).data("toc-tocify");
+});
+</script>
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

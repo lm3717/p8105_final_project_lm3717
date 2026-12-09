@@ -1,0 +1,45 @@
+---
+title: "Data"
+output: 
+  html_document:
+    toc: true
+    toc_float: true
+---
+
+## Overview
+
+Our data analysis examines how selected indicators of quality of life in New York City have changed during the transition to Mayor Zohran Mamdani's administration. We have drawn upon several publicly available datasets representing housing conditions, neighborhood concerns, public transportation, employment, and public green spaces.
+
+Our study compares two equivalent observation periods: January 1st through November 15th, 2025, as the year preceding Mamdani's administration, and January 1st through November 15th, 2026, representing his first year in office. Using comparable time periods helps account for seasonal variation and establishes a consistent framework for year-over-year comparisons.
+
+In the following sections, we describe each dataset's source, structure, relevant variables, and relationship to quality of life, while acknowledging important limitations. Year-to-year changes may be influenced by economic conditions, demographic shifts, seasonal patterns, administrative practices, and other factors beyond mayoral policies. Additionally, policies introduced during the first year of an administration may require more time to produce measurable outcomes.
+
+Although our observational analysis cannot establish causal relationships between mayoral policies and changes in quality of life, it provides an empirical foundation for identifying emerging trends, geographic disparities, and areas of continued concern across New York City.
+
+## Housing Maintenance Code Violations
+
+One of Mamdani's socioeconomic focuses was to secure a 0% rent freeze through the NYC Rent Guidelines Board, which froze rent for several hundred thousand apartment. While we do not have data for how the specific rent freeze positively or negatively impacted the population, we do have data on Housing Maintenance Code Violations, which can be seen as a proxy for housing quality, neighborhood social health, and crime related incidences that directly relate to quality of life. For example, if the cost of rent in a neighborhood causes disputes or poor landlord-tenant relationships, it can delay house improvements/renovations, which can ultimately lead to health issues or increase homelessness rates.
+
+Our data originates from the Department of Housing Preservation and Development and includes individual housing violations across all 5 boroughs in NYC, issued by Housing Inspectors after a physical inspection is conducted and split into four classes: Class A (non-hazardous), Class B (hazardous), Class C (immediately hazardous) and Class I (information orders). From January 1st, 2025 to November 15th, 2025, we have 752,821 total violation observations and from January 1st, 2026 to November 15th, 2026, we have 778,791 total violation observations. Its a good indicator that these values are relatively similar since stark differences would likely imply some bigger causal determinants are at play. Our data also includes 41 columns/variables per observation and we utilize variables like borough, Inspection Date, and Violation Class (least to most serious) to make our analysis.
+
+## 311 Service Requests
+
+New York City's 311 service request system gives residents a platform to report non-emergency concerns related to their neighborhoods and access municipal services. These requests serve as an indicator of residents' experiences with everyday urban conditions, including residential noise, sanitation, rodent activity, air quality, and street and sidewalk infrastructure. These types of concerns are closely associated with environmental health, neighborhood livability, and overall quality of life, so examining changes in the frequency and geographic distribution of these requests allows us to identify persistent and emerging neighborhood concerns during Mamdani's first year in office.
+
+Our data was pulled from the NYC Open Data 311 Service Requests dataset and includes 13 selected complaint categories relevant to quality of life across all five boroughs. From January 1st through November 15th, 2025, we have 873,710 service requests, compared to 924,483 during the corresponding period in 2026. Due to the large volume of individual service requests, we aggregated the data by month, borough, and complaint type, resulting in 1,429 observations and four variables: month, borough, complaint type, and total number of requests. These variables allow us to examine temporal trends, geographic differences, and year-over-year changes in specific neighborhood concerns.
+
+It is important to acknowledge that 311 service requests represent reported issues rather than the true prevalence of neighborhood problems. Changes in reporting behavior, accessibility of municipal services, and administrative classification practices may influence complaint volumes independently of actual changes in quality of life.
+
+## MTA Daily Ridership and Traffic
+
+The MTA buses and subways in NYC connect people to their jobs, schools, healthcare, and other everyday destinations. We examined how ridership changed between 2025 and 2026 to see whether those changes differed by transportation method, borough, or fare group.
+
+To analyze NYC ridership patterns, we used two datasets from New York State Open Data. The MTA’s Daily Ridership and Traffic dataset provides ridership estimates across NYC, which we used to compare average daily bus and subway ridership within each month. We then used the MTA’s hourly subway ridership data to calculate daily totals by borough and compare average daily subway ridership in each borough over the full study period. Monthly subway ridership counts were calculated in order to compare total ridership by fare group across the two periods. To account for the transition to OMNY, we combined corresponding MetroCard and OMNY fare categories within each rider group and included unlimited MetroCard fares in the full-fare group. Both datasets were restricted to January 1 through November 15 in each year, so the November comparisons cover only the first 15 days of the month.
+
+Ridership counts represent trips, so a change in ridership could reflect more people using transit, existing riders taking trips more or less often, or both. The transition from MetroCard to OMNY may also have affected how trips were recorded or classified, which is relevant to consider when interpreting changes by fare group. Our analysis on ridership captures purely how much people use the system. Further measures such as delays, service frequency, and accessibility would help assess whether riders’ experiences changed while using the system.
+
+## Local Area Unemployment Statistics
+
+
+## Park Accessibility
+

@@ -2,7 +2,7 @@ name: "nyc-quality-of-life"
 output_dir: "docs"
 
 navbar:
-  title: "NYC Quality of Life"
+  title: "P8105 Final Project"
   left:
     - text: "Home"
       href: index.html
@@ -12,13 +12,16 @@ navbar:
       href: eda.html
     - text: "Additional Analysis"
       href: additional_analysis.html
-    - text: "So What?"
+    - text: "Discussion"
       href: conclusions.html
     - text: "Report"
       href: final_report.html
-    - text: "Screencast"
-      href: screencast.html
+
   right:
+    - icon: fa-people-group
+      href: authors.html
+    - icon: fa-desktop
+      href: screencast.html
     - icon: fa-github
       href: https://github.com/lm3717/p8105_final_project_lm3717
 

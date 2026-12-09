@@ -1,11 +1,19 @@
 ---
-title: "Main page"
+title: "The Mamdani Effect: Examining Quality of Life in New York City"
 output: 
   html_document:
     toc: true
     toc_float: true
 ---
+##### by Lina Marcinczyk, Felix Song, Lauren Holley, Yiman Rui, and Haoyun Tong
 
+The transition to a new mayoral administration presents an opportunity to examine how everyday living conditions may evolve across New York City. Following his election in November 2025, Zohran Mamdani assumed office in January 2026, bringing a policy agenda centered on affordability, accessibility, and improving the lives of New Yorkers. As his first year in office draws to a close, we seek to explore how measurable indicators of urban quality of life have changed during this period.
 
+<img src="images/knicks.png" style="width: 50%; display: block; margin: 0 auto;">
 
-Here is the main page for the project
+In this project, we treat quality of life as a multidimensional concept shaped by the conditions in which NYC residents live, work, and navigate their communities. In a city as geographically, economically, and socially diverse as New York, these experiences can vary substantially across neighborhoods and boroughs. Housing conditions, neighborhood concerns, public transportation, employment opportunities, and access to green spaces all contribute to residents' everyday experiences.
+
+We have used publicly available data to investigate changes in these indicators between comparable periods in 2025 and 2026. By investigating multiple datasets, we aim to identify broader citywide trends, geographic disparities, and areas of improvement or continued concern across the five boroughs.
+
+Rather than evaluating the administration through a political lens, our objective is to provide an empirical assessment of how selected dimensions of quality of life have evolved during this transition. Although observed changes cannot necessarily be attributed directly to mayoral policies, they offer a valuable foundation for understanding the changing conditions of everyday life in New York City.
+

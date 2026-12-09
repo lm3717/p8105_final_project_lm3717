@@ -1,0 +1,469 @@
+---
+title: "Exploratory Data Analysis"
+output: 
+  html_document:
+    toc: true
+    toc_float: true
+---
+
+In the following analysis section, we investigate and analyze individual datasets, and build conclusions on these isolated areas. In further sections, we will compile our findings together to have a more complete and multi-faceted analysis of Mamdani's impact in New York's Quality of Life. Using concepts from class, we import and tidy data, adjust our observations to show different findings, and visualize our results for interpretation and discussion.
+
+
+# Housing Maintenance Code Violations
+
+```{r include = FALSE}
+library(tidyverse)
+
+#setting a color code
+
+knicks_blue = "#006BB6"
+knicks_orange = "#F58426"
+knicks_silver = "#BEC0C2"
+
+year_colors = c(
+  "2025" = knicks_blue,
+  "2026" = knicks_orange
+)
+
+#Data from Jan 1st-Nov 15th 2026
+housing_data_2026 = 
+  read_csv(
+    "data/Housing_Maintenance_code_Violations_2026.csv",
+    na = c("NA", ".", ""),
+    show_col_types = FALSE
+  ) |> 
+  janitor::clean_names() 
+
+#Data from Jan 1st-Nov 15th 2025
+housing_data_2025 = 
+  read_csv(
+    "data/Housing_Maintenance_Code_Violations_2025.csv",
+    na = c("NA", ".", ""),
+    show_col_types = FALSE
+  ) |> 
+  janitor::clean_names() 
+
+```
+
+We first import our dataset, set the NA values, and clean the names so that they have consistent formatting. Starting with some simple analysis, we can take a look at the raw number of violations per month in 2025 compared to 2026. We count a violation as the day its inspected, and we can confirm that there are `r sum(is.na(pull(housing_data_2025, inspection_date)))` data entries with missing inspection dates. Additionally there are `r sum(is.na(pull(housing_data_2025, approved_date)))` missing approved dates, so all inspections in this dataset are followed by an approval.
+
+```{r include = FALSE}
+all_data = 
+  bind_rows(housing_data_2025, housing_data_2026) |> 
+  mutate(
+    inspection_date = mdy(inspection_date),
+    inspection_year = year(inspection_date),
+    inspection_month = month(inspection_date),
+    inspection_day = day(inspection_date)
+  ) |> 
+  mutate(
+    inspection_month = month(inspection_month, label = TRUE, abbr = TRUE),
+    inspection_year = factor(inspection_year)
+  ) |> 
+  filter(!is.na(inspection_date))
+  
+violation_count = all_data |> 
+  group_by(inspection_year, inspection_month, inspection_day) |> 
+  summarize(
+    daily_count = n(),
+    .groups = "drop"
+  )
+```
+
+```{r echo = FALSE}
+violation_count |> 
+  group_by(inspection_month, inspection_year) |> 
+  summarize(
+    monthly_count = sum(daily_count),
+    .groups = "drop"
+  ) |> 
+  ggplot(aes(x = inspection_month, y = monthly_count, fill = inspection_year)) +
+  geom_col(position = "dodge") +
+  scale_fill_manual(values = year_colors) +
+  labs(
+    title = "Monthly Housing Violations: 2025 vs. 2026",
+    x = "Month",
+    y = "Total Violations",
+    fill = "Year"
+  ) +
+  theme_minimal()
+```
+
+As we can see in this initial plot, the average monthly number of violations between 2025 and 2026 is similar, with both peaking in May/June and relatively consistent numbers for the other months. Note, November monthly count for both years is low because we only counted half of the month. Since it seems like the most change happens during the late spring and early summer months, we can zoom in on the daily count distribution for those months.
+
+```{r echo = FALSE}
+violation_count |> 
+  filter(inspection_month %in% c("May","Jun")) |> 
+  mutate(
+    calendar_date = make_date(2000, inspection_month, inspection_day)
+  ) |> 
+  ggplot(aes(x = calendar_date, y = daily_count, fill = inspection_year)) +
+  geom_col(position = "dodge") +
+  scale_fill_manual(values = year_colors) +
+  labs(
+    title = "Monthly Housing Violations: 2025 vs. 2026",
+    x = "Day",
+    y = "Daily Violations",
+    fill = "Year"
+  ) +
+  theme_minimal()
+  
+```
+
+
+Looking at the plot above, we can see peaks for 2025 between June 4th and June 13th, and for 2026, the peak is between May 1st to May 9th. After conducting some literature review and web surfing, we were able to find that that the NYC heat season runs through May 31st, so when the season comes to an end, the Housing Preservation and Development violation records often close out backlogged spring inspections, which would explain some of the increase during those periods. Ignoring those two peaks, the violation counts are remarkably similar between the two years, with 2026 having slightly increased numbers during this period. From this plot alone, there is insufficient evidence that Mandani's changes to rent stabilization and housing increased or decreased the number of housing violations in NYC as a whole. 
+
+Instead of looking at NYC as a whole, we can break down the violations between different boroughs, given that Mandani's policies had a variety of impact on different areas. To do this, we re-create our violation count dataset, but include a grouping by borough.
+
+```{r echo = FALSE}
+violation_count_borough = all_data |> 
+  group_by(inspection_year, inspection_month, inspection_day, borough) |> 
+  summarize(
+    daily_count = n(),
+    .groups = "drop"
+  )
+
+violation_count_borough |> 
+  group_by(inspection_month, inspection_year, borough) |> 
+  summarize(
+    monthly_count = sum(daily_count),
+    .groups = "drop"
+  ) |> 
+  ggplot(aes(x = inspection_month, y = monthly_count, fill = inspection_year)) +
+  geom_col(position = "dodge") +
+  facet_wrap(~ borough, ncol = 2) +
+  scale_fill_manual(values = year_colors) +
+  labs(
+    title = "Monthly Housing Violations: 2025 vs. 2026",
+    x = "Month",
+    y = "Total Violations",
+    fill = "Year"
+  ) +
+  theme_minimal()
+
+```
+
+We can also show in a table the different total counts per borough per year.
+
+```{r echo = FALSE}
+violation_count_borough |> 
+  group_by(inspection_year, borough) |> 
+  summarize(
+    yearly_count = sum(daily_count),
+    .groups = "drop"
+  ) |> 
+  pivot_wider(
+    names_from = inspection_year,
+    values_from = yearly_count,
+    names_prefix = "years_"
+  ) |> 
+  mutate(
+    change = (years_2026 - years_2025) / years_2025
+  ) |> 
+  knitr::kable(digits = 3)
+```
+
+From the table, we can see that most of the boroughs, when measuring by total violations counted yearly, are minimally impacted between last year and when Mamdani took office. You could argue that the Mamdani's era has increased the number of violations, but potential variance and confounders that are related to housing violations, given the magnitude of change, could explain the changes and do not allow us to make concrete associations. 
+
+# 311 Service Requests
+
+To examine changes in reported quality-of-life concerns across New York City, we analyze 311 service requests across 13 selected complaint categories. Consistent with our four other dataset analyses, we compare January 1 through November 15 of 2025 and 2026, allowing for equivalent observation periods across both years.
+
+```{r include = FALSE}
+complaints_df = 
+  read_csv(
+    "data/nyc_311_quality_of_life_2025_2026.csv",
+    show_col_types = FALSE
+  ) |> 
+  mutate(
+    month = as.Date(month),
+    borough = str_to_title(borough),
+    year = lubridate::year(month)
+  )
+
+complaints_comparison = 
+  complaints_df |> 
+  filter(year %in% c(2025, 2026))
+```
+
+We begin by examining the total number of reported quality-of-life complaints across the five boroughs in 2025 and 2026.
+
+```{r echo = FALSE}
+
+complaints_comparison |> 
+  group_by(borough, year) |> 
+  summarize(
+    total_complaints = sum(n),
+    .groups = "drop"
+  ) |> 
+  ggplot(aes(
+    x = fct_reorder(borough, total_complaints, .fun = sum),
+    y = total_complaints,
+    fill = factor(year)
+  )) +
+  geom_col(position = "dodge") +
+  coord_flip() +
+  scale_fill_manual(values = year_colors) +
+  scale_y_continuous(labels = scales::comma) +
+  labs(
+    title = "Quality-of-Life Complaints by Borough: 2025 vs. 2026",
+    subtitle = "January 1 – November 15",
+    x = NULL,
+    y = "Total 311 Complaints",
+    fill = "Year"
+  ) +
+  theme_minimal()
+```
+
+During our initial exploratory analysis, we identified a substantial increase in Water Maintenance complaints, potentially reflecting changes in 311 complaint classification rather than changes in infrastructure conditions. To assess whether this influences our findings, we compare borough-level percentage changes with and without Water Maintenance complaints.
+
+```{r include = FALSE}
+complaints_comparable = 
+  complaints_comparison |> 
+  filter(complaint_type != "Water Maintenance")
+
+borough_changes = 
+  bind_rows(
+    complaints_comparison |> 
+      mutate(analysis = "All 13 complaint types"),
+    complaints_comparable |> 
+      mutate(analysis = "Excluding Water Maintenance")
+  ) |> 
+  group_by(borough, year, analysis) |> 
+  summarize(
+    total_complaints = sum(n),
+    .groups = "drop"
+  ) |> 
+  pivot_wider(
+    names_from = year,
+    values_from = total_complaints,
+    names_prefix = "year_"
+  ) |> 
+  mutate(
+    absolute_change = year_2026 - year_2025,
+    pct_change = absolute_change / year_2025
+  )
+```
+
+```{r echo = FALSE}
+borough_changes |> 
+  ggplot(aes(
+    x = borough,
+    y = pct_change,
+    fill = analysis
+  )) +
+  geom_col(
+    position = position_dodge(width = 0.8),
+    width = 0.7
+  ) +
+  geom_hline(
+    yintercept = 0,
+    color = "gray40"
+  ) +
+  geom_text(
+    aes(
+      label = scales::percent(pct_change, accuracy = 0.1),
+      hjust = if_else(pct_change >= 0, -0.15, 1.15)
+    ),
+    position = position_dodge(width = 0.8),
+    size = 3.5
+  ) +
+  coord_flip() +
+  scale_fill_manual(
+    values = c(
+      "All 13 complaint types" = knicks_blue,
+      "Excluding Water Maintenance" = knicks_orange
+    )
+  ) +
+  scale_y_continuous(
+    labels = scales::percent,
+    expand = expansion(mult = c(0.2, 0.2))
+  ) +
+  labs(
+    title = "Sensitivity of Borough-Level Complaint Trends",
+    subtitle = "January 1 – November 15, 2026 relative to 2025",
+    x = NULL,
+    y = "Year-over-Year Percentage Change",
+    fill = NULL
+  ) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+```
+
+The sensitivity analysis reveals that the direction of year-over-year changes in reported quality-of-life complaints remains consistent after excluding Water Maintenance complaints. Queens (19.2%), Staten Island (19.1%), Brooklyn (13.5%), and Manhattan (5.6%) experienced increases, while the Bronx experienced a 22.3% decrease. Although excluding Water Maintenance reduces the magnitude of increases across four boroughs, the overall geographic pattern remains unchanged. These findings suggest that the observed differences are not solely attributable to potential changes in water-related complaint classification. However, changes in reported complaint volume do not necessarily reflect equivalent changes in underlying quality-of-life conditions.
+
+
+To better understand the factors contributing to these borough-level trends, we examine year-over-year percentage changes across individual complaint categories. Water Maintenance complaints are excluded to improve comparability between the two observation periods.
+
+```{r include = FALSE}
+borough_type_changes = 
+  complaints_comparable |> 
+  group_by(borough, complaint_type, year) |> 
+  summarize(
+    total_complaints = sum(n),
+    .groups = "drop"
+  ) |> 
+  pivot_wider(
+    names_from = year,
+    values_from = total_complaints,
+    names_prefix = "year_"
+  ) |> 
+  mutate(
+    absolute_change = year_2026 - year_2025,
+    pct_change = if_else(
+      year_2025 > 0,
+      absolute_change / year_2025,
+      NA_real_
+    )
+  )
+```
+
+
+```{r echo = FALSE, fig.width = 9, fig.height = 6}
+borough_type_changes |> 
+  ggplot(aes(
+    x = borough,
+    y = complaint_type,
+    fill = pct_change
+  )) +
+  geom_tile(color = "white", linewidth = 0.8) +
+  geom_text(
+    aes(label = scales::percent(pct_change, accuracy = 1)),
+    size = 3.5
+  ) +
+  scale_fill_gradient2(
+    low = knicks_blue,
+    mid = "#F5F5F5",
+    high = knicks_orange,
+    midpoint = 0,
+    limits = c(-1.1, 1.1),
+    breaks = c(-1, -0.5, 0, 0.5, 1),
+    labels = scales::percent,
+    na.value = knicks_silver
+  ) +
+  labs(
+    title = "Geographic Changes in Quality-of-Life Concerns",
+    subtitle = "January 1 – November 15, 2026 relative to 2025",
+    x = NULL,
+    y = NULL,
+    fill = "Percentage\nChange",
+    caption = "Source: NYC Open Data. Water Maintenance excluded."
+  ) +
+  theme_minimal() +
+  theme(
+    panel.grid = element_blank(),
+    legend.position = "right"
+  )
+```
+
+
+Across all five boroughs, street condition, indoor air quality, and dirty condition complaints increased between 2025 and 2026, while rodent and lead complaints decreased. Street condition complaints experienced particularly substantial increases, ranging from 56% in Manhattan to 106% in Queens. Other complaint categories exhibited considerable geographic variation, particularly vehicle noise, residential noise, and air quality. Notably, the Bronx experienced a 43% decrease in residential noise complaints despite increases across several other categories. These findings highlight the importance of examining individual complaint categories rather than relying solely on aggregate complaint volumes when assessing changes in quality of life across New York City.
+
+
+# MTA Daily Ridership and Traffic
+
+To examine changes in New Yorkers' travel methods around the city, we analyzed MTA ridership using two datasets from NY Open Data: daily citywide bus and subway ridership, and hourly subway ridership. These datasets were summarized into daily totals by borough and monthly totals by fare type, utilizing data ranging from January 1st to November 15th of 2025 and 2026. The data were downloaded and cleaned in a separate R markdown before being saved as separate CSV files for ease of use.
+
+```{r include = FALSE}
+citywide_df = read_csv("data/mta_citywide_clean.csv", show_col_types = FALSE)
+subway_boro_df = read_csv("data/mta_subway_boro_clean.csv", show_col_types = FALSE)
+fare_df = read_csv("data/mta_fare_clean.csv", show_col_types = FALSE)
+```
+
+We begin by comparing average daily subway ridership in each borough between the two years.
+
+```{r echo = FALSE}
+subway_boro_df |>
+  mutate(year = year(date)) |>
+  group_by(borough, year) |>
+  summarize(avg = mean(ridership), .groups = "drop") |>
+  pivot_wider(names_from = year, values_from = avg) |>
+  mutate(
+    pct_change = (`2026` - `2025`) / `2025`,
+    direction  = if_else(pct_change > 0, "Increase", "Decrease")
+  ) |>
+  ggplot(aes(x = reorder(borough, pct_change), y = pct_change, fill = direction)) +
+  geom_col() +
+  geom_hline(yintercept = 0, color = "gray40") +
+  coord_flip() +
+  scale_fill_manual(values = c("Increase" = knicks_orange, "Decrease" = knicks_blue)) +
+  scale_y_continuous(labels = scales::percent) +
+  labs(
+    title = "Change in Average Daily Subway Ridership by Borough",
+    subtitle = "January 1 to November 15 (2026 relative to 2025)",
+    x = NULL,
+    y = "Percentage Change",
+    fill = NULL
+  ) +
+  theme_minimal()
+```
+
+Average daily subway ridership increased in four of the five boroughs. Staten Island had the largest increase (about 4.5%), followed by Manhattan and Brooklyn (around 3% each) and Queens (about 1%). The Bronx was the only borough with a decline, at about 1.5%. Notably, the Bronx was also the only borough where reported 311 quality-of-life complaints decreased.
+
+To see whether these trends extended beyond the subway, we compared modes of transport, observing monthly changes in citywide bus and subway ridership.
+
+```{r echo = FALSE}
+citywide_df |>
+  mutate(year = year(date), month = month(date, label = TRUE)) |>
+  group_by(mode, year, month) |>
+  summarize(avg = mean(count), .groups = "drop") |>
+  pivot_wider(names_from = year, values_from = avg) |>
+  mutate(pct_change = (`2026` - `2025`) / `2025`) |>
+  ggplot(aes(x = month, y = pct_change, color = mode, group = mode)) +
+  geom_line(linewidth = 1) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "gray40") +
+  scale_color_manual(values = c("Subway" = knicks_blue, "Bus" = knicks_orange)) +
+  scale_y_continuous(labels = scales::percent) +
+  labs(
+    title = "Monthly Change in Bus and Subway Ridership",
+    subtitle = "January 1 to November 15 (2026 relative to 2025)",
+    x = "Month",
+    y = "Percentage Change",
+    color = "Mode"
+  ) +
+  theme_minimal()
+```
+
+Subway ridership was slightly higher than it was in 2025 for most of the year. Bus ridership followed a different pattern: it was 5–15% below 2025 levels from January through September, then returned to around 2025 levels in October and November. Bus ridership counts are largely estimated from fare payments. Due to this fact, we recognized that changes in fare collection methods should be considered when interpreting these findings.
+
+Finally, we examined changes in subway ridership by fare type. A major shift in fare payment systems occurred when the MTA ended MetroCard sales at the end of 2025 and moved riders to OMNY. Due to this, we combined MetroCard and OMNY ridership within each rider group so both payment methods were counted as the same type of ridership. 
+
+```{r echo = FALSE}
+fare_df |>
+  mutate(
+    year = year(month),
+    rider_group = str_remove(fare_class_category, "^(OMNY|Metrocard) - "),
+    rider_group = if_else(str_detect(rider_group, "Unlimited"), "Full Fare", rider_group)
+  ) |>
+  group_by(rider_group, year) |>
+  summarize(total = sum(ridership), .groups = "drop") |>
+  pivot_wider(names_from = year, values_from = total) |>
+  mutate(
+    pct_change = (`2026` - `2025`) / `2025`,
+    direction  = if_else(pct_change > 0, "Increase", "Decrease")
+  ) |>
+  ggplot(aes(x = reorder(rider_group, pct_change), y = pct_change, fill = direction)) +
+  geom_col() +
+  geom_hline(yintercept = 0, color = "gray40") +
+  coord_flip() +
+  scale_fill_manual(values = c("Increase" = knicks_orange, "Decrease" = knicks_blue)) +
+  scale_y_continuous(labels = scales::percent) +
+  labs(
+    title = "Change in Subway Ridership by Rider Group",
+    subtitle = "January 1 to November 15 (2026 relative to 2025)",
+    x = NULL,
+    y = "Percentage Change",
+    fill = NULL
+  ) +
+  theme_minimal()
+```
+
+Ridership grew the most among reduced-fare riders, defined as seniors and people with disabilities (about 22%) and Fair Fares users (about 16%). Full-fare ridership increased only slightly (about 2%), student ridership decreased slightly (about 3%), and the "Other" category had the largest decrease (about 14%). Part of the growth for reduced-fare ridership may be a result of more accurate classification after the switch to OMNY. A logical next step might be comparing these results with Fair Fares enrollment data to determine how much of this growth reflects true new riders versus reclassified riders. 
+
+Overall, subway ridership grew modestly in 2026, with the most distinctive increases in reduced-fare riders and in every borough except the Bronx. Bus ridership lagged behind 2025's rates for most of the year. 
+
+
+# Local Area Unemployment Statistics
+
+
+# Park Accessibility

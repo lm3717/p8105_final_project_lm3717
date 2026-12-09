@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+
+
+
+<title>Additional Analyses</title>
+
+<script src="site_libs/header-attrs-2.32/header-attrs.js"></script>
+<script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link href="site_libs/bootstrap-3.3.5/css/journal.min.css" rel="stylesheet" />
+<script src="site_libs/bootstrap-3.3.5/js/bootstrap.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/html5shiv.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/respond.min.js"></script>
+<style>h1 {font-size: 34px;}
+       h1.title {font-size: 38px;}
+       h2 {font-size: 30px;}
+       h3 {font-size: 24px;}
+       h4 {font-size: 18px;}
+       h5 {font-size: 16px;}
+       h6 {font-size: 12px;}
+       code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
+       pre:not([class]) { background-color: white }</style>
+<script src="site_libs/jqueryui-1.13.2/jquery-ui.min.js"></script>
+<link href="site_libs/tocify-1.9.1/jquery.tocify.css" rel="stylesheet" />
+<script src="site_libs/tocify-1.9.1/jquery.tocify.js"></script>
+<script src="site_libs/navigation-1.1/tabsets.js"></script>
+<link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
+<script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
+<link href="site_libs/font-awesome-6.5.2/css/all.min.css" rel="stylesheet" />
+<link href="site_libs/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet" />
+
+<style type="text/css">
+  code{white-space: pre-wrap;}
+  span.smallcaps{font-variant: small-caps;}
+  span.underline{text-decoration: underline;}
+  div.column{display: inline-block; vertical-align: top; width: 50%;}
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+  ul.task-list{list-style: none;}
+    </style>
+
+<style type="text/css">code{white-space: pre;}</style>
+<script type="text/javascript">
+if (window.hljs) {
+  hljs.configure({languages: []});
+  hljs.initHighlightingOnLoad();
+  if (document.readyState && document.readyState === "complete") {
+    window.setTimeout(function() { hljs.initHighlighting(); }, 0);
+  }
+}
+</script>
+
+
+
+
+
+
+
+
+
+<style type = "text/css">
+.main-container {
+  max-width: 940px;
+  margin-left: auto;
+  margin-right: auto;
+}
+img {
+  max-width:100%;
+}
+.tabbed-pane {
+  padding-top: 12px;
+}
+.html-widget {
+  margin-bottom: 20px;
+}
+button.code-folding-btn:focus {
+  outline: none;
+}
+summary {
+  display: list-item;
+}
+details > summary > p:only-child {
+  display: inline;
+}
+pre code {
+  padding: 0;
+}
+</style>
+
+
+<style type="text/css">
+.dropdown-submenu {
+  position: relative;
+}
+.dropdown-submenu>.dropdown-menu {
+  top: 0;
+  left: 100%;
+  margin-top: -6px;
+  margin-left: -1px;
+  border-radius: 0 6px 6px 6px;
+}
+.dropdown-submenu:hover>.dropdown-menu {
+  display: block;
+}
+.dropdown-submenu>a:after {
+  display: block;
+  content: " ";
+  float: right;
+  width: 0;
+  height: 0;
+  border-color: transparent;
+  border-style: solid;
+  border-width: 5px 0 5px 5px;
+  border-left-color: #cccccc;
+  margin-top: 5px;
+  margin-right: -10px;
+}
+.dropdown-submenu:hover>a:after {
+  border-left-color: #adb5bd;
+}
+.dropdown-submenu.pull-left {
+  float: none;
+}
+.dropdown-submenu.pull-left>.dropdown-menu {
+  left: -100%;
+  margin-left: 10px;
+  border-radius: 6px 0 6px 6px;
+}
+</style>
+
+<script type="text/javascript">
+// manage active state of menu based on current page
+$(document).ready(function () {
+  // active menu anchor
+  href = window.location.pathname
+  href = href.substr(href.lastIndexOf('/') + 1)
+  if (href === "")
+    href = "index.html";
+  var menuAnchor = $('a[href="' + href + '"]');
+
+  // mark the anchor link active (and if it's in a dropdown, also mark that active)
+  var dropdown = menuAnchor.closest('li.dropdown');
+  if (window.bootstrap) { // Bootstrap 4+
+    menuAnchor.addClass('active');
+    dropdown.find('> .dropdown-toggle').addClass('active');
+  } else { // Bootstrap 3
+    menuAnchor.parent().addClass('active');
+    dropdown.addClass('active');
+  }
+
+  // Navbar adjustments
+  var navHeight = $(".navbar").first().height() + 15;
+  var style = document.createElement('style');
+  var pt = "padding-top: " + navHeight + "px; ";
+  var mt = "margin-top: -" + navHeight + "px; ";
+  var css = "";
+  // offset scroll position for anchor links (for fixed navbar)
+  for (var i = 1; i <= 6; i++) {
+    css += ".section h" + i + "{ " + pt + mt + "}\n";
+  }
+  style.innerHTML = "body {" + pt + "padding-bottom: 40px; }\n" + css;
+  document.head.appendChild(style);
+});
+</script>
+
+<!-- tabsets -->
+
+<style type="text/css">
+.tabset-dropdown > .nav-tabs {
+  display: inline-table;
+  max-height: 500px;
+  min-height: 44px;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.tabset-dropdown > .nav-tabs > li.active:before, .tabset-dropdown > .nav-tabs.nav-tabs-open:before {
+  content: "\e259";
+  font-family: 'Glyphicons Halflings';
+  display: inline-block;
+  padding: 10px;
+  border-right: 1px solid #ddd;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li.active:before {
+  content: "\e258";
+  font-family: 'Glyphicons Halflings';
+  border: none;
+}
+
+.tabset-dropdown > .nav-tabs > li.active {
+  display: block;
+}
+
+.tabset-dropdown > .nav-tabs > li > a,
+.tabset-dropdown > .nav-tabs > li > a:focus,
+.tabset-dropdown > .nav-tabs > li > a:hover {
+  border: none;
+  display: inline-block;
+  border-radius: 4px;
+  background-color: transparent;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li {
+  display: block;
+  float: none;
+}
+
+.tabset-dropdown > .nav-tabs > li {
+  display: none;
+}
+</style>
+
+<!-- code folding -->
+
+
+
+<style type="text/css">
+
+#TOC {
+  margin: 25px 0px 20px 0px;
+}
+@media (max-width: 768px) {
+#TOC {
+  position: relative;
+  width: 100%;
+}
+}
+
+@media print {
+.toc-content {
+  /* see https://github.com/w3c/csswg-drafts/issues/4434 */
+  float: right;
+}
+}
+
+.toc-content {
+  padding-left: 30px;
+  padding-right: 40px;
+}
+
+div.main-container {
+  max-width: 1200px;
+}
+
+div.tocify {
+  width: 20%;
+  max-width: 260px;
+  max-height: 85%;
+}
+
+@media (min-width: 768px) and (max-width: 991px) {
+  div.tocify {
+    width: 25%;
+  }
+}
+
+@media (max-width: 767px) {
+  div.tocify {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+.tocify ul, .tocify li {
+  line-height: 20px;
+}
+
+.tocify-subheader .tocify-item {
+  font-size: 0.90em;
+}
+
+.tocify .list-group-item {
+  border-radius: 0px;
+}
+
+
+</style>
+
+
+
+</head>
+
+<body>
+
+
+<div class="container-fluid main-container">
+
+
+<!-- setup 3col/9col grid for toc_float and main content  -->
+<div class="row">
+<div class="col-xs-12 col-sm-4 col-md-3">
+<div id="TOC" class="tocify">
+</div>
+</div>
+
+<div class="toc-content col-xs-12 col-sm-8 col-md-9">
+
+
+
+
+<div class="navbar navbar-default  navbar-fixed-top" role="navigation">
+  <div class="container">
+    <div class="navbar-header">
+      <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-bs-toggle="collapse" data-target="#navbar" data-bs-target="#navbar">
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </button>
+      <a class="navbar-brand" href="index.html">P8105 Final Project</a>
+    </div>
+    <div id="navbar" class="navbar-collapse collapse">
+      <ul class="nav navbar-nav">
+        <li>
+  <a href="index.html">Home</a>
+</li>
+<li>
+  <a href="data.html">Data</a>
+</li>
+<li>
+  <a href="eda.html">Exploratory Data Analysis</a>
+</li>
+<li>
+  <a href="additional_analysis.html">Additional Analysis</a>
+</li>
+<li>
+  <a href="conclusions.html">Discussion</a>
+</li>
+<li>
+  <a href="final_report.html">Report</a>
+</li>
+      </ul>
+      <ul class="nav navbar-nav navbar-right">
+        <li>
+  <a href="authors.html">
+    <span class="fa fa-people-group"></span>
+     
+  </a>
+</li>
+<li>
+  <a href="screencast.html">
+    <span class="fa fa-desktop"></span>
+     
+  </a>
+</li>
+<li>
+  <a href="https://github.com/lm3717/p8105_final_project_lm3717">
+    <span class="fa fa-github"></span>
+     
+  </a>
+</li>
+      </ul>
+    </div><!--/.nav-collapse -->
+  </div><!--/.container -->
+</div><!--/.navbar -->
+
+<div id="header">
+
+
+
+<h1 class="title toc-ignore">Additional Analyses</h1>
+
+</div>
+
+
+<div id="everyone-pick-1-or-2-additional-analyses-for-their-data-or-idk"
+class="section level1">
+<h1>EVERYONE PICK 1 OR 2 ADDITIONAL ANALYSES FOR THEIR DATA?? OR
+IDK</h1>
+<div id="overview" class="section level2">
+<h2>Overview</h2>
+<p>Building upon our exploratory data analysis, we conduct additional
+statistical analyses to investigate changes in selected indicators of
+quality of life across New York City between 2025 and 2026. These
+analyses aim to quantify observed differences, assess statistical
+significance, and investigate potential explanations for emerging
+trends.</p>
+</div>
+<div id="housing-maintenance-code-violations" class="section level2">
+<h2>Housing Maintenance Code Violations</h2>
+<p>For some additional analysis, we can investigate which subgroups of
+our data were positively or negatively impacted through Mamdani’s time
+as Mayor. One crucial variable we can analyze in “class”, which
+represents the severity of the code violation and includes Class A
+(non-hazardous), Class B (hazardous), Class C (immediately hazardous)
+and Class I (information orders).</p>
+<p><img src="additional_analysis_files/figure-html/unnamed-chunk-2-1.png" alt="" width="672" /></p>
+<p>Again, a fairly similar distribution is seen between our 2025 and
+2026 period. For Class A violations (Non-hazardous), both years have a
+consistent baseline monthly count, which sharp peaks in hte late spring
+months. Although the spike in 2026 began in April and carried over into
+May, the total monthly violation for those months between the two time
+periods is close enough and lacks sufficient statistical significance to
+establish conclusions. For Class B violations (Hazardous), we can see a
+relatively flat/uniform distribution for all months between 2025 and
+2026, indicating no significant differences. For Class C violations
+(Immedietly Hazardous), we even see matching wide-parabolic
+distributions where January slowly declines into June and then increases
+to the end of the year. These distributions are likely due to the
+increasing amount of home repairs and immediately hazardous situations
+increasing in the wintertime where snow and rain can cause the most
+damage. Lastly, we have Class I (Information Orders), but since they
+have relatively such small sample sizes, the change is
+negligible/non-significant.</p>
+<p>We can factor in Boroughs as an additional variable to see whether
+the impact between Neighborhoods is negligible or apparent.</p>
+<table>
+<caption>Percent Change from 2025 to 2026 in Housing Code Violations by
+Class</caption>
+<thead>
+<tr class="header">
+<th align="left">borough</th>
+<th align="right">A</th>
+<th align="right">B</th>
+<th align="right">C</th>
+<th align="right">I</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">BRONX</td>
+<td align="right">0.084</td>
+<td align="right">-0.011</td>
+<td align="right">-0.051</td>
+<td align="right">0.230</td>
+</tr>
+<tr class="even">
+<td align="left">BROOKLYN</td>
+<td align="right">0.041</td>
+<td align="right">0.087</td>
+<td align="right">0.011</td>
+<td align="right">0.009</td>
+</tr>
+<tr class="odd">
+<td align="left">MANHATTAN</td>
+<td align="right">0.174</td>
+<td align="right">0.105</td>
+<td align="right">0.003</td>
+<td align="right">-0.199</td>
+</tr>
+<tr class="even">
+<td align="left">QUEENS</td>
+<td align="right">0.001</td>
+<td align="right">0.073</td>
+<td align="right">-0.009</td>
+<td align="right">0.290</td>
+</tr>
+<tr class="odd">
+<td align="left">STATEN ISLAND</td>
+<td align="right">0.429</td>
+<td align="right">0.106</td>
+<td align="right">0.030</td>
+<td align="right">-0.142</td>
+</tr>
+</tbody>
+</table>
+<p>In the table above, we show each Boroughs relative change in number
+of Housing Maintenance Code Violations per Class, where the change value
+is the number of cases in 2026 minus the number of cases in 2025,
+divided by the number of cases in 2025. From the table, our evidence
+actually points to Mamdani’s time in office having a positive
+association with the number of Housing Maintenance Code Violations as
+75% of change values are positive, which means that our 2026 time period
+had more violations than 2025. If we remove our Class I violations since
+the sample size is so small, then 80% of change values are positive.</p>
+<p>The last variable column that we’ll investigate is Rent-Impairing
+Violations. A Rent-Impairing Violation is when there is a physical
+condition severe enough to where the tenant has the legal power to
+withold rent if it is not fixed within a certain time period. First,
+lets look at the number of Rent-Impairing Violations per Borough:</p>
+<table>
+<caption>Proportion of Code Violations that were
+Rent-Impairing</caption>
+<thead>
+<tr class="header">
+<th align="left">borough</th>
+<th align="right">2025</th>
+<th align="right">2026</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">BRONX</td>
+<td align="right">0.074</td>
+<td align="right">0.081</td>
+</tr>
+<tr class="even">
+<td align="left">BROOKLYN</td>
+<td align="right">0.074</td>
+<td align="right">0.079</td>
+</tr>
+<tr class="odd">
+<td align="left">MANHATTAN</td>
+<td align="right">0.091</td>
+<td align="right">0.101</td>
+</tr>
+<tr class="even">
+<td align="left">QUEENS</td>
+<td align="right">0.055</td>
+<td align="right">0.060</td>
+</tr>
+<tr class="odd">
+<td align="left">STATEN ISLAND</td>
+<td align="right">0.049</td>
+<td align="right">0.053</td>
+</tr>
+</tbody>
+</table>
+<p>In the table above, we describe the proportion of Housing Maintenance
+Code Violations that were rent-impairing, and we observe that across all
+five boroughs, the proportion increases from 2025 to 2026. No borough
+had a proportion difference greater than 1%, but all of them had at
+least a 0.4% difference. We can note that there is a total of 118407
+code violations that were rent-impairing, which is a large enough sample
+size for the difference in proportion to likely be significant and not a
+cause of random variance.</p>
+</div>
+<div id="service-requests" class="section level2">
+<h2>311 Service Requests</h2>
+<div id="changes-in-the-composition-of-neighborhood-concerns"
+class="section level4">
+<h4>Changes in the Composition of Neighborhood Concerns</h4>
+<p>While our exploratory analysis identified changes in the overall
+volume of 311 service requests, we also investigate whether the relative
+composition of neighborhood concerns has changed between 2025 and 2026.
+A chi-square test of independence is used to assess the association
+between complaint type and year, followed by Cramér’s V to quantify the
+strength of this association. Standardized residuals are examined to
+identify which complaint categories contribute most substantially to the
+observed differences.</p>
+<table>
+<caption>Chi-square test of independence between complaint type and
+year.</caption>
+<thead>
+<tr class="header">
+<th align="left">Statistic</th>
+<th align="right">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Chi-square statistic</td>
+<td align="right">43,343.50</td>
+</tr>
+<tr class="even">
+<td align="left">Degrees of freedom</td>
+<td align="right">12</td>
+</tr>
+<tr class="odd">
+<td align="left">P-value</td>
+<td align="right">&lt;0.001</td>
+</tr>
+<tr class="even">
+<td align="left">Cramér’s V</td>
+<td align="right">0.1553</td>
+</tr>
+<tr class="odd">
+<td align="left">Total service requests</td>
+<td align="right">1,798,193</td>
+</tr>
+</tbody>
+</table>
+<p><img src="additional_analysis_files/figure-html/complaint_residual_plot-1.png" alt="" width="864" /></p>
+<p>The chi-square test reveals a statistically significant association
+between complaint type and year (χ² = 43,343.50, df = 12, p &lt; 0.001).
+However, Cramér’s V of 0.1553 suggests a relatively modest association.
+Water Maintenance and Street Condition are the most overrepresented
+categories in 2026, while residential noise is the most
+underrepresented. Given the large number of service requests and
+potential dependence between repeated complaints, these results should
+be interpreted cautiously. The substantial deviation in Water
+Maintenance motivates further investigation into potential changes in
+complaint classification.</p>
+</div>
+<div id="investigating-potential-complaint-reclassification"
+class="section level4">
+<h4>Investigating Potential Complaint Reclassification</h4>
+<p>To investigate whether the increase in Water Maintenance requests
+reflects changes in infrastructure conditions or administrative
+classification, we examine monthly trends across four related complaint
+categories: Water Maintenance, Water System, Sewer Maintenance, and
+Sewer.</p>
+<p><img src="additional_analysis_files/figure-html/water_category_trends-1.png" alt="" width="960" /></p>
+<p>Beginning in July 2026, Water Maintenance and Sewer Maintenance
+requests increase sharply, while the original Water System and Sewer
+categories cease appearing in August. This simultaneous transition is
+consistent with a potential administrative reclassification of service
+requests. Although this explanation remains unconfirmed, the pattern
+highlights how classification changes may influence year-over-year
+comparisons and supports our decision to conduct a sensitivity analysis
+excluding Water Maintenance in our exploratory analysis.</p>
+</div>
+</div>
+<div id="mta-daily-ridership-and-traffic" class="section level2">
+<h2>MTA Daily Ridership and Traffic</h2>
+</div>
+<div id="local-area-unemployment-statistics" class="section level2">
+<h2>Local Area Unemployment Statistics</h2>
+</div>
+<div id="park-accessibility" class="section level2">
+<h2>Park Accessibility</h2>
+</div>
+</div>
+
+
+
+</div>
+</div>
+
+</div>
+
+<script>
+
+// add bootstrap table styles to pandoc tables
+function bootstrapStylePandocTables() {
+  $('tr.odd').parent('tbody').parent('table').addClass('table table-condensed');
+}
+$(document).ready(function () {
+  bootstrapStylePandocTables();
+});
+
+
+</script>
+
+<!-- tabsets -->
+
+<script>
+$(document).ready(function () {
+  window.buildTabsets("TOC");
+});
+
+$(document).ready(function () {
+  $('.tabset-dropdown > .nav-tabs > li').click(function () {
+    $(this).parent().toggleClass('nav-tabs-open');
+  });
+});
+</script>
+
+<!-- code folding -->
+
+<script>
+$(document).ready(function ()  {
+
+    // temporarily add toc-ignore selector to headers for the consistency with Pandoc
+    $('.unlisted.unnumbered').addClass('toc-ignore')
+
+    // move toc-ignore selectors from section div to header
+    $('div.section.toc-ignore')
+        .removeClass('toc-ignore')
+        .children('h1,h2,h3,h4,h5').addClass('toc-ignore');
+
+    // establish options
+    var options = {
+      selectors: "h1,h2,h3",
+      theme: "bootstrap3",
+      context: '.toc-content',
+      hashGenerator: function (text) {
+        return text.replace(/[.\\/?&!#<>]/g, '').replace(/\s/g, '_');
+      },
+      ignoreSelector: ".toc-ignore",
+      scrollTo: 0
+    };
+    options.showAndHide = true;
+    options.smoothScroll = true;
+
+    // tocify
+    var toc = $("#TOC").tocify(options).data("toc-tocify");
+});
+</script>
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

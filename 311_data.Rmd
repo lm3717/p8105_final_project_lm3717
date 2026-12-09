@@ -103,29 +103,54 @@ get_311_data = function(start_date = "2025-01-01",
 ```
 
 ```{r}
-quality_of_life_summary = get_311_data() 
+quality_of_life_2025 = 
+  get_311_data(
+    start_date = "2025-01-01",
+    end_date = "2025-11-16"
+  )
 
-quality_of_life_clean = quality_of_life_summary |>
-  filter(borough != "Unspecified")
+quality_of_life_2026 = 
+  get_311_data(
+    start_date = "2026-01-01",
+    end_date = "2026-11-16"
+  )
+
+quality_of_life_clean = 
+  bind_rows(quality_of_life_2025, quality_of_life_2026) |> 
+  filter(
+    borough %in% c(
+      "BRONX", "BROOKLYN", "MANHATTAN",
+      "QUEENS", "STATEN ISLAND"
+    )
+  )
 
 glimpse(quality_of_life_clean)
 ```
 
-This data contains 6(?) boroughs, 13 complaint types, and 1946533 total complaints.
-560 unspecified boroughs were removed.
+```{r}
+quality_of_life_clean |> 
+  mutate(year = lubridate::year(month)) |> 
+  group_by(year) |> 
+  summarize(
+    total_complaints = sum(n),
+    n_boroughs = n_distinct(borough),
+    n_complaint_types = n_distinct(complaint_type),
+    first_month = min(month),
+    last_month = max(month),
+    .groups = "drop"
+  ) |> 
+  knitr::kable(
+    format.args = list(big.mark = ",")
+  )
+```
 
-# A tibble: 6 × 2
-  borough       total_complaints
-  <chr>                    <int>
-1 BROOKLYN                533146
-2 BRONX                   507389
-3 QUEENS                  435433
-4 MANHATTAN               400036
-5 STATEN ISLAND            69969
-6 Unspecified                560
+```{r}
+write_csv(
+  quality_of_life_clean,
+  "data/nyc_311_quality_of_life_2025_2026.csv"
+)
+```
 
-
-Saving this CSV to github
 
 
 
