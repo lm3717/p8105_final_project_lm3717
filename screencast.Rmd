@@ -10,32 +10,32 @@ output:
 
 *Video coming soon.*
 
-## Introduction 
+### Loose Script 
 
-- Introduce our project and central research question.
-- Explain our motivation for examining NYC quality of life during Mamdani's first year in office.
+**Introduction**
 
-## Data and Approach 
+Welcome to our Data Science I final project, where we explore how quality of life in New York City has changed between 2025 and 2026, during Mamdani's first year in office.
 
-- Briefly introduce our five datasets.
-- Explain our comparison of equivalent periods in 2025 and 2026.
+**Data and Approach**
 
-## Key Findings 
+Inspired by our coursework throughout the semester using NYC data, we integrated five publicly available datasets covering neighborhood conditions, housing, transportation, economic conditions, and public spaces. We examined temporal trends, geographic disparities, and year-over-year changes.
 
-- Housing Maintenance Code Violations
-- 311 Service Requests
-- MTA Daily Ridership and Traffic
-- Local Area Unemployment Statistics
-- Park Accessibility
+**Key Findings**
 
-Highlight one compelling finding from each dataset, supported by selected visualizations.
+Our analysis of 311 service requests revealed a nearly 6% increase in selected neighborhood complaints, although trends varied considerably across boroughs. Further investigation identified potential changes in complaint classification, highlighting the importance of interpreting administrative data cautiously.
 
-## Discussion 
+[Housing violations findings]
 
-- Synthesize findings across datasets.
-- Discuss broader implications for NYC residents.
-- Acknowledge key limitations and distinguish association from causation.
+[MTA ridership findings]
 
-## Closing 
+[Economic conditions findings]
 
-- Deliver our central takeaway.
+[Park inspection findings]
+
+**Discussion and Limitations**
+
+We realize that quality of life is complex and cannot be captured by a single indicator. While our findings highlight changes in measurable urban conditions, differences in reporting practices, data availability, and geographic characteristics must be considered. Our observational approach also prevents us from directly attributing these changes to the mayoral administration.
+
+**Conclusion**
+
+Ultimately, our project demonstrates how integrating publicly available data can provide a more comprehensive understanding of urban living and establish a foundation for monitoring future changes across New York City. Thank you for watching!
