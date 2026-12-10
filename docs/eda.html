@@ -35,6 +35,8 @@
 <script src="site_libs/navigation-1.1/tabsets.js"></script>
 <link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
 <script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
+<script src="site_libs/kePrint-0.0.1/kePrint.js"></script>
+<link href="site_libs/lightable-0.0.1/lightable.css" rel="stylesheet" />
 <link href="site_libs/font-awesome-6.5.2/css/all.min.css" rel="stylesheet" />
 <link href="site_libs/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet" />
 
@@ -563,6 +565,154 @@ year.</p>
 </div>
 <div id="local-area-unemployment-statistics" class="section level1">
 <h1>Local Area Unemployment Statistics</h1>
+<p>To evaluate changes in NYC’s economic well-being, we examine monthly
+unemployment rates, employment levels, and labor force trends before and
+during Mamdani’s administration. Our year-over-year comparisons focus on
+January through September of 2025 and 2026 to ensure consistent
+observation periods.</p>
+<p><strong>Monthly Unemployment Trends</strong></p>
+<p><img src="eda_files/figure-html/unemployment-monthly-1.png" alt="" width="864" style="display: block; margin: auto;" />
+Unemployment rates in 2026 were higher than those in 2025 from January
+through May, with the largest difference occurring in February. Both
+years reached an unemployment rate of 5.2% in June, followed by a
+reversal in the trend. From July through September, unemployment rates
+were consistently lower in 2026, suggesting improvements in labor market
+conditions during the summer.</p>
+<p>October 2025 data are unavailable and are represented by a gap in the
+plot. Year-over-year comparisons are therefore restricted to January
+through September.</p>
+<p><strong>Year-over-Year Changes in Unemployment</strong></p>
+<p><img src="eda_files/figure-html/unemployment-yoy-1.png" alt="" width="864" style="display: block; margin: auto;" /></p>
+<p>Among the nine comparable months, five experienced higher
+unemployment in 2026, three experienced lower unemployment, and one
+remained unchanged. February recorded the largest increase of 1.3
+percentage points, while July experienced the largest decrease of 1.4
+percentage points. The summer reductions largely offset the increases
+observed earlier in the year, indicating a shift toward lower
+unemployment rather than consistent improvement throughout the
+observation period.</p>
+<table class="table table-striped table-hover table-condensed" style="font-size: 14px; width: auto !important; margin-left: auto; margin-right: auto;">
+<caption style="font-size: initial !important;">
+NYC Labor Market Indicators: January–September
+</caption>
+<thead>
+<tr>
+<th style="text-align:left;">
+Economic Indicator
+</th>
+<th style="text-align:right;">
+2025
+</th>
+<th style="text-align:right;">
+2026
+</th>
+<th style="text-align:right;">
+Change
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left;font-weight: bold;">
+Mean unemployment rate (%)
+</td>
+<td style="text-align:right;">
+5.17
+</td>
+<td style="text-align:right;">
+5.13
+</td>
+<td style="text-align:right;font-weight: bold;">
+-0.03
+</td>
+</tr>
+<tr>
+<td style="text-align:left;font-weight: bold;">
+Median unemployment rate (%)
+</td>
+<td style="text-align:right;">
+4.80
+</td>
+<td style="text-align:right;">
+5.20
+</td>
+<td style="text-align:right;font-weight: bold;">
+0.40
+</td>
+</tr>
+<tr>
+<td style="text-align:left;font-weight: bold;">
+SD of unemployment rate
+</td>
+<td style="text-align:right;">
+0.60
+</td>
+<td style="text-align:right;">
+0.45
+</td>
+<td style="text-align:right;font-weight: bold;">
+-0.15
+</td>
+</tr>
+<tr>
+<td style="text-align:left;font-weight: bold;">
+Average employed population
+</td>
+<td style="text-align:right;">
+4,164,644.44
+</td>
+<td style="text-align:right;">
+4,176,277.78
+</td>
+<td style="text-align:right;font-weight: bold;">
+11,633.33
+</td>
+</tr>
+<tr>
+<td style="text-align:left;font-weight: bold;">
+Average unemployed population
+</td>
+<td style="text-align:right;">
+227,000.00
+</td>
+<td style="text-align:right;">
+226,044.44
+</td>
+<td style="text-align:right;font-weight: bold;">
+-955.56
+</td>
+</tr>
+<tr>
+<td style="text-align:left;font-weight: bold;">
+Average labor force
+</td>
+<td style="text-align:right;">
+4,391,644.44
+</td>
+<td style="text-align:right;">
+4,402,322.22
+</td>
+<td style="text-align:right;font-weight: bold;">
+10,677.78
+</td>
+</tr>
+</tbody>
+</table>
+<p>The mean unemployment rate decreased slightly from 5.17% in 2025 to
+5.13% in 2026, while the median increased from 4.80% to 5.20%. Monthly
+unemployment rates were also less variable in 2026, with the standard
+deviation decreasing from 0.60 to 0.45 percentage points. Meanwhile, the
+average employed population increased by approximately 11,633 people,
+the unemployed population decreased by 956, and the total labor force
+expanded by 10,678. These results suggest modest overall labor market
+improvement, although the changes in unemployment rates remain
+relatively small and mixed.</p>
+<p>Overall, NYC’s unemployment patterns showed mixed changes in 2026,
+with higher unemployment rates in the early months followed by
+improvements during the summer. Despite a slight increase in average
+employment and labor force size, the nearly unchanged mean unemployment
+rate suggests limited overall improvement in labor market conditions
+compared with 2025.</p>
 </div>
 <div id="park-accessibility" class="section level1">
 <h1>Park Accessibility</h1>
