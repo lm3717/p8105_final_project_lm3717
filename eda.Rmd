@@ -716,6 +716,8 @@ year_summary <- park_inspection |>
     .groups = "drop"
   ) |>
   mutate(a_share = scales::percent(a_share, accuracy = 0.1))
+
+year_summary
 ```
 
 `A` is acceptable, `U` is unacceptable, and `N` is retained in the rating counts. 
@@ -828,7 +830,6 @@ monthly_rating_portion =
 The monthly inspection results show similar patterns across 2025 and 2026, with acceptable shares generally ranging from 80% to 90%. Both years exhibit a decline in acceptable shares during the summer months, followed by a recovery in September. This decline is more pronounced in 2026, particularly in July and August. The rating composition plot further illustrates the increasing proportion of unacceptable ratings during these months, suggesting a potential seasonal pattern in park conditions.
 
 ## Add park location and borough information
-
 To have more information about how the results are geometrically changing, we further use the All Sites (MAPPED) file, which contains a row for each park property or sub-property, including its borough and mapped geometry. Join it to inspection records by `prop_id` because each uniqe `prop_id` identifies the inspected property/site.
 
 ```{r import and join mapped sites}
@@ -862,9 +863,7 @@ park_inspection_mapped <- park_inspection |>
 ```
 
 ### Compare inspection ratings by borough
-
-This table and plot use the inspection-record denominator: the acceptable share is the number of `A` ratings divided by the number of `A` and `U` ratings. The count and number of distinct sites are shown so boroughs with different inspection coverage are visible.
-
+To examine geographic differences in park conditions, we compare acceptable inspection shares across the five boroughs
 ```{r borough-summary, include = FALSE}
 borough_year_summary <- park_inspection_mapped |>
   filter(
@@ -907,9 +906,10 @@ ggplot(
   theme_minimal() +
   theme(axis.text.x = element_text(angle = 25, hjust = 1))
 ```
-### Compare the same mapped sites across years
+Acceptable inspection shares vary across the five boroughs, with Staten Island consistently recording the highest share (approximately 95%) and Brooklyn the lowest (around 78%) in both years. Compared with 2025, Manhattan and Staten Island showed slight improvements, while the Bronx, Brooklyn, and Queens experienced declines, with the Bronx recording the largest decrease. Overall, differences across boroughs were more pronounced than changes between years, suggesting that geographic disparities in observed park conditions remained relatively consistent.
 
-Because some sites may have more inspections than others, this additional comparison gives each `Prop ID` equal weight. It first calculates each site's A share within each year, then keeps only sites with rated inspections in both years.
+### Compare the same mapped sites across years
+The previous borough-level comparison weights each inspection equally, meaning that frequently inspected sites contribute more to the overall results. To account for differences in inspection coverage, we restrict the analysis to sites with acceptable or unacceptable ratings in both years and give each site equal weight.
 
 ```{r matched-site-borough-analysis, include = FALSE}
 site_year_summary <- park_inspection_mapped |>
@@ -967,18 +967,20 @@ ggplot(
 ) +
   geom_col() +
   geom_hline(yintercept = 0, color = "grey40") +
-  scale_y_continuous(labels = scales::label_percent(accuracy = 1)) +
+  scale_y_continuous(labels = function(x) sprintf("%.1f", x * 100)) +
   scale_fill_manual(
     values = c("TRUE" = "#F58426", "FALSE" = "#006BB6"),
     labels = c("TRUE" = "Higher A share", "FALSE" = "Lower A share"),
     name = "Mean change"
   ) +
   labs(
-    title = "Mean Change in Site-Level Acceptable-Rating Share by Borough",
-    subtitle = "Matched sites only; 2026 minus 2025, January–September",
-    x = "Borough",
-    y = "Mean change in A share"
+    title = "Change in Acceptable Share by Borough",
+  subtitle = "Matched sites only; January–September 2026 vs. 2025",
+  x = NULL,
+  y = "Mean change (percentage points)",
+  fill = "Direction of change"
   ) +
   theme_minimal() +
   theme(axis.text.x = element_text(angle = 25, hjust = 1))
 ```
+Among the matched sites, Manhattan was the only borough to show an increase in its average acceptable share, improving by approximately 1.3 percentage points. The Bronx experienced the largest decline (1.7 percentage points), followed by Queens and Brooklyn. Notably, Staten Island showed a slight decline despite its improvement in the previous inspection-level comparison. This difference highlights how inspection frequency and the composition of inspected sites may influence borough-level results.
