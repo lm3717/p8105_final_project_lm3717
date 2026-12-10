@@ -111,14 +111,14 @@ Insert biography here.
 
 <div class="author-profile">
 
-<img src="images/author3.jpg" class="author-photo" alt="Author 3">
+<img src="images/claudine.jpeg" class="author-photo" alt="Claudine Tong">
 
 <div class="author-bio">
 
-<h2>Author 3</h2>
+<h2>Haoyun (Claudine) Tong</h2>
 
 <p>
-Insert biography here.
+Claudine is a first-year MS student in Biostatistics on the Public Health Data Science track at Columbia University’s Mailman School of Public Health. Before Columbia, she studied neuroscience and worked on human cognition and language. She is interested in applying statistical methods to practical questions in healthcare, from understanding what shapes health outcomes to evaluating whether programs improve them. In her free time, she’s a gym rat who also loves backpacking and experimenting with makeup.
 </p>
 
 </div>
