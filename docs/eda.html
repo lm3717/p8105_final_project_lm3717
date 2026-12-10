@@ -714,8 +714,268 @@ employment and labor force size, the nearly unchanged mean unemployment
 rate suggests limited overall improvement in labor market conditions
 compared with 2025.</p>
 </div>
-<div id="park-accessibility" class="section level1">
-<h1>Park Accessibility</h1>
+<div id="park-inspection-program" class="section level1">
+<h1>Park Inspection Program</h1>
+<p>To evaluate changes in the quality and maintenance of NYC’s public
+parks, we examine overall inspection ratings, monthly trends, and
+differences across boroughs before and during Mamdani’s administration.
+Our year-over-year comparisons focus on January through September of
+2025 and 2026 to ensure consistent observation periods. We use the
+proportion of inspections rated acceptable among all acceptable and
+unacceptable ratings as the primary indicator of park conditions.</p>
+<div id="overall-inspection-ratings-in-2025-and-2026"
+class="section level2">
+<h2>Overall Inspection Ratings in 2025 and 2026</h2>
+<pre class="r"><code>year_summary &lt;- park_inspection |&gt;
+  group_by(calendar_year) |&gt;
+  summarize(
+    n_inspections = n(),
+    n_properties = n_distinct(prop_id),
+    n_A = sum(overall_condition == &quot;A&quot;, na.rm = TRUE),
+    n_U = sum(overall_condition == &quot;U&quot;, na.rm = TRUE),
+    n_N = sum(overall_condition == &quot;N&quot;, na.rm = TRUE),
+    n_rated_A_or_U = n_A + n_U,
+    a_share = if_else(
+      n_rated_A_or_U &gt; 0,
+      n_A / n_rated_A_or_U,
+      NA_real_
+    ),
+    .groups = &quot;drop&quot;
+  ) |&gt;
+  mutate(a_share = scales::percent(a_share, accuracy = 0.1))
+
+year_summary</code></pre>
+<pre><code>## # A tibble: 2 × 8
+##   calendar_year n_inspections n_properties   n_A   n_U   n_N n_rated_A_or_U a_share
+##           &lt;dbl&gt;         &lt;int&gt;        &lt;int&gt; &lt;int&gt; &lt;int&gt; &lt;int&gt;          &lt;int&gt; &lt;chr&gt;  
+## 1          2025          4556         2879  3924   614    18           4538 86.5%  
+## 2          2026          4623         2914  3949   647    27           4596 85.9%</code></pre>
+<p><code>A</code> is acceptable, <code>U</code> is unacceptable, and
+<code>N</code> is retained in the rating counts. From January through
+September, NYC Parks conducted 4,556 inspections covering 2,879
+properties in 2025 and 4,623 inspections covering 2,914 properties in
+2026. The acceptable share decreased slightly from 86.5% to 85.9%,
+representing a decline of 0.6 percentage points. Overall, observed park
+conditions remained relatively stable despite a modest increase in
+inspection coverage.</p>
+</div>
+<div id="monthly-inspection-trends" class="section level2">
+<h2>Monthly Inspection Trends</h2>
+<p>While annual inspection outcomes show relatively little change,
+aggregated results may conceal variation throughout the year. We
+therefore examine monthly inspection trends to identify potential
+seasonal patterns.</p>
+<pre><code>## # A tibble: 18 × 9
+##    year  month n_inspections n_properties   n_A   n_U   n_N n_rated_A_or_U a_share
+##    &lt;fct&gt; &lt;fct&gt;         &lt;int&gt;        &lt;int&gt; &lt;int&gt; &lt;int&gt; &lt;int&gt;          &lt;int&gt; &lt;chr&gt;  
+##  1 2025  Jan             549          549   460    85     4            545 84.4%  
+##  2 2025  Feb             495          495   439    54     2            493 89.0%  
+##  3 2025  Mar             538          538   471    66     1            537 87.7%  
+##  4 2025  Apr             542          542   490    51     1            541 90.6%  
+##  5 2025  May             412          412   358    50     4            408 87.7%  
+##  6 2025  Jun             464          464   392    70     2            462 84.8%  
+##  7 2025  Jul             534          534   460    73     1            533 86.3%  
+##  8 2025  Aug             509          509   420    89     0            509 82.5%  
+##  9 2025  Sep             513          513   434    76     3            510 85.1%  
+## 10 2026  Jan             553          553   492    58     3            550 89.5%  
+## 11 2026  Feb             492          492   434    50     8            484 89.7%  
+## 12 2026  Mar             555          555   481    70     4            551 87.3%  
+## 13 2026  Apr             585          585   514    69     2            583 88.2%  
+## 14 2026  May             350          350   293    54     3            347 84.4%  
+## 15 2026  Jun             465          465   393    72     0            465 84.5%  
+## 16 2026  Jul             538          538   438    98     2            536 81.7%  
+## 17 2026  Aug             556          556   449   104     3            553 81.2%  
+## 18 2026  Sep             529          529   455    72     2            527 86.3%</code></pre>
+<pre class="r"><code>monthly_a_share = 
+  ggplot(
+  monthly_summary,
+  aes(x = month, y = a_share, color = year, group = year)
+) +
+  geom_line(linewidth = 0.9, na.rm = TRUE) +
+  geom_point(aes(size = n_inspections), na.rm = TRUE) +
+  scale_y_continuous(
+    labels = scales::label_percent(),
+  breaks = seq(0.75, 0.95, 0.05)
+) +
+coord_cartesian(ylim = c(0.75, 0.95)
+  ) +
+  scale_color_manual(values = c(&quot;2025&quot; = &quot;#F58426&quot;, &quot;2026&quot; = &quot;#006BB6&quot;)) +
+  scale_size_continuous(name = &quot;Inspection records&quot;, range = c(2, 6)) +
+  labs(
+    title = &quot;Share of PIP Inspections Rated Acceptable by Month&quot;,
+    subtitle = &quot;January–September; point size represents monthly inspection count&quot;,
+    x = &quot;Month&quot;,
+    y = &quot;A share among A/U ratings&quot;,
+    color = &quot;Calendar year&quot;
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+monthly_rating_mix &lt;- park_inspection |&gt;
+  filter(overall_condition %in% c(&quot;A&quot;, &quot;U&quot;, &quot;N&quot;)) |&gt;
+  count(calendar_year, month, overall_condition, name = &quot;n&quot;)
+
+monthly_rating_portion = 
+  ggplot(monthly_rating_mix, aes(x = month, y = n, fill = overall_condition)) +
+  geom_col(position = &quot;fill&quot;) +
+  facet_wrap(~ calendar_year, ncol = 1) +
+  scale_y_continuous(labels = scales::label_percent()) +
+  scale_fill_manual(
+    values = c(A = &quot;#006BB6&quot;, U = &quot;#F58426&quot;, N = &quot;#969696&quot;),
+    labels = c(A = &quot;Acceptable (A)&quot;, U = &quot;Unacceptable (U)&quot;, N = &quot;N&quot;)
+  ) +
+  labs(
+    title = &quot;Monthly Mix of Overall Inspection Ratings&quot;,
+    x = &quot;Month&quot;,
+    y = &quot;Share of inspection records&quot;,
+    fill = &quot;Overall condition&quot;
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+(monthly_a_share | monthly_rating_portion) +
+  plot_layout(widths = c(1, 1)) +
+  plot_annotation(
+    title = &quot;Monthly Park Inspection Outcomes&quot;,
+    subtitle = &quot;January–September 2025 and 2026&quot;,
+    caption = &quot;Point size represents monthly inspection count.&quot;
+  ) &amp;
+  theme(
+    legend.position = &quot;bottom&quot;,
+    plot.title = element_text(size = 12, face = &quot;bold&quot;),
+    axis.text.x = element_text(angle = 0),
+    panel.grid.minor = element_blank()
+  )</code></pre>
+<p><img src="eda_files/figure-html/monthly-a-share-1.png" alt="" width="100%" style="display: block; margin: auto;" />
+The monthly inspection results show similar patterns across 2025 and
+2026, with acceptable shares generally ranging from 80% to 90%. Both
+years exhibit a decline in acceptable shares during the summer months,
+followed by a recovery in September. This decline is more pronounced in
+2026, particularly in July and August. The rating composition plot
+further illustrates the increasing proportion of unacceptable ratings
+during these months, suggesting a potential seasonal pattern in park
+conditions.</p>
+</div>
+<div id="geographic-differences-in-park-conditions"
+class="section level2">
+<h2>Geographic Differences in Park Conditions</h2>
+<p>To explore how park conditions vary geographically, we link
+inspection records to the All Sites (MAPPED) dataset, which provides
+borough and location information for individual park properties and
+sub-properties. Records are matched using the unique property identifier
+(prop_id).</p>
+<pre class="r"><code>park_sites &lt;- read_csv(
+  &quot;./data/Parks_Inspection_Program_–_All_Sites_MAPPED.csv&quot;,
+  col_types = cols(.default = col_character())
+) |&gt;
+  janitor::clean_names() |&gt;
+  mutate(
+    boro = str_to_upper(str_trim(boro)),
+    borough = case_when(
+      boro == &quot;B&quot; ~ &quot;Brooklyn&quot;,
+      boro == &quot;X&quot; ~ &quot;Bronx&quot;,
+      boro == &quot;M&quot; ~ &quot;Manhattan&quot;,
+      boro == &quot;Q&quot; ~ &quot;Queens&quot;,
+      boro == &quot;R&quot; ~ &quot;Staten Island&quot;,
+      TRUE ~ NA_character_
+    ),
+    acres = readr::parse_number(acres)
+  )
+
+park_inspection_mapped &lt;- park_inspection |&gt;
+  left_join(
+    park_sites |&gt;
+      select(
+        prop_id, prop_num, boro, borough, prop_name, site_name, acres,
+        category, sub_category, rated, public_restroom, multipolygon
+      ),
+    by = &quot;prop_id&quot;
+  )</code></pre>
+<div id="inspection-ratings-by-borough" class="section level3">
+<h3>Inspection Ratings by Borough</h3>
+<p>To examine geographic differences in park conditions, we compare
+acceptable inspection shares across the five boroughs</p>
+<pre class="r"><code>ggplot(
+  borough_year_summary,
+  aes(x = borough, y = a_share, fill = factor(calendar_year))
+) +
+  geom_col(position = position_dodge(width = 0.8)) +
+  scale_y_continuous(
+    labels = scales::label_percent(accuracy = 1),
+    limits = c(0, 1)
+  ) +
+  scale_fill_manual(values = c(&quot;2025&quot; = &quot;#F58426&quot;, &quot;2026&quot; = &quot;#006BB6&quot;)) +
+  labs(
+    title = &quot;Share of Rated PIP Inspections Rated Acceptable by Borough&quot;,
+    subtitle = &quot;January–September; inspection-record weighted&quot;,
+    x = &quot;Borough&quot;,
+    y = &quot;A share among A/U ratings&quot;,
+    fill = &quot;Calendar year&quot;
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 25, hjust = 1))</code></pre>
+<p><img src="eda_files/figure-html/borough-a-share-plot-1.png" alt="" width="672" />
+Acceptable inspection shares vary across the five boroughs, with Staten
+Island consistently recording the highest share (approximately 95%) and
+Brooklyn the lowest (around 78%) in both years. Compared with 2025,
+Manhattan and Staten Island showed slight improvements, while the Bronx,
+Brooklyn, and Queens experienced declines, with the Bronx recording the
+largest decrease. Overall, differences across boroughs were more
+pronounced than changes between years, suggesting that geographic
+disparities in observed park conditions remained relatively
+consistent.</p>
+</div>
+<div id="matched-site-comparison-by-borough" class="section level3">
+<h3>Matched-Site Comparison by Borough</h3>
+<p>The previous borough-level comparison weights each inspection
+equally, meaning that frequently inspected sites contribute more to the
+overall results. To account for differences in inspection coverage, we
+restrict the analysis to sites with acceptable or unacceptable ratings
+in both years and give each site equal weight.</p>
+<pre class="r"><code>matched_borough_plot_data &lt;- matched_sites |&gt;
+  group_by(borough) |&gt;
+  summarize(mean_change = mean(change_in_a_share), .groups = &quot;drop&quot;)
+
+ggplot(
+  matched_borough_plot_data,
+  aes(x = borough, y = mean_change, fill = mean_change &gt;= 0)
+) +
+  geom_col() +
+  geom_hline(yintercept = 0, color = &quot;grey40&quot;) +
+  scale_y_continuous(labels = function(x) sprintf(&quot;%.1f&quot;, x * 100)) +
+  scale_fill_manual(
+    values = c(&quot;TRUE&quot; = &quot;#F58426&quot;, &quot;FALSE&quot; = &quot;#006BB6&quot;),
+    labels = c(&quot;TRUE&quot; = &quot;Higher A share&quot;, &quot;FALSE&quot; = &quot;Lower A share&quot;),
+    name = &quot;Mean change&quot;
+  ) +
+  labs(
+    title = &quot;Change in Acceptable Share by Borough&quot;,
+  subtitle = &quot;Matched sites only; January–September 2026 vs. 2025&quot;,
+  x = NULL,
+  y = &quot;Mean change (percentage points)&quot;,
+  fill = &quot;Direction of change&quot;
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 25, hjust = 1))</code></pre>
+<p><img src="eda_files/figure-html/matched-borough-change-plot-1.png" alt="" width="672" />
+Among the matched sites, Manhattan was the only borough to show an
+increase in its average acceptable share, improving by approximately 1.3
+percentage points. The Bronx experienced the largest decline (1.7
+percentage points), followed by Queens and Brooklyn. Notably, Staten
+Island showed a slight decline despite its improvement in the previous
+inspection-level comparison. This difference highlights how inspection
+frequency and the composition of inspected sites may influence
+borough-level results.</p>
+<p>Overall, NYC park inspection outcomes remained relatively stable
+between 2025 and 2026, with a slight decline in the citywide acceptable
+share. However, monthly trends suggest poorer conditions during the
+summer, and substantial differences persist across boroughs. The
+matched-site comparison further reveals modest declines in four of the
+five boroughs, with Manhattan being the only borough showing
+improvement. These findings suggest that the relatively stable citywide
+results mask temporal and geographic variation in park conditions.</p>
+</div>
+</div>
 </div>
 
 

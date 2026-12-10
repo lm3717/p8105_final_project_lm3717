@@ -724,7 +724,7 @@ From January through September, NYC Parks conducted 4,556 inspections covering 2
 
 ## Monthly Inspection Trends
 While annual inspection outcomes show relatively little change, aggregated results may conceal variation throughout the year. We therefore examine monthly inspection trends to identify potential seasonal patterns.
-```{r}{r monthly-inspection-summary, include=FALSE}
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
 monthly_summary <- park_inspection |>
   group_by(calendar_year, month_num) |>
   summarize(
