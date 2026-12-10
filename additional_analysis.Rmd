@@ -530,5 +530,212 @@ Employment levels in 2026 were generally higher than those in 2025 during the fi
 
 Although the unemployed population decreased considerably during the summer of 2026 relative to 2025, the simultaneous decline in employment and labor force size in August and September suggests that lower unemployment rates may partly reflect a shrinking labor force rather than increased employment opportunities alone. Therefore, unemployment rates should be interpreted alongside other labor market indicators when evaluating economic well-being.
 
-## Park Accessibility
+## Park Inspection Program
 
+### Feature-level inspection analysis
+
+While overall inspection ratings provide a general assessment of park conditions, they do not identify which specific features contribute to unacceptable conditions. To better understand these maintenance challenges, we examine individual feature ratings from the Parks Inspection Program.
+
+The Feature Ratings dataset contains one record per rated park feature and is linked to the inspection dataset through Inspection ID. Consistent with the previous analysis, we compare January–September 2025 and 2026.
+
+```{r import-and-join-feature-ratings}
+pip_features <- c(
+  "Athletic Fields", "Benches", "Fences", "Glass", "Graffiti",
+  "Horticultural Areas", "Ice", "Lawns", "Litter", "Paved Surfaces",
+  "Play Equipment", "Safety Surface", "Sidewalks", "Trails", "Trees",
+  "Water Bodies", "Weeds"
+)
+
+feature_ratings <- read_csv(
+  "./data/Parks_Inspection_Program_–_Feature_Ratings.csv",
+  col_types = cols(.default = col_character())
+) |>
+  janitor::clean_names() |>
+  transmute(
+    inspection_id = str_trim(inspection_id),
+    feature = str_squish(feature),
+    rating = str_to_upper(str_trim(rating)),
+    ia = str_trim(ia)
+  ) |>
+  filter(feature %in% pip_features)
+
+feature_inspection <- park_inspection |>
+  select(inspection_id, prop_id, calendar_year, month_num, month, season) |>
+  inner_join(feature_ratings, by = "inspection_id")
+```
+
+#### Compare feature ratings between years
+```{r feature-summary: Feature-level unacceptable ratings, 1-9, include=FALSE}
+feature_year_summary <- feature_inspection |>
+  filter(rating %in% c("A", "U", "U/S")) |>
+  group_by(calendar_year, feature) |>
+  summarize(
+    n_feature_ratings = n(),
+    n_inspections_with_feature = n_distinct(inspection_id),
+    n_unacceptable = sum(rating %in% c("U", "U/S")),
+    unacceptable_share = n_unacceptable / n_feature_ratings,
+    .groups = "drop"
+  ) |>
+  complete(
+    calendar_year = c(2025L, 2026L),
+    feature = pip_features,
+    fill = list(n_feature_ratings = 0L, n_inspections_with_feature = 0L,
+                n_unacceptable = 0L)
+  ) |>
+  mutate(
+    unacceptable_share = if_else(
+      n_feature_ratings > 0,
+      n_unacceptable / n_feature_ratings,
+      NA_real_
+    ),
+    year = factor(calendar_year)
+  )
+
+feature_year_summary |>
+  arrange(feature, calendar_year) |>
+  mutate(unacceptable_share = scales::percent(unacceptable_share, accuracy = 0.1)) |>
+  select(feature, calendar_year, n_feature_ratings, n_inspections_with_feature,
+         n_unacceptable, unacceptable_share)
+```
+
+```{r feature-year-comparison-plot}
+feature_order <- feature_year_summary |>
+  group_by(feature) |>
+  summarize(mean_share = mean(unacceptable_share, na.rm = TRUE), .groups = "drop") |>
+  arrange(mean_share) |>
+  pull(feature)
+
+feature_year_summary |>
+  mutate(feature = factor(feature, levels = feature_order)) |>
+  ggplot(aes(x = unacceptable_share, y = feature, group = feature)) +
+  geom_line(color = "grey75", linewidth = 0.7, na.rm = TRUE) +
+  geom_point(aes(color = year, size = n_feature_ratings), alpha = 0.9, na.rm = TRUE) +
+  scale_x_continuous(labels = scales::label_percent(accuracy = 1), limits = c(0, NA)) +
+  scale_color_manual(values = c("2025" = "#F58426", "2026" = "#006BB6")) +
+  scale_size_area(max_size = 5, name = "Feature-rating records") +
+  labs(
+    title = "Unacceptable Ratings by Park Feature",
+    subtitle = "January–September; U and U/S counted as unacceptable; N excluded",
+    x = "Share of A, U, and U/S feature ratings that were U or U/S",
+    y = "PIP feature",
+    color = "Calendar year"
+  ) +
+  theme_minimal()
+```
+Each point shows the unacceptable share for one feature and year. Point size represents its number of feature-rating records; the line connects the same feature across years.
+
+#### Year-to-year change in feature ratings
+To assess changes in park conditions between 2025 and 2026, we calculate the difference in unacceptable shares for each feature over the same nine-month period. Positive values indicate a higher unacceptable share in 2026, while negative values indicate an improvement. Only features with eligible ratings in both periods are included.
+
+```{r feature-change: 25-26 change in feature-level unacceptable share}
+feature_change <- feature_year_summary |>
+  select(feature, calendar_year, n_feature_ratings, n_unacceptable, unacceptable_share) |>
+  pivot_wider(
+    names_from = calendar_year,
+    values_from = c(n_feature_ratings, n_unacceptable, unacceptable_share),
+    names_glue = "{.value}_{calendar_year}"
+  ) |>
+  filter(!is.na(unacceptable_share_2025), !is.na(unacceptable_share_2026)) |>
+  mutate(
+    change = unacceptable_share_2026 - unacceptable_share_2025,
+    change_percentage_points = 100 * change
+  ) |>
+  arrange(desc(change))
+
+
+
+feature_change |>
+  mutate(feature = forcats::fct_reorder(feature, change)) |>
+  ggplot(aes(x = change, y = feature, fill = change > 0)) +
+  geom_col() +
+  geom_vline(xintercept = 0, color = "grey35") +
+  scale_x_continuous(labels = scales::label_percent(accuracy = 1)) +
+  scale_fill_manual(
+    values = c("TRUE" = "#F58426", "FALSE" = "#006bb6"),
+    labels = c("TRUE" = "Higher in 2026", "FALSE" = "Lower in 2026"),
+    name = "Change"
+  ) +
+  labs(
+    title = "Change in Unacceptable Share by Feature",
+    subtitle = "January–September 2026 minus January–September 2025",
+    x = "Change in unacceptable share",
+    y = "PIP feature"
+  ) +
+  theme_minimal()
+```
+Most features (14 out of 17) experienced an increase in unacceptable shares in 2026. Horticultural areas showed the largest increase (approximately 2.2 percentage points), followed by fences and paved surfaces. In contrast, litter, graffiti, and athletic fields showed improvements, with litter experiencing the largest decrease. Overall, the results suggest a broad decline in observed feature conditions, although the magnitude of change varies across features.
+
+
+### Further into the top 5 features
+Building on the feature-level comparison, we examine monthly trends for the five park features with the highest pooled unacceptable shares across 2025 and 2026: horticultural areas, litter, paved surfaces, trees, and weeds. By comparing the same months across both years, we aim to identify potential seasonal patterns and assess whether these features consistently experience poor conditions or show changes over time.
+```{r top-features-monthly, fig.width=10, fig.height=9}
+top_features <- feature_year_summary |>
+  group_by(feature) |>
+  summarize(
+    pooled_unacceptable = sum(n_unacceptable),
+    pooled_ratings = sum(n_feature_ratings),
+    pooled_share = pooled_unacceptable / pooled_ratings,
+    .groups = "drop"
+  ) |>
+  slice_max(pooled_share, n = 5, with_ties = FALSE) |>
+  pull(feature)
+
+feature_monthly <- feature_inspection |>
+  filter(feature %in% top_features, rating %in% c("A", "U", "U/S")) |>
+  group_by(calendar_year, month_num, feature) |>
+  summarize(
+    n_feature_ratings = n(),
+    n_unacceptable = sum(rating %in% c("U", "U/S")),
+    unacceptable_share = n_unacceptable / n_feature_ratings,
+    .groups = "drop"
+  ) |>
+  complete(
+    calendar_year = c(2025L, 2026L),
+    month_num = 1:9,
+    feature = top_features,
+    fill = list(n_feature_ratings = 0L, n_unacceptable = 0L)
+  ) |>
+  mutate(
+    unacceptable_share = if_else(
+      n_feature_ratings > 0,
+      n_unacceptable / n_feature_ratings,
+      NA_real_
+    ),
+    month = factor(month.abb[month_num], levels = month.abb),
+    year = factor(calendar_year)
+  )
+
+feature_monthly |>
+  arrange(feature, calendar_year, month_num) |>
+  mutate(unacceptable_share = scales::percent(unacceptable_share, accuracy = 0.1)) |>
+  select(feature, year, month, n_feature_ratings, n_unacceptable, unacceptable_share) |>
+  knitr::kable(caption = "Monthly unacceptable shares for the five highest-rate features")
+
+ggplot(
+  feature_monthly,
+  aes(x = month, y = unacceptable_share, color = year, group = year)
+) +
+  geom_line(linewidth = 0.7, na.rm = TRUE) +
+  geom_point(aes(size = n_feature_ratings), na.rm = TRUE) +
+  facet_wrap(~ feature, ncol = 1) +
+  scale_y_continuous(labels = scales::label_percent(accuracy = 1)) +
+  scale_color_manual(values = c("2025" = "#F58426", "2026" = "#006BB6")) +
+  scale_size_area(max_size = 4, name = "Feature-rating records") +
+  labs(
+    title = "Monthly Unacceptable Share for the Five Highest-Rate Features",
+    subtitle = "January–September; U and U/S counted as unacceptable",
+    x = "Month",
+    y = "Unacceptable share",
+    color = "Calendar year"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
+The monthly comparison reveals several distinct patterns across the five features. Horticultural areas exhibit a clear increase in unacceptable shares during the warmer months in both years, with a more pronounced increase in 2026. Trees show a similar, though more gradual, increase from winter to summer.
+
+Weeds also display a noticeable seasonal pattern, with unacceptable shares increasing from April, peaking in July, and declining toward September. The absence of observations from January through March reflects the lack of eligible rating records rather than an absence of unacceptable conditions.
+
+In contrast, litter and paved surfaces exhibit relatively persistent unacceptable shares throughout the observed period, with monthly fluctuations but no clear seasonal trend. Litter remains a recurring concern across both years, while paved surfaces generally have higher unacceptable shares in 2026 than in 2025 during the summer months.
+
+Overall, the comparison suggests that vegetation-related features may be more sensitive to seasonal changes, whereas litter and paved surfaces represent more persistent maintenance challenges.
