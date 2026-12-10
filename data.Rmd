@@ -40,6 +40,18 @@ Ridership counts represent trips, so a change in ridership could reflect more pe
 
 ## Local Area Unemployment Statistics
 
+Unemployment is an important socioeconomic indicator of quality of life, as employment opportunities and financial stability are closely associated with individuals' ability to afford housing, healthcare, transportation, and other essential resources. We examine changes in NYC's labor market before and during Mamdani's administration to better understand whether economic conditions have improved.Our unemployment data comes from the Local Area Unemployment Statistics (LAUS) program and includes monthly estimates of employment, unemployment, total labor force, and unemployment rates in New York City.
+
+For our year-over-year comparison, we focus on January through September of 2025 and 2026, providing nine comparable months for each period. This allows us to compare corresponding months and partially account for recurring seasonal patterns in the labor market. Unemployment data for October 2025 are unavailable in the original dataset. We retained this missing observation without imputation and represented it as a gap in our visualizations. All year-over-year comparisons are restricted to months with available data in both years. During data cleaning, we standardized variable names, converted employment-related variables into numeric values, created a date variable, and organized months in chronological order. We also created an administration indicator to distinguish the pre-Mamdani period from the Mamdani period.
+
+The main variables used in our analysis are:
+
+- **Unemployment rate:** The percentage of the labor force that is unemployed.
+- **Employed population:** The number of employed individuals.
+- **Unemployed population:** The number of unemployed individuals.
+- **Labor force:** The total number of employed and unemployed individuals.
+
+Although these indicators provide useful insights into economic well-being, changes in unemployment may also reflect broader economic conditions, seasonal fluctuations, and changes in labor force participation rather than the direct effects of mayoral policies.
 
 ## Park Inspection across NYC
 

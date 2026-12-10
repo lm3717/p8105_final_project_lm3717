@@ -67,6 +67,10 @@ output:
   }
 }
 
+.anny-photo {
+  object-position: center top;
+}
+
 </style>
 
 We are a team of five graduate students at Columbia University's Mailman School of Public Health. Through our shared interests in data science, statistics, and public health, we developed this project to explore changes in quality of life across New York City.
@@ -93,14 +97,14 @@ Insert biography here.
 
 <div class="author-profile reverse">
 
-<img src="images/author2.jpg" class="author-photo" alt="Author 2">
+<img src="images/anny.JPG" class="author-photo anny-photo" alt="Yiman (Anny) Rui">
 
 <div class="author-bio">
 
-<h2>Author 2</h2>
+<h2>Yiman (Anny) Rui</h2>
 
 <p>
-Insert biography here.
+Yiman is currently pursuing her master's degree in Biostatistics with a concentration in Statistical Genomics at Columbia University. She is particularly interested in how artificial intelligence and statistical methods can be applied to healthcare, from understanding complex diseases to improving clinical decision-making. Beyond her academic interests, she enjoys scuba diving, snowboarding, and exploring restaurants in the city.
 </p>
 
 </div>

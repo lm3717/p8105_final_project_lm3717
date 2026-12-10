@@ -465,5 +465,197 @@ Overall, subway ridership grew modestly in 2026, with the most distinctive incre
 
 # Local Area Unemployment Statistics
 
+To evaluate changes in NYC's economic well-being, we examine monthly unemployment rates, employment levels, and labor force trends before and during Mamdani's administration. Our year-over-year comparisons focus on January through September of 2025 and 2026 to ensure consistent observation periods.
+
+```{r, include=FALSE}
+library(tidyverse)
+library(lubridate)
+
+unemployment_df =
+  read_tsv(
+    "data/unemployment.csv",
+    locale = locale(encoding = "UTF-16LE"),
+    col_types = cols(.default = col_character())
+  ) |>
+  janitor::clean_names() |>
+  mutate(
+    year = as.integer(year),
+    month_num = match(month, month.name),
+    date = make_date(year, month_num, 1),
+    across(
+      c(employed, unemployed, labor_force,
+        unemployment_rate),
+      parse_number
+    ),
+    administration = if_else(
+      year >= 2026,
+      "Mamdani", "Pre-Mamdani"
+    ),
+    month = factor(month, levels = month.name)
+  ) |>
+  select(-area_name, -adjusted) |>
+  arrange(date)
+
+unemployment_df
+
+unemployment_compare_df =
+  unemployment_df |>
+  filter(month_num <= 9)
+```
+
+**Monthly Unemployment Trends**
+
+```{r unemployment-monthly, echo=FALSE, warning=FALSE, message=FALSE, fig.width=9, fig.height=5, fig.align="center"}
+unemployment_df |>
+  filter(year %in% c(2025, 2026)) |>
+  complete(year, month) |>
+  ggplot(
+    aes(
+      x = month,
+      y = unemployment_rate,
+      color = factor(year),
+      group = year
+    )
+  ) +
+  geom_line(linewidth = 1, na.rm = TRUE) +
+  geom_point(size = 2.5, na.rm = TRUE) +
+  scale_color_manual(
+    values = c(
+      "2025" = "#006BB6",
+      "2026" = "#D55E00"
+    )
+  ) +
+  labs(
+    title = "Comparison of Monthly Unemployment Rates",
+    subtitle = "NYC unemployment before and during Mamdani's administration",
+    x = "Month",
+    y = "Unemployment rate (%)",
+    color = "Year",
+    caption = "Note: October 2025 data are unavailable."
+  ) +
+  theme_minimal() +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1),
+    legend.position = "bottom",
+    plot.caption = element_text(hjust = 0)
+  )
+```
+Unemployment rates in 2026 were higher than those in 2025 from January through May, with the largest difference occurring in February. Both years reached an unemployment rate of 5.2% in June, followed by a reversal in the trend. From July through September, unemployment rates were consistently lower in 2026, suggesting improvements in labor market conditions during the summer.
+
+October 2025 data are unavailable and are represented by a gap in the plot. Year-over-year comparisons are therefore restricted to January through September.
+
+**Year-over-Year Changes in Unemployment**
+
+```{r unemployment-yoy, echo=FALSE, warning=FALSE, message=FALSE, fig.width=9, fig.height=5, fig.align="center"}
+unemployment_change_df =
+  unemployment_compare_df |>
+  select(year, month, unemployment_rate) |>
+  pivot_wider(
+    names_from = year,
+    values_from = unemployment_rate,
+    names_prefix = "year_"
+  ) |>
+  mutate(
+    rate_change = year_2026 - year_2025,
+    relative_change = 100 * rate_change / year_2025,
+    improvement = case_when(
+      rate_change < 0 ~ "Lower unemployment",
+      rate_change > 0 ~ "Higher unemployment",
+      TRUE ~ "No change"
+    )
+  ) |>
+  arrange(month)
+
+unemployment_change_df |>
+  ggplot(
+    aes(
+      x = month,
+      y = rate_change,
+      fill = improvement
+    )
+  ) +
+  geom_col(width = 0.7) +
+  geom_hline(yintercept = 0) +
+  scale_fill_manual(
+    values = c(
+      "Lower unemployment" = "#006BB6",
+      "Higher unemployment" = "#D55E00",
+      "No change" = "gray70"
+    )
+  ) +
+  labs(
+    title = "Year-over-Year Change in NYC Unemployment",
+    subtitle = "2026 unemployment rate minus 2025 unemployment rate",
+    x = "Month",
+    y = "Change in unemployment rate (percentage points)",
+    fill = "Change in unemployment"
+  ) +
+  theme_minimal() +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1),
+    legend.position = "bottom"
+  )
+```
+
+Among the nine comparable months, five experienced higher unemployment in 2026, three experienced lower unemployment, and one remained unchanged. February recorded the largest increase of 1.3 percentage points, while July experienced the largest decrease of 1.4 percentage points. The summer reductions largely offset the increases observed earlier in the year, indicating a shift toward lower unemployment rather than consistent improvement throughout the observation period.
+
+```{r unemployment-summary, echo=FALSE, warning=FALSE, message=FALSE}
+unemployment_summary_df =
+  unemployment_compare_df |>
+  group_by(year, administration) |>
+  summarize(
+    n_months = n(),
+    mean_unemployment = mean(unemployment_rate),
+    median_unemployment = median(unemployment_rate),
+    sd_unemployment = sd(unemployment_rate),
+    mean_employed = mean(employed),
+    mean_unemployed = mean(unemployed),
+    mean_labor_force = mean(labor_force),
+    .groups = "drop"
+  )
+
+unemployment_summary_df |>
+  select(-administration, -n_months) |>
+  pivot_longer(
+    cols = -year,
+    names_to = "indicator",
+    values_to = "value"
+  ) |>
+  pivot_wider(
+    names_from = year,
+    values_from = value
+  ) |>
+  mutate(
+    change = `2026` - `2025`,
+    indicator = recode(
+      indicator,
+      mean_unemployment = "Mean unemployment rate (%)",
+      median_unemployment = "Median unemployment rate (%)",
+      sd_unemployment = "SD of unemployment rate",
+      mean_employed = "Average employed population",
+      mean_unemployed = "Average unemployed population",
+      mean_labor_force = "Average labor force"
+    )
+  ) |>
+  knitr::kable(
+    digits = 2,
+    format = "html",
+    col.names = c("Economic Indicator", "2025", "2026", "Change"),
+    format.args = list(big.mark = ","),
+    caption = "NYC Labor Market Indicators: January–September"
+  ) |>
+  kableExtra::kable_styling(
+    full_width = FALSE,
+    position = "center",
+    font_size = 14,
+    bootstrap_options = c("striped", "hover", "condensed")
+  ) |>
+  kableExtra::column_spec(1, bold = TRUE) |>
+  kableExtra::column_spec(4, bold = TRUE)
+```
+
+The mean unemployment rate decreased slightly from 5.17% in 2025 to 5.13% in 2026, while the median increased from 4.80% to 5.20%. Monthly unemployment rates were also less variable in 2026, with the standard deviation decreasing from 0.60 to 0.45 percentage points. Meanwhile, the average employed population increased by approximately 11,633 people, the unemployed population decreased by 956, and the total labor force expanded by 10,678. These results suggest modest overall labor market improvement, although the changes in unemployment rates remain relatively small and mixed.
+
+Overall, NYC's unemployment patterns showed mixed changes in 2026, with higher unemployment rates in the early months followed by improvements during the summer. Despite a slight increase in average employment and labor force size, the nearly unchanged mean unemployment rate suggests limited overall improvement in labor market conditions compared with 2025.
 
 # Park Accessibility
