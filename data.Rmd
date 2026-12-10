@@ -41,5 +41,11 @@ Ridership counts represent trips, so a change in ridership could reflect more pe
 ## Local Area Unemployment Statistics
 
 
-## Park Accessibility
+## Park Inspection across NYC
+
+New York City’s parks and playgrounds provide space for exercise, recreation, and social interaction. Cleanliness and the condition of amenities such as benches and play equipment can affect how usable these spaces are. We examined NYC Parks inspection records to assess how conditions changed between 2025 and 2026 and whether those changes varied across boroughs.
+
+Our primary dataset was the Parks Inspection Program – Inspections dataset from NYC Open Data. Each observation represents one inspection of a park, playground, or designated section of a larger park and includes the inspection date, overall condition rating, and cleanliness rating. We later joined these records to All Sites (Mapped) using the site identifier (prop_id) to add site names and boroughs. We also joined Feature Ratings using the inspection identifier (inspection_id). Because an inspection can include ratings for several features, this second join lets us examine specific conditions, such as litter, graffiti, play equipment, and safety surfaces, alongside the overall ratings.
+
+Our analysis uses overall and feature-level inspection ratings to examine how park conditions changed from 2025 to 2026 and which aspects of park improved or continued to need attention. Because each rating captures conditions on a particular day, differences in the sites and features inspected may influence the year-over-year comparison. We interpret these patterns as changes in observed park conditions during the study period.
 
