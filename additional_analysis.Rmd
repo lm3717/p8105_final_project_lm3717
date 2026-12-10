@@ -364,6 +364,74 @@ Beginning in July 2026, Water Maintenance and Sewer Maintenance requests increas
 
 ## MTA Daily Ridership and Traffic
 
+```{r mta_data_import, include = FALSE}
+subway_boro_df = read_csv("data/mta_subway_boro_clean.csv", show_col_types = FALSE)
+
+ridership_model_df = subway_boro_df |>
+  mutate(
+    year = factor(year(date)),
+    weekday = factor(wday(date, label = TRUE), ordered = FALSE),
+    month = factor(month(date, label = TRUE), ordered = FALSE),
+    log_ridership = log(ridership)
+  )
+```
+
+#### Log-Transformed Regression of Daily Subway Ridership by Borough
+
+Our MTA Ridership EDA showed increases in subway ridership in four of five boroughs, between 2025 and 2026. We decided to estimate these changes while controlling for differences in the day of the week and month. To do this, we fit linear regression models of log(daily ridership) on year, day of week, and month. Since ridership was log transformed, the year coefficient can be interpreted as the approximate percentage change. First, we fit a citywide model that also adjusts for borough. 
+
+```{r mta_overall_model, echo = FALSE}
+overall_fit = lm(log_ridership ~ year + borough + weekday + month, data = ridership_model_df)
+
+overall_fit |>
+  broom::tidy(conf.int = TRUE) |>
+  filter(term == "year2026") |>
+  mutate(
+    across(c(estimate, conf.low, conf.high), \(x) scales::percent(exp(x) - 1, accuracy = 0.1)),
+    p.value = format.pval(p.value, digits = 3, eps = 0.001),
+    term = "2026 vs. 2025"
+  ) |>
+  select(term, estimate, conf.low, conf.high, p.value) |>
+  knitr::kable(
+    col.names = c("Comparison", "Estimated Change", "95% CI Lower", "95% CI Upper", "p-value"),
+    caption = "Adjusted citywide change in daily subway ridership (2026 versus 2025)."
+  )
+```
+
+To assess whether this change differed across boroughs, we fit the same model, except this time it was separated out for each borough.
+
+```{r mta_borough_models, echo = FALSE}
+borough_fits = ridership_model_df |>
+  nest(data = -borough) |>
+  mutate(
+    fit = map(data, \(df) lm(log_ridership ~ year + weekday + month, data = df)),
+    results = map(fit, \(m) broom::tidy(m, conf.int = TRUE))
+  ) |>
+  select(borough, results) |>
+  unnest(results) |>
+  filter(term == "year2026") |>
+  mutate(across(c(estimate, conf.low, conf.high), \(x) exp(x) - 1))
+
+borough_fits |>
+  ggplot(aes(x = reorder(borough, estimate), y = estimate)) +
+  geom_hline(yintercept = 0, color = "gray40", linetype = "dashed") +
+  geom_errorbar(aes(ymin = conf.low, ymax = conf.high), width = 0.2, color = knicks_blue) +
+  geom_point(size = 3, color = knicks_orange) +
+  coord_flip() +
+  scale_y_continuous(labels = scales::percent) +
+  labs(
+    title = "Adjusted Change in Daily Subway Ridership by Borough",
+    subtitle = "2026 versus 2025, adjusted for day of week and month (95% CI)",
+    x = NULL,
+    y = "Estimated Percentage Change"
+  ) +
+  theme_minimal()
+```
+
+Citywide, daily subway ridership was an estimated 2.6% higher in 2026 than in 2025 (95% CI: [0.7%, 4.6%], p = 0.008), after adjusting for borough, day of week, and month. At the borough level, Manhattan, Brooklyn, and Staten Island showed increases in daily subway ridership, all with 95% confidence intervals that do not include zero. Queens showed a small estimated increase (about 1%), and the Bronx showed a small estimated decrease (about 2%), but both confidence intervals include zero, so these changes cannot be distinguished from no change. Staten Island's wide confidence interval reflects its relatively small and more variable daily ridership.
+
+Daily ridership is correlated over time, so these models likely understate uncertainty, and confidence intervals should be interpreted cautiously. Holidays and weather events are also not accounted for, which may impact ridership behavior in uncharacteristic ways. Finally, these estimates overall reflect associations rather than causal effects of policy changes. 
+
 ## Local Area Unemployment Statistics
 
 ```{r, include=FALSE}

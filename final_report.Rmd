@@ -198,7 +198,67 @@ The processed dataset contained 1,429 rows representing 1,798,193 service reques
 
 ### Data Acquisition
 
+We used two datasets from NY Open Data. For citywide trends, we used the MTA Daily Ridership and Traffic dataset, which reports estimated daily ridership counts for each MTA mode of transit. We downloaded this dataset as a CSV file.
+
+For borough and fare specific details, we used the [MTA Subway Hourly Ridership: Beginning 2025](https://data.ny.gov/d/5wq4-mkjj) dataset, which estimates ridership by hour, station complex, and fare class. This dataset contains tens of millions of rows, making it too large to download as a CSV. As an alternative, we used the Socrata Open Data API to sum ridership before downloading. We made two queries: daily ridership by borough, and monthly ridership by fare class category. As with our other datasets, both queries covered January 1 through November 15 of 2025 and 2026.
+
+```{r report_mta_acquisition, eval=FALSE, echo=TRUE}
+library(tidyverse)
+
+url_mta = paste0(
+  "https://data.ny.gov/resource/5wq4-mkjj.csv?",
+  "$select=date_trunc_ymd(transit_timestamp) AS date, borough, sum(ridership) AS ridership",
+  "&$where=(transit_timestamp between '2025-01-01T00:00:00' and '2025-11-15T23:59:59')",
+  " or (transit_timestamp between '2026-01-01T00:00:00' and '2026-11-15T23:59:59')",
+  "&$group=date, borough",
+  "&$order=date, borough",
+  "&$limit=50000"
+) |>
+  URLencode()
+
+subway_boro_df = read_csv(url_mta)
+
+url_fare = paste0(
+  "https://data.ny.gov/resource/5wq4-mkjj.csv?",
+  "$select=date_trunc_ym(transit_timestamp) AS month, fare_class_category, sum(ridership) AS ridership",
+  "&$where=(transit_timestamp between '2025-01-01T00:00:00' and '2025-11-15T23:59:59')",
+  " or (transit_timestamp between '2026-01-01T00:00:00' and '2026-11-15T23:59:59')",
+  "&$group=month, fare_class_category",
+  "&$limit=50000"
+) |>
+  URLencode()
+
+fare_df = read_csv(url_fare)
+```
+
 ### Data Cleaning and Processing
+
+For the citywide dataset, we standardized variable names, converted dates and ridership counts to the correct formats, and kept ridership for only only busses and subways from January 1 through November 15 of each year.
+
+```{r report_mta_cleaning, eval=FALSE, echo=TRUE}
+citywide_df =
+  read_csv("data/MTA_Daily_Ridership_and_Traffic.csv") |>
+  janitor::clean_names() |>
+  mutate(
+    date  = mdy(date),
+    count = parse_number(as.character(count))
+  ) |>
+  filter(
+    mode %in% c("Bus", "Subway"),
+    year(date) %in% c(2025, 2026),
+    format(date, "%m-%d") <= "11-15"
+  )
+
+write_csv(citywide_df, "data/mta_citywide_clean.csv")
+write_csv(subway_boro_df, "data/mta_subway_boro_clean.csv")
+write_csv(fare_df, "data/mta_fare_clean.csv")
+```
+
+The borough dataset contained 3,190 rows, one for each of the 319 days in each year's study period and each of the five boroughs.
+
+The MTA ended MetroCard sales at the end of 2025 and moved riders to OMNY, so the original fare class categories separate the same rider groups by payment method (for example, "OMNY - Fair Fare" and "Metrocard - Fair Fare"). To prevent the change in payment method from appearing as a change in ridership, we removed the payment prefix and combined each rider group across MetroCard and OMNY when analyzing the fare data. We counted MetroCard 7-day and 30-day unlimited passes as Full Fare, since OMNY doesn't sell these passes and instead caps how much riders pay each week.
+
+Lastly, we saved all three processed datasets as CSV files so that later analyses wouldn't need to query the API again.
 
 ## Income and Employment
 
@@ -250,6 +310,20 @@ These patterns describe what people reported to 311. Changes in reporting behavi
 
 ## MTA Ridership
 
+### How did subway ridership change by borough?
+
+We first compared average daily subway ridership in each borough between the two study periods. Ridership increased in four of the five boroughs: Staten Island (about 4.5%), Manhattan and Brooklyn (about 3% each), and Queens (about 1%). The Bronx was the only borough where ridership declined, by about 1.5%. The Bronx was also the only borough where 311 quality-of-life requests declined.
+
+### Did bus ridership follow the same pattern?
+
+We compared monthly changes in citywide bus and subway ridership. Subway ridership was slightly higher than in 2025 in most months. Bus ridership was 5–15% below 2025 levels from January through September, then returned to around 2025 levels in October and November. Bus and subway ridership therefore followed different patterns over the year.
+
+### Which rider groups changed the most?
+
+After combining MetroCard and OMNY ridership within each rider group, ridership grew most among seniors and people with disabilities (about 22%) and Fair Fares users (about 16%). Full-fare ridership increased by about 2%, student ridership decreased by about 3%, and the "Other" category decreased by about 14%. Overall, reduced-fare groups saw the most distinctive increases. 
+
+We also explored weekday versus weekend ridership, month-by-borough changes, and ridership by day of the week. These generally supported the borough-level findings, with weekend ridership growing more than weekday ridership in most boroughs. We left them out of our main analysis because they largely repeated the patterns above.
+
 ## Income and Employment
 
 ## Parks Inspection Program
@@ -268,6 +342,10 @@ To follow up on the increase in Water Maintenance requests, we plotted monthly c
 
 ## MTA Ridership
 
+We used log-linear regression to estimate the change in daily subway ridership between 2025 and 2026 while adjusting for differences in day of week and month. The outcome was the natural log of daily ridership. Since we utilized a log transformation, the year coefficient could be converted to a percentage change by calculating exp(β) − 1.
+
+We first fit a citywide model with year, borough, day of week, and month as predictors. To assess whether the change differed across boroughs, we then fit the same model separately within each borough, with year, day of week, and month as predictors. We report each estimated percentage change with its 95% confidence interval.
+
 ## Income and Employment
 
 ## Parks Inspection Program
@@ -283,6 +361,8 @@ Across the 13 selected complaint types, requests increased from 873,710 in 2025 
 In the supplementary extract, Water System and Sewer stopped appearing in August 2026 as Water Maintenance and Sewer Maintenance counts increased. Excluding Water Maintenance from the borough comparison preserved the direction of change in all five boroughs. Requests still increased in Brooklyn, Manhattan, Queens, and Staten Island and declined in the Bronx.
 
 ## MTA Ridership
+
+After adjusting for borough, day of week, and month, citywide subway ridership was an estimated 2.6% higher in 2026 than in 2025 (95% CI: [0.7% to 4.6%], p = 0.008). When modeled separately, three boroughs showed statistically significant increases: Manhattan, Brooklyn, and Staten Island. Estimates for Queens (a roughly 1% increase) and the Bronx (a roughly 2% decrease) were small, and their confidence intervals included zero.
 
 ## Income and Employment
 
@@ -302,6 +382,12 @@ The analysis covers 13 selected categories, and 311 counts depend on residents�
 
 ## MTA Ridership
 
+Subway ridership grew modestly across New York City, but the growth was uneven when parsed into boroughs. Manhattan, Brooklyn, and Staten Island had significant increases, while the Bronx and decline seen in our exploratory analysis, along with the small increase from Queens, could not be distinguished from no change after adjustment. Staten Island's large estimate and wide confidence interval reflected its relatively small and more variable daily ridership.
+
+Several points in the data collection processes may affect these comparisons. Bus ridership is estimated largely from fare payments, so changes in fare collection could affect bus ridership counts independently of how many people actually rode. The switch from MetroCard to OMNY may also have affected fare class counts --- some of the growth among Fair Fares users and seniors may reflect riders being classified more accurately rather than representing new trips. Comparing these results with Fair Fares enrollment data could help separate the two. Finally, borough-level ridership includes all modes in the hourly dataset; for example, ridership data for the Staten Island borough comes from the Staten Island Railway due to the fact that Staten Island has no NYC subway system lines.
+
+Our regression models treat each day as an independent observation, even though ridership on one day is closely tied to ridership on nearby days. As a result, the true uncertainty around our estimates is likely larger than the confidence intervals suggest. The models also do not include holidays or major weather events, and these unusual days may also have affected the estimates. Finally, as a purely observational comparison of two time periods, this analysis cannot determine whether the mayoral administration itself caused any of these changes.
+
 ## Income and Employment
 
 ## Parks Inspection Program
@@ -315,6 +401,8 @@ The analysis covers 13 selected categories, and 311 counts depend on residents�
 From January 1 through November 15, reported requests in the selected categories were higher in 2026 than in 2025. The increase was uneven across boroughs and complaint types. Street condition requests became more prominent in the citywide mix, while the decline in residential noise requests accounted for much of the Bronx’s overall decrease. The comparison also identified a possible change in how water and sewer requests were classified, illustrating why changes in complaint labels matter when comparing 311 records over time.
 
 ## MTA Ridership
+
+Comparing across January 1 to November 15 in 2025 versus 2026, subway ridership in NYC grew, but it was not spread evenly across boroughs. Manhattan, Brooklyn, and Staten Island saw significant increases, while the Bronx and Queens showed no clear change after adjustment. Observed growth among Fair Fares users and seniors may partly reflect more accurate fare classification after the switch to OMNY rather than new riders, and comparing these results with Fair Fares enrollment data could help separate the two. Additionally, our models treat days as independent and leave out holidays and major weather events, meaning that our confidence intervals are likely too narrow. Since this is an observational comparison, overall results describe changes in ridership but cannot ultimately prove causation by the Mamdani administration and its policy. Future work could account for day-to-day correlation, holidays, and weather to give more reliable estimates.
 
 ## Income and Employment
 

@@ -602,6 +602,60 @@ excluding Water Maintenance in our exploratory analysis.</p>
 </div>
 <div id="mta-daily-ridership-and-traffic" class="section level2">
 <h2>MTA Daily Ridership and Traffic</h2>
+<div
+id="log-transformed-regression-of-daily-subway-ridership-by-borough"
+class="section level4">
+<h4>Log-Transformed Regression of Daily Subway Ridership by Borough</h4>
+<p>Our MTA Ridership EDA showed increases in subway ridership in four of
+five boroughs, between 2025 and 2026. We decided to estimate these
+changes while controlling for differences in the day of the week and
+month. To do this, we fit linear regression models of log(daily
+ridership) on year, day of week, and month. Since ridership was log
+transformed, the year coefficient can be interpreted as the approximate
+percentage change. First, we fit a citywide model that also adjusts for
+borough.</p>
+<table>
+<caption>Adjusted citywide change in daily subway ridership (2026 versus
+2025).</caption>
+<thead>
+<tr class="header">
+<th align="left">Comparison</th>
+<th align="left">Estimated Change</th>
+<th align="left">95% CI Lower</th>
+<th align="left">95% CI Upper</th>
+<th align="left">p-value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">2026 vs. 2025</td>
+<td align="left">2.6%</td>
+<td align="left">0.7%</td>
+<td align="left">4.6%</td>
+<td align="left">0.008</td>
+</tr>
+</tbody>
+</table>
+<p>To assess whether this change differed across boroughs, we fit the
+same model, except this time it was separated out for each borough.</p>
+<p><img src="additional_analysis_files/figure-html/mta_borough_models-1.png" alt="" width="672" /></p>
+<p>Citywide, daily subway ridership was an estimated 2.6% higher in 2026
+than in 2025 (95% CI: [0.7%, 4.6%], p = 0.008), after adjusting for
+borough, day of week, and month. At the borough level, Manhattan,
+Brooklyn, and Staten Island showed increases in daily subway ridership,
+all with 95% confidence intervals that do not include zero. Queens
+showed a small estimated increase (about 1%), and the Bronx showed a
+small estimated decrease (about 2%), but both confidence intervals
+include zero, so these changes cannot be distinguished from no change.
+Staten Island’s wide confidence interval reflects its relatively small
+and more variable daily ridership.</p>
+<p>Daily ridership is correlated over time, so these models likely
+understate uncertainty, and confidence intervals should be interpreted
+cautiously. Holidays and weather events are also not accounted for,
+which may impact ridership behavior in uncharacteristic ways. Finally,
+these estimates overall reflect associations rather than causal effects
+of policy changes.</p>
+</div>
 </div>
 <div id="local-area-unemployment-statistics" class="section level2">
 <h2>Local Area Unemployment Statistics</h2>
