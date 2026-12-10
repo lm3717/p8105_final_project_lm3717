@@ -6,9 +6,6 @@ output:
     toc_float: true
 ---
 
-
-# EVERYONE PICK 1 OR 2 ADDITIONAL ANALYSES FOR THEIR DATA?? OR IDK
-
 ## Overview 
 
 Building upon our exploratory data analysis, we conduct additional statistical analyses to investigate changes in selected indicators of quality of life across New York City between 2025 and 2026. These analyses aim to quantify observed differences, assess statistical significance, and investigate potential explanations for emerging trends.
