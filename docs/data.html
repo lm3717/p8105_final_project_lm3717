@@ -398,6 +398,46 @@ it provides an empirical foundation for identifying emerging trends,
 geographic disparities, and areas of continued concern across New York
 City.</p>
 </div>
+<div id="local-area-unemployment-statistics" class="section level2">
+<h2>Local Area Unemployment Statistics</h2>
+<p>Unemployment is an important socioeconomic indicator of quality of
+life, as employment opportunities and financial stability are closely
+associated with individuals’ ability to afford housing, healthcare,
+transportation, and other essential resources. We examine changes in
+NYC’s labor market before and during Mamdani’s administration to better
+understand whether economic conditions have improved. Our unemployment
+data comes from the Local Area Unemployment Statistics (LAUS) program
+and includes monthly estimates of employment, unemployment, total labor
+force, and unemployment rates in New York City.</p>
+<p>For our year-over-year comparison, we focus on January through
+September of 2025 and 2026, providing nine comparable months for each
+period. This allows us to compare corresponding months and partially
+account for recurring seasonal patterns in the labor market.
+Unemployment data for October 2025 are unavailable in the original
+dataset. We retained this missing observation without imputation and
+represented it as a gap in our visualizations. All year-over-year
+comparisons are restricted to months with available data in both years.
+During data cleaning, we standardized variable names, converted
+employment-related variables into numeric values, created a date
+variable, and organized months in chronological order. We also created
+an administration indicator to distinguish the pre-Mamdani period from
+the Mamdani period.</p>
+<p>The main variables used in our analysis are:</p>
+<ul>
+<li><strong>Unemployment rate:</strong> The percentage of the labor
+force that is unemployed.</li>
+<li><strong>Employed population:</strong> The number of employed
+individuals.</li>
+<li><strong>Unemployed population:</strong> The number of unemployed
+individuals.</li>
+<li><strong>Labor force:</strong> The total number of employed and
+unemployed individuals.</li>
+</ul>
+<p>Although these indicators provide useful insights into economic
+well-being, changes in unemployment may also reflect broader economic
+conditions, seasonal fluctuations, and changes in labor force
+participation rather than the direct effects of mayoral policies.</p>
+</div>
 <div id="housing-maintenance-code-violations" class="section level2">
 <h2>Housing Maintenance Code Violations</h2>
 <p>One of Mamdani’s socioeconomic focuses was to secure a 0% rent freeze
@@ -485,48 +525,31 @@ ridership captures purely how much people use the system. Further
 measures such as delays, service frequency, and accessibility would help
 assess whether riders’ experiences changed while using the system.</p>
 </div>
-<div id="local-area-unemployment-statistics" class="section level2">
-<h2>Local Area Unemployment Statistics</h2>
-<p>Unemployment is an important socioeconomic indicator of quality of
-life, as employment opportunities and financial stability are closely
-associated with individuals’ ability to afford housing, healthcare,
-transportation, and other essential resources. We examine changes in
-NYC’s labor market before and during Mamdani’s administration to better
-understand whether economic conditions have improved.Our unemployment
-data comes from the Local Area Unemployment Statistics (LAUS) program
-and includes monthly estimates of employment, unemployment, total labor
-force, and unemployment rates in New York City.</p>
-<p>For our year-over-year comparison, we focus on January through
-September of 2025 and 2026, providing nine comparable months for each
-period. This allows us to compare corresponding months and partially
-account for recurring seasonal patterns in the labor market.
-Unemployment data for October 2025 are unavailable in the original
-dataset. We retained this missing observation without imputation and
-represented it as a gap in our visualizations. All year-over-year
-comparisons are restricted to months with available data in both years.
-During data cleaning, we standardized variable names, converted
-employment-related variables into numeric values, created a date
-variable, and organized months in chronological order. We also created
-an administration indicator to distinguish the pre-Mamdani period from
-the Mamdani period.</p>
-<p>The main variables used in our analysis are:</p>
-<ul>
-<li><strong>Unemployment rate:</strong> The percentage of the labor
-force that is unemployed.</li>
-<li><strong>Employed population:</strong> The number of employed
-individuals.</li>
-<li><strong>Unemployed population:</strong> The number of unemployed
-individuals.</li>
-<li><strong>Labor force:</strong> The total number of employed and
-unemployed individuals.</li>
-</ul>
-<p>Although these indicators provide useful insights into economic
-well-being, changes in unemployment may also reflect broader economic
-conditions, seasonal fluctuations, and changes in labor force
-participation rather than the direct effects of mayoral policies.</p>
-</div>
-<div id="park-accessibility" class="section level2">
-<h2>Park Accessibility</h2>
+<div id="park-inspection-across-nyc" class="section level2">
+<h2>Park Inspection across NYC</h2>
+<p>New York City’s parks and playgrounds provide space for exercise,
+recreation, and social interaction. Cleanliness and the condition of
+amenities such as benches and play equipment can affect how usable these
+spaces are. We examined NYC Parks inspection records to assess how
+conditions changed between 2025 and 2026 and whether those changes
+varied across boroughs.</p>
+<p>Our primary dataset was the Parks Inspection Program – Inspections
+dataset from NYC Open Data. Each observation represents one inspection
+of a park, playground, or designated section of a larger park and
+includes the inspection date, overall condition rating, and cleanliness
+rating. We later joined these records to All Sites (Mapped) using the
+site identifier (prop_id) to add site names and boroughs. We also joined
+Feature Ratings using the inspection identifier (inspection_id). Because
+an inspection can include ratings for several features, this second join
+lets us examine specific conditions, such as litter, graffiti, play
+equipment, and safety surfaces, alongside the overall ratings.</p>
+<p>Our analysis uses overall and feature-level inspection ratings to
+examine how park conditions changed from 2025 to 2026 and which aspects
+of park improved or continued to need attention. Because each rating
+captures conditions on a particular day, differences in the sites and
+features inspected may influence the year-over-year comparison. We
+interpret these patterns as changes in observed park conditions during
+the study period.</p>
 </div>
 
 

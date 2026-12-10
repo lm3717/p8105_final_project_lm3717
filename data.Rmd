@@ -16,6 +16,21 @@ In the following sections, we describe each dataset's source, structure, relevan
 
 Although our observational analysis cannot establish causal relationships between mayoral policies and changes in quality of life, it provides an empirical foundation for identifying emerging trends, geographic disparities, and areas of continued concern across New York City.
 
+## Local Area Unemployment Statistics
+
+Unemployment is an important socioeconomic indicator of quality of life, as employment opportunities and financial stability are closely associated with individuals' ability to afford housing, healthcare, transportation, and other essential resources. We examine changes in NYC's labor market before and during Mamdani's administration to better understand whether economic conditions have improved. Our unemployment data comes from the Local Area Unemployment Statistics (LAUS) program and includes monthly estimates of employment, unemployment, total labor force, and unemployment rates in New York City.
+
+For our year-over-year comparison, we focus on January through September of 2025 and 2026, providing nine comparable months for each period. This allows us to compare corresponding months and partially account for recurring seasonal patterns in the labor market. Unemployment data for October 2025 are unavailable in the original dataset. We retained this missing observation without imputation and represented it as a gap in our visualizations. All year-over-year comparisons are restricted to months with available data in both years. During data cleaning, we standardized variable names, converted employment-related variables into numeric values, created a date variable, and organized months in chronological order. We also created an administration indicator to distinguish the pre-Mamdani period from the Mamdani period.
+
+The main variables used in our analysis are:
+
+- **Unemployment rate:** The percentage of the labor force that is unemployed.
+- **Employed population:** The number of employed individuals.
+- **Unemployed population:** The number of unemployed individuals.
+- **Labor force:** The total number of employed and unemployed individuals.
+
+Although these indicators provide useful insights into economic well-being, changes in unemployment may also reflect broader economic conditions, seasonal fluctuations, and changes in labor force participation rather than the direct effects of mayoral policies.
+
 ## Housing Maintenance Code Violations
 
 One of Mamdani's socioeconomic focuses was to secure a 0% rent freeze through the NYC Rent Guidelines Board, which froze rent for several hundred thousand apartment. While we do not have data for how the specific rent freeze positively or negatively impacted the population, we do have data on Housing Maintenance Code Violations, which can be seen as a proxy for housing quality, neighborhood social health, and crime related incidences that directly relate to quality of life. For example, if the cost of rent in a neighborhood causes disputes or poor landlord-tenant relationships, it can delay house improvements/renovations, which can ultimately lead to health issues or increase homelessness rates.
@@ -37,21 +52,6 @@ The MTA buses and subways in NYC connect people to their jobs, schools, healthca
 To analyze NYC ridership patterns, we used two datasets from New York State Open Data. The MTA’s Daily Ridership and Traffic dataset provides ridership estimates across NYC, which we used to compare average daily bus and subway ridership within each month. We then used the MTA’s hourly subway ridership data to calculate daily totals by borough and compare average daily subway ridership in each borough over the full study period. Monthly subway ridership counts were calculated in order to compare total ridership by fare group across the two periods. To account for the transition to OMNY, we combined corresponding MetroCard and OMNY fare categories within each rider group and included unlimited MetroCard fares in the full-fare group. Both datasets were restricted to January 1 through November 15 in each year, so the November comparisons cover only the first 15 days of the month.
 
 Ridership counts represent trips, so a change in ridership could reflect more people using transit, existing riders taking trips more or less often, or both. The transition from MetroCard to OMNY may also have affected how trips were recorded or classified, which is relevant to consider when interpreting changes by fare group. Our analysis on ridership captures purely how much people use the system. Further measures such as delays, service frequency, and accessibility would help assess whether riders’ experiences changed while using the system.
-
-## Local Area Unemployment Statistics
-
-Unemployment is an important socioeconomic indicator of quality of life, as employment opportunities and financial stability are closely associated with individuals' ability to afford housing, healthcare, transportation, and other essential resources. We examine changes in NYC's labor market before and during Mamdani's administration to better understand whether economic conditions have improved.Our unemployment data comes from the Local Area Unemployment Statistics (LAUS) program and includes monthly estimates of employment, unemployment, total labor force, and unemployment rates in New York City.
-
-For our year-over-year comparison, we focus on January through September of 2025 and 2026, providing nine comparable months for each period. This allows us to compare corresponding months and partially account for recurring seasonal patterns in the labor market. Unemployment data for October 2025 are unavailable in the original dataset. We retained this missing observation without imputation and represented it as a gap in our visualizations. All year-over-year comparisons are restricted to months with available data in both years. During data cleaning, we standardized variable names, converted employment-related variables into numeric values, created a date variable, and organized months in chronological order. We also created an administration indicator to distinguish the pre-Mamdani period from the Mamdani period.
-
-The main variables used in our analysis are:
-
-- **Unemployment rate:** The percentage of the labor force that is unemployed.
-- **Employed population:** The number of employed individuals.
-- **Unemployed population:** The number of unemployed individuals.
-- **Labor force:** The total number of employed and unemployed individuals.
-
-Although these indicators provide useful insights into economic well-being, changes in unemployment may also reflect broader economic conditions, seasonal fluctuations, and changes in labor force participation rather than the direct effects of mayoral policies.
 
 ## Park Inspection across NYC
 
