@@ -6,8 +6,6 @@ output:
     toc_float: true
 ---
 
-# Screencast
-
 *Video coming soon.*
 
 ### Loose Script 
