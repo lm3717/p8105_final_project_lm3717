@@ -372,24 +372,12 @@ div.tocify {
 </div>
 
 
-<p>DIRECTIONS:</p>
-<p>The written report produced by your team is central to this project.
-This will detail how you completed your project, and should cover data
-collection and cleaning, exploratory analyses, alternative strategies,
-descriptions of approaches, and a discussion of results. We anticipate
-that your project will change somewhat over time; these changes and the
-reasons for them should be documented! You will write one report
-document per group, and be sure to include all group member names in the
-document.</p>
-<p>Your report should include the following topics. Depending on your
-project type the amount of discussion you devote to each of them will
-vary:</p>
 <div id="motivation-and-research-objectives" class="section level1">
 <h1>Motivation and Research Objectives</h1>
 <p>New York City is a diverse and dynamic urban environment in which
-residents’ quality of life is influenced by a wide range of social,
-economic, and environmental factors. Housing conditions, neighborhood
-maintenance, public transportation, economic opportunities, and access
+residents’ quality of life is influenced by a wide range of economic,
+social, and environmental factors. Economic opportunities, housing
+conditions, neighborhood maintenance, public transportation, and access
 to public spaces collectively shape the experiences of millions of New
 Yorkers. Understanding how these conditions change over time is
 important for identifying emerging challenges, evaluating urban
@@ -457,13 +445,13 @@ of urban living?</strong></p>
 <p>To address this broader question, we initially considered the
 following:</p>
 <ul>
+<li>Have economic conditions and opportunities shifted across the
+city?</li>
 <li>Have the frequency and types of neighborhood concerns reported by
 NYC residents changed?</li>
 <li>Have residential housing conditions improved or worsened?</li>
 <li>How have public transportation usage and commuting patterns
 changed?</li>
-<li>Have economic conditions and opportunities shifted across the
-city?</li>
 <li>How have the conditions of public parks and recreational spaces
 changed?</li>
 <li>Are changes consistent across the five boroughs, or do certain
@@ -556,8 +544,8 @@ and government agencies.</p>
 comparable periods in 2025 and 2026 to facilitate year-over-year
 comparisons and minimize the influence of seasonal variation.</p>
 </div>
-<div id="housing-maintenance-code-violations" class="section level2">
-<h2>Housing Maintenance Code Violations</h2>
+<div id="unemployment" class="section level2">
+<h2>Unemployment</h2>
 <div id="data-acquisition" class="section level3">
 <h3>Data Acquisition</h3>
 </div>
@@ -565,9 +553,18 @@ comparisons and minimize the influence of seasonal variation.</p>
 <h3>Data Cleaning and Processing</h3>
 </div>
 </div>
+<div id="housing-maintenance-code-violations" class="section level2">
+<h2>Housing Maintenance Code Violations</h2>
+<div id="data-acquisition-1" class="section level3">
+<h3>Data Acquisition</h3>
+</div>
+<div id="data-cleaning-and-processing-1" class="section level3">
+<h3>Data Cleaning and Processing</h3>
+</div>
+</div>
 <div id="service-requests" class="section level2">
 <h2>311 Service Requests</h2>
-<div id="data-acquisition-1" class="section level3">
+<div id="data-acquisition-2" class="section level3">
 <h3>Data Acquisition</h3>
 <p>We obtained 311 service request data from the <a
 href="https://data.cityofnewyork.us/d/erm2-nwe9">NYC Open Data 311
@@ -635,7 +632,7 @@ quality_of_life_2026 = get_311_data(
   end_date = &quot;2026-11-16&quot;
 )</code></pre>
 </div>
-<div id="data-cleaning-and-processing-1" class="section level3">
+<div id="data-cleaning-and-processing-2" class="section level3">
 <h3>Data Cleaning and Processing</h3>
 <p>After retrieving the counts, we combined the two yearly extracts and
 kept records assigned to one of New York City’s five boroughs. We saved
@@ -682,7 +679,7 @@ for a single month, borough, and complaint type.</p>
 </div>
 <div id="mta-ridership" class="section level2">
 <h2>MTA Ridership</h2>
-<div id="data-acquisition-2" class="section level3">
+<div id="data-acquisition-3" class="section level3">
 <h3>Data Acquisition</h3>
 <p>We used two datasets from NY Open Data. For citywide trends, we used
 the MTA Daily Ridership and Traffic dataset, which reports estimated
@@ -724,7 +721,7 @@ url_fare = paste0(
 
 fare_df = read_csv(url_fare)</code></pre>
 </div>
-<div id="data-cleaning-and-processing-2" class="section level3">
+<div id="data-cleaning-and-processing-3" class="section level3">
 <h3>Data Cleaning and Processing</h3>
 <p>For the citywide dataset, we standardized variable names, converted
 dates and ridership counts to the correct formats, and kept ridership
@@ -761,15 +758,6 @@ week.</p>
 later analyses wouldn’t need to query the API again.</p>
 </div>
 </div>
-<div id="income-and-employment" class="section level2">
-<h2>Income and Employment</h2>
-<div id="data-acquisition-3" class="section level3">
-<h3>Data Acquisition</h3>
-</div>
-<div id="data-cleaning-and-processing-3" class="section level3">
-<h3>Data Cleaning and Processing</h3>
-</div>
-</div>
 <div id="parks-inspection-program" class="section level2">
 <h2>Parks Inspection Program</h2>
 <div id="data-acquisition-4" class="section level3">
@@ -794,6 +782,9 @@ are provided on our <a href="data.html">Data page</a>.</p>
 </div>
 <div id="exploratory-data-analysis" class="section level1">
 <h1>Exploratory Data Analysis</h1>
+<div id="unemployment-1" class="section level2">
+<h2>Unemployment</h2>
+</div>
 <div id="housing-code-violations" class="section level2">
 <h2>Housing Code Violations</h2>
 </div>
@@ -906,9 +897,6 @@ ridership in most boroughs. We left them out of our main analysis
 because they largely repeated the patterns above.</p>
 </div>
 </div>
-<div id="income-and-employment-1" class="section level2">
-<h2>Income and Employment</h2>
-</div>
 <div id="parks-inspection-program-1" class="section level2">
 <h2>Parks Inspection Program</h2>
 </div>
@@ -916,6 +904,9 @@ because they largely repeated the patterns above.</p>
 <div id="statistical-methods-and-additional-analyses"
 class="section level1">
 <h1>Statistical Methods and Additional Analyses</h1>
+<div id="unemployment-2" class="section level2">
+<h2>Unemployment</h2>
+</div>
 <div id="housing-maintenance-code-violations-1" class="section level2">
 <h2>Housing Maintenance Code Violations</h2>
 </div>
@@ -955,15 +946,15 @@ boroughs, we then fit the same model separately within each borough,
 with year, day of week, and month as predictors. We report each
 estimated percentage change with its 95% confidence interval.</p>
 </div>
-<div id="income-and-employment-2" class="section level2">
-<h2>Income and Employment</h2>
-</div>
 <div id="parks-inspection-program-2" class="section level2">
 <h2>Parks Inspection Program</h2>
 </div>
 </div>
 <div id="results" class="section level1">
 <h1>Results</h1>
+<div id="unemployment-3" class="section level2">
+<h2>Unemployment</h2>
+</div>
 <div id="housing-maintenance-code-violations-2" class="section level2">
 <h2>Housing Maintenance Code Violations</h2>
 </div>
@@ -993,15 +984,15 @@ Staten Island. Estimates for Queens (a roughly 1% increase) and the
 Bronx (a roughly 2% decrease) were small, and their confidence intervals
 included zero.</p>
 </div>
-<div id="income-and-employment-3" class="section level2">
-<h2>Income and Employment</h2>
-</div>
 <div id="parks-inspection-program-3" class="section level2">
 <h2>Parks Inspection Program</h2>
 </div>
 </div>
 <div id="discussion-and-limitations" class="section level1">
 <h1>Discussion and Limitations</h1>
+<div id="unemployment-4" class="section level2">
+<h2>Unemployment</h2>
+</div>
 <div id="housing-maintenance-code-violations-3" class="section level2">
 <h2>Housing Maintenance Code Violations</h2>
 </div>
@@ -1058,15 +1049,15 @@ also have affected the estimates. Finally, as a purely observational
 comparison of two time periods, this analysis cannot determine whether
 the mayoral administration itself caused any of these changes.</p>
 </div>
-<div id="income-and-employment-4" class="section level2">
-<h2>Income and Employment</h2>
-</div>
 <div id="parks-inspection-program-4" class="section level2">
 <h2>Parks Inspection Program</h2>
 </div>
 </div>
 <div id="conclusions" class="section level1">
 <h1>Conclusions</h1>
+<div id="unemployment-5" class="section level2">
+<h2>Unemployment</h2>
+</div>
 <div id="housing-maintenance-code-violations-4" class="section level2">
 <h2>Housing Maintenance Code Violations</h2>
 </div>
@@ -1097,9 +1088,6 @@ observational comparison, overall results describe changes in ridership
 but cannot ultimately prove causation by the Mamdani administration and
 its policy. Future work could account for day-to-day correlation,
 holidays, and weather to give more reliable estimates.</p>
-</div>
-<div id="income-and-employment-5" class="section level2">
-<h2>Income and Employment</h2>
 </div>
 <div id="parks-inspection-program-5" class="section level2">
 <h2>Parks Inspection Program</h2>

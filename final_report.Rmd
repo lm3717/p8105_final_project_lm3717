@@ -6,15 +6,9 @@ output:
     toc_float: true
 ---
 
-DIRECTIONS:
-
-The written report produced by your team is central to this project. This will detail how you completed your project, and should cover data collection and cleaning, exploratory analyses, alternative strategies, descriptions of approaches, and a discussion of results. We anticipate that your project will change somewhat over time; these changes and the reasons for them should be documented! You will write one report document per group, and be sure to include all group member names in the document.
-
-Your report should include the following topics. Depending on your project type the amount of discussion you devote to each of them will vary:
-
 # Motivation and Research Objectives
 
-New York City is a diverse and dynamic urban environment in which residents' quality of life is influenced by a wide range of social, economic, and environmental factors. Housing conditions, neighborhood maintenance, public transportation, economic opportunities, and access to public spaces collectively shape the experiences of millions of New Yorkers. Understanding how these conditions change over time is important for identifying emerging challenges, evaluating urban development, and informing public policy.
+New York City is a diverse and dynamic urban environment in which residents' quality of life is influenced by a wide range of economic, social, and environmental factors. Economic opportunities, housing conditions, neighborhood maintenance, public transportation, and access to public spaces collectively shape the experiences of millions of New Yorkers. Understanding how these conditions change over time is important for identifying emerging challenges, evaluating urban development, and informing public policy.
 
 The transition to Mamdani's mayoral administration in 2026 provides a relevant temporal framework for examining changes in these indicators. Rather than attempting to evaluate the direct effectiveness of the administration, this project seeks to characterize changes in measurable aspects of urban quality of life between 2025 and 2026 using publicly available data.
 
@@ -50,10 +44,10 @@ Our overarching research question was:
 
 To address this broader question, we initially considered the following:
 
+- Have economic conditions and opportunities shifted across the city?
 - Have the frequency and types of neighborhood concerns reported by NYC residents changed?
 - Have residential housing conditions improved or worsened?
 - How have public transportation usage and commuting patterns changed?
-- Have economic conditions and opportunities shifted across the city?
 - How have the conditions of public parks and recreational spaces changed?
 - Are changes consistent across the five boroughs, or do certain communities experience disproportionately different outcomes?
 
@@ -94,6 +88,12 @@ To capture the multidimensional nature of quality of life in New York City, we s
 | Parks Inspection Program | Public spaces |
 
 Where data availability permitted, we restricted our analyses to comparable periods in 2025 and 2026 to facilitate year-over-year comparisons and minimize the influence of seasonal variation.
+
+## Unemployment
+
+### Data Acquisition
+
+### Data Cleaning and Processing
 
 ## Housing Maintenance Code Violations
 
@@ -260,12 +260,6 @@ The MTA ended MetroCard sales at the end of 2025 and moved riders to OMNY, so th
 
 Lastly, we saved all three processed datasets as CSV files so that later analyses wouldn't need to query the API again.
 
-## Income and Employment
-
-### Data Acquisition
-
-### Data Cleaning and Processing
-
 ## Parks Inspection Program
 
 ### Data Acquisition
@@ -279,6 +273,8 @@ All data processing, visualization, and statistical analyses were conducted in R
 The underlying code and processed datasets are available through our [GitHub repository](https://github.com/lm3717/p8105_final_project_lm3717). Additional dataset descriptions and variable definitions are provided on our [Data page](data.html).
 
 # Exploratory Data Analysis
+
+## Unemployment 
 
 ## Housing Code Violations
 
@@ -324,11 +320,11 @@ After combining MetroCard and OMNY ridership within each rider group, ridership 
 
 We also explored weekday versus weekend ridership, month-by-borough changes, and ridership by day of the week. These generally supported the borough-level findings, with weekend ridership growing more than weekday ridership in most boroughs. We left them out of our main analysis because they largely repeated the patterns above.
 
-## Income and Employment
-
 ## Parks Inspection Program
 
 # Statistical Methods and Additional Analyses
+
+## Unemployment
 
 ## Housing Maintenance Code Violations
 
@@ -346,11 +342,11 @@ We used log-linear regression to estimate the change in daily subway ridership b
 
 We first fit a citywide model with year, borough, day of week, and month as predictors. To assess whether the change differed across boroughs, we then fit the same model separately within each borough, with year, day of week, and month as predictors. We report each estimated percentage change with its 95% confidence interval.
 
-## Income and Employment
-
 ## Parks Inspection Program
 
 # Results
+
+## Unemployment
 
 ## Housing Maintenance Code Violations
 
@@ -364,11 +360,11 @@ In the supplementary extract, Water System and Sewer stopped appearing in August
 
 After adjusting for borough, day of week, and month, citywide subway ridership was an estimated 2.6% higher in 2026 than in 2025 (95% CI: [0.7% to 4.6%], p = 0.008). When modeled separately, three boroughs showed statistically significant increases: Manhattan, Brooklyn, and Staten Island. Estimates for Queens (a roughly 1% increase) and the Bronx (a roughly 2% decrease) were small, and their confidence intervals included zero.
 
-## Income and Employment
-
 ## Parks Inspection Program
 
 # Discussion and Limitations
+
+## Unemployment
 
 ## Housing Maintenance Code Violations
 
@@ -388,11 +384,11 @@ Several points in the data collection processes may affect these comparisons. Bu
 
 Our regression models treat each day as an independent observation, even though ridership on one day is closely tied to ridership on nearby days. As a result, the true uncertainty around our estimates is likely larger than the confidence intervals suggest. The models also do not include holidays or major weather events, and these unusual days may also have affected the estimates. Finally, as a purely observational comparison of two time periods, this analysis cannot determine whether the mayoral administration itself caused any of these changes.
 
-## Income and Employment
-
 ## Parks Inspection Program
 
 # Conclusions
+
+## Unemployment
 
 ## Housing Maintenance Code Violations
 
@@ -403,8 +399,6 @@ From January 1 through November 15, reported requests in the selected categories
 ## MTA Ridership
 
 Comparing across January 1 to November 15 in 2025 versus 2026, subway ridership in NYC grew, but it was not spread evenly across boroughs. Manhattan, Brooklyn, and Staten Island saw significant increases, while the Bronx and Queens showed no clear change after adjustment. Observed growth among Fair Fares users and seniors may partly reflect more accurate fare classification after the switch to OMNY rather than new riders, and comparing these results with Fair Fares enrollment data could help separate the two. Additionally, our models treat days as independent and leave out holidays and major weather events, meaning that our confidence intervals are likely too narrow. Since this is an observational comparison, overall results describe changes in ridership but cannot ultimately prove causation by the Mamdani administration and its policy. Future work could account for day-to-day correlation, holidays, and weather to give more reliable estimates.
-
-## Income and Employment
 
 ## Parks Inspection Program
 
