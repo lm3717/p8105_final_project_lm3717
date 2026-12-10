@@ -97,14 +97,14 @@ Insert biography here.
 
 <div class="author-profile reverse">
 
-<img src="images/author2.jpg" class="author-photo" alt="Author 2">
+<img src="images/anny.JPG" class="author-photo anny-photo" alt="Yiman (Anny) Rui">
 
 <div class="author-bio">
 
-<h2>Author 2</h2>
+<h2>Yiman (Anny) Rui</h2>
 
 <p>
-Insert biography here.
+Yiman is currently pursuing her master's degree in Biostatistics with a concentration in Statistical Genomics at Columbia University. She is particularly interested in how artificial intelligence and statistical methods can be applied to healthcare, from understanding complex diseases to improving clinical decision-making. Beyond her academic interests, she enjoys scuba diving, snowboarding, and exploring restaurants in the city.
 </p>
 
 </div>
@@ -115,14 +115,14 @@ Insert biography here.
 
 <div class="author-profile">
 
-<img src="images/anny.JPG" class="author-photo anny-photo" alt="Yiman (Anny) Rui">
+<img src="images/claudine.jpeg" class="author-photo" alt="Claudine Tong">
 
 <div class="author-bio">
 
-<h2>Yiman (Anny) Rui</h2>
+<h2>Haoyun (Claudine) Tong</h2>
 
 <p>
-Yiman is currently pursuing her master's degree in Biostatistics with a concentration in Statistical Genomics at Columbia University. She is particularly interested in how artificial intelligence and statistical methods can be applied to healthcare, from understanding complex diseases to improving clinical decision-making. Beyond her academic interests, she enjoys scuba diving, snowboarding, and exploring restaurants in the city.
+Claudine is a first-year MS student in Biostatistics on the Public Health Data Science track at Columbia University’s Mailman School of Public Health. Before Columbia, she studied neuroscience and worked on human cognition and language. She is interested in applying statistical methods to practical questions in healthcare, from understanding what shapes health outcomes to evaluating whether programs improve them. In her free time, she’s a gym rat who also loves backpacking and experimenting with makeup.
 </p>
 
 </div>
