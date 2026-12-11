@@ -372,10 +372,6 @@ div.tocify {
 </div>
 
 
-<div id="everyone-pick-1-or-2-additional-analyses-for-their-data-or-idk"
-class="section level1">
-<h1>EVERYONE PICK 1 OR 2 ADDITIONAL ANALYSES FOR THEIR DATA?? OR
-IDK</h1>
 <div id="overview" class="section level2">
 <h2>Overview</h2>
 <p>Building upon our exploratory data analysis, we conduct additional
@@ -521,8 +517,23 @@ five boroughs, the proportion increases from 2025 to 2026. No borough
 had a proportion difference greater than 1%, but all of them had at
 least a 0.4% difference. We can note that there is a total of 118407
 code violations that were rent-impairing, which is a large enough sample
-size for the difference in proportion to likely be significant and not a
-cause of random variance.</p>
+size for us to conduct a two-sample proportion test to verify whether
+the differences in proportion are statistically significant.</p>
+<pre><code>## # A tibble: 5 × 5
+##   borough       statistic  p.value conf.low conf.high
+##   &lt;chr&gt;             &lt;dbl&gt;    &lt;dbl&gt;    &lt;dbl&gt;     &lt;dbl&gt;
+## 1 BRONX             97.8  4.57e-23  0.00572   0.00854
+## 2 BROOKLYN          41.7  1.06e-10  0.00337   0.00631
+## 3 MANHATTAN         65.6  5.55e-16  0.00710   0.0116 
+## 4 QUEENS            25.6  4.14e- 7  0.00333   0.00753
+## 5 STATEN ISLAND      2.39 1.22e- 1 -0.00105   0.00897</code></pre>
+<p>As we can see in our table, the differences between 2026 and 2025 for
+the number of violation codes that are rent-impairing is statistically
+significant for 4 out of the 5 boroughs. Using either the p-value, where
+it is below oru significance level of 0.05, or using our confidence
+intervals, whether it includes 0 in the confidence interval, we can
+reject the claim that the differences in counts/proportion of
+rent0impairing violations is zero.</p>
 </div>
 <div id="service-requests" class="section level2">
 <h2>311 Service Requests</h2>
@@ -692,53 +703,8 @@ Inspection Program.</p>
 feature and is linked to the inspection dataset through Inspection ID.
 Consistent with the previous analysis, we compare January–September 2025
 and 2026.</p>
-<pre class="r"><code>pip_features &lt;- c(
-  &quot;Athletic Fields&quot;, &quot;Benches&quot;, &quot;Fences&quot;, &quot;Glass&quot;, &quot;Graffiti&quot;,
-  &quot;Horticultural Areas&quot;, &quot;Ice&quot;, &quot;Lawns&quot;, &quot;Litter&quot;, &quot;Paved Surfaces&quot;,
-  &quot;Play Equipment&quot;, &quot;Safety Surface&quot;, &quot;Sidewalks&quot;, &quot;Trails&quot;, &quot;Trees&quot;,
-  &quot;Water Bodies&quot;, &quot;Weeds&quot;
-)
-
-feature_ratings &lt;- read_csv(
-  &quot;./data/Parks_Inspection_Program_–_Feature_Ratings.csv&quot;,
-  col_types = cols(.default = col_character())
-) |&gt;
-  janitor::clean_names() |&gt;
-  transmute(
-    inspection_id = str_trim(inspection_id),
-    feature = str_squish(feature),
-    rating = str_to_upper(str_trim(rating)),
-    ia = str_trim(ia)
-  ) |&gt;
-  filter(feature %in% pip_features)
-
-feature_inspection &lt;- park_inspection |&gt;
-  select(inspection_id, prop_id, calendar_year, month_num, month, season) |&gt;
-  inner_join(feature_ratings, by = &quot;inspection_id&quot;)</code></pre>
 <div id="compare-feature-ratings-between-years" class="section level4">
 <h4>Compare feature ratings between years</h4>
-<pre class="r"><code>feature_order &lt;- feature_year_summary |&gt;
-  group_by(feature) |&gt;
-  summarize(mean_share = mean(unacceptable_share, na.rm = TRUE), .groups = &quot;drop&quot;) |&gt;
-  arrange(mean_share) |&gt;
-  pull(feature)
-
-feature_year_summary |&gt;
-  mutate(feature = factor(feature, levels = feature_order)) |&gt;
-  ggplot(aes(x = unacceptable_share, y = feature, group = feature)) +
-  geom_line(color = &quot;grey75&quot;, linewidth = 0.7, na.rm = TRUE) +
-  geom_point(aes(color = year, size = n_feature_ratings), alpha = 0.9, na.rm = TRUE) +
-  scale_x_continuous(labels = scales::label_percent(accuracy = 1), limits = c(0, NA)) +
-  scale_color_manual(values = c(&quot;2025&quot; = &quot;#F58426&quot;, &quot;2026&quot; = &quot;#006BB6&quot;)) +
-  scale_size_area(max_size = 5, name = &quot;Feature-rating records&quot;) +
-  labs(
-    title = &quot;Unacceptable Ratings by Park Feature&quot;,
-    subtitle = &quot;January–September; U and U/S counted as unacceptable; N excluded&quot;,
-    x = &quot;Share of A, U, and U/S feature ratings that were U or U/S&quot;,
-    y = &quot;PIP feature&quot;,
-    color = &quot;Calendar year&quot;
-  ) +
-  theme_minimal()</code></pre>
 <p><img src="additional_analysis_files/figure-html/feature-year-comparison-plot-1.png" alt="" width="672" />
 Each point shows the unacceptable share for one feature and year. Point
 size represents its number of feature-rating records; the line connects
@@ -752,40 +718,6 @@ the same nine-month period. Positive values indicate a higher
 unacceptable share in 2026, while negative values indicate an
 improvement. Only features with eligible ratings in both periods are
 included.</p>
-<pre class="r"><code>feature_change &lt;- feature_year_summary |&gt;
-  select(feature, calendar_year, n_feature_ratings, n_unacceptable, unacceptable_share) |&gt;
-  pivot_wider(
-    names_from = calendar_year,
-    values_from = c(n_feature_ratings, n_unacceptable, unacceptable_share),
-    names_glue = &quot;{.value}_{calendar_year}&quot;
-  ) |&gt;
-  filter(!is.na(unacceptable_share_2025), !is.na(unacceptable_share_2026)) |&gt;
-  mutate(
-    change = unacceptable_share_2026 - unacceptable_share_2025,
-    change_percentage_points = 100 * change
-  ) |&gt;
-  arrange(desc(change))
-
-
-
-feature_change |&gt;
-  mutate(feature = forcats::fct_reorder(feature, change)) |&gt;
-  ggplot(aes(x = change, y = feature, fill = change &gt; 0)) +
-  geom_col() +
-  geom_vline(xintercept = 0, color = &quot;grey35&quot;) +
-  scale_x_continuous(labels = scales::label_percent(accuracy = 1)) +
-  scale_fill_manual(
-    values = c(&quot;TRUE&quot; = &quot;#F58426&quot;, &quot;FALSE&quot; = &quot;#006bb6&quot;),
-    labels = c(&quot;TRUE&quot; = &quot;Higher in 2026&quot;, &quot;FALSE&quot; = &quot;Lower in 2026&quot;),
-    name = &quot;Change&quot;
-  ) +
-  labs(
-    title = &quot;Change in Unacceptable Share by Feature&quot;,
-    subtitle = &quot;January–September 2026 minus January–September 2025&quot;,
-    x = &quot;Change in unacceptable share&quot;,
-    y = &quot;PIP feature&quot;
-  ) +
-  theme_minimal()</code></pre>
 <p><img src="additional_analysis_files/figure-html/feature-change:%2025-26%20change%20in%20feature-level%20unacceptable%20share-1.png" alt="" width="672" />
 Most features (14 out of 17) experienced an increase in unacceptable
 shares in 2026. Horticultural areas showed the largest increase
@@ -805,47 +737,6 @@ trees, and weeds. By comparing the same months across both years, we aim
 to identify potential seasonal patterns and assess whether these
 features consistently experience poor conditions or show changes over
 time.</p>
-<pre class="r"><code>top_features &lt;- feature_year_summary |&gt;
-  group_by(feature) |&gt;
-  summarize(
-    pooled_unacceptable = sum(n_unacceptable),
-    pooled_ratings = sum(n_feature_ratings),
-    pooled_share = pooled_unacceptable / pooled_ratings,
-    .groups = &quot;drop&quot;
-  ) |&gt;
-  slice_max(pooled_share, n = 5, with_ties = FALSE) |&gt;
-  pull(feature)
-
-feature_monthly &lt;- feature_inspection |&gt;
-  filter(feature %in% top_features, rating %in% c(&quot;A&quot;, &quot;U&quot;, &quot;U/S&quot;)) |&gt;
-  group_by(calendar_year, month_num, feature) |&gt;
-  summarize(
-    n_feature_ratings = n(),
-    n_unacceptable = sum(rating %in% c(&quot;U&quot;, &quot;U/S&quot;)),
-    unacceptable_share = n_unacceptable / n_feature_ratings,
-    .groups = &quot;drop&quot;
-  ) |&gt;
-  complete(
-    calendar_year = c(2025L, 2026L),
-    month_num = 1:9,
-    feature = top_features,
-    fill = list(n_feature_ratings = 0L, n_unacceptable = 0L)
-  ) |&gt;
-  mutate(
-    unacceptable_share = if_else(
-      n_feature_ratings &gt; 0,
-      n_unacceptable / n_feature_ratings,
-      NA_real_
-    ),
-    month = factor(month.abb[month_num], levels = month.abb),
-    year = factor(calendar_year)
-  )
-
-feature_monthly |&gt;
-  arrange(feature, calendar_year, month_num) |&gt;
-  mutate(unacceptable_share = scales::percent(unacceptable_share, accuracy = 0.1)) |&gt;
-  select(feature, year, month, n_feature_ratings, n_unacceptable, unacceptable_share) |&gt;
-  knitr::kable(caption = &quot;Monthly unacceptable shares for the five highest-rate features&quot;)</code></pre>
 <table>
 <caption>Monthly unacceptable shares for the five highest-rate
 features</caption>
@@ -1590,25 +1481,6 @@ features</caption>
 </tr>
 </tbody>
 </table>
-<pre class="r"><code>ggplot(
-  feature_monthly,
-  aes(x = month, y = unacceptable_share, color = year, group = year)
-) +
-  geom_line(linewidth = 0.7, na.rm = TRUE) +
-  geom_point(aes(size = n_feature_ratings), na.rm = TRUE) +
-  facet_wrap(~ feature, ncol = 1) +
-  scale_y_continuous(labels = scales::label_percent(accuracy = 1)) +
-  scale_color_manual(values = c(&quot;2025&quot; = &quot;#F58426&quot;, &quot;2026&quot; = &quot;#006BB6&quot;)) +
-  scale_size_area(max_size = 4, name = &quot;Feature-rating records&quot;) +
-  labs(
-    title = &quot;Monthly Unacceptable Share for the Five Highest-Rate Features&quot;,
-    subtitle = &quot;January–September; U and U/S counted as unacceptable&quot;,
-    x = &quot;Month&quot;,
-    y = &quot;Unacceptable share&quot;,
-    color = &quot;Calendar year&quot;
-  ) +
-  theme_minimal() +
-  theme(axis.text.x = element_text(angle = 45, hjust = 1))</code></pre>
 <p><img src="additional_analysis_files/figure-html/top-features-monthly-1.png" alt="" width="960" /></p>
 <p>The monthly comparison reveals several distinct patterns across the
 five features. Horticultural areas exhibit a clear increase in
@@ -1628,7 +1500,6 @@ unacceptable shares in 2026 than in 2025 during the summer months.</p>
 <p>Overall, the comparison suggests that vegetation-related features may
 be more sensitive to seasonal changes, whereas litter and paved surfaces
 represent more persistent maintenance challenges.</p>
-</div>
 </div>
 </div>
 
