@@ -99,7 +99,72 @@ Where data availability permitted, we restricted our analyses to comparable peri
 
 ### Data Acquisition
 
+To gather the data for Housing Maintenance Code Violations, we used data from the [Department of Housing Preservation and Development](https://data.cityofnewyork.us/Housing-Development/Housing-Maintenance-Code-Violations/wvxf-dwi5/about_data) for the time periods Jan 1st-Nov 15th 2025 and the same time period for 2026 to compare our pre-to-post Mamdani impact. In the data, our primary variables of interest were inspection date, borough, class (included 4 different categories of violation), and whether it was a rent-impairing violation as well.
+
+```{r eval=FALSE, echo=TRUE}
+library(tidyverse)
+#Data from Jan 1st-Nov 15th 2026
+housing_data_2026 = 
+  read_csv(
+    "data/Housing_Maintenance_code_Violations_2026.csv",
+    na = c("NA", ".", ""),
+    show_col_types = FALSE
+  ) |> 
+  janitor::clean_names() 
+
+#Data from Jan 1st-Nov 15th 2025
+housing_data_2025 = 
+  read_csv(
+    "data/Housing_Maintenance_Code_Violations_2025.csv",
+    na = c("NA", ".", ""),
+    show_col_types = FALSE
+  ) |> 
+  janitor::clean_names() 
+
+```
+
 ### Data Cleaning and Processing
+
+Cleaning the data required simple processing steps as importing, using the `janitor::clean_names()` function to standardize the column names, and marking the NA values. Once the data was imported, we combined the datasets into one full dataset and then parsed the inspection date from the MM-DD-YYYY format into individual variables for Day, Moth, and Year. 
+
+```{r eval=FALSE, echo=TRUE}
+all_data = 
+  bind_rows(housing_data_2025, housing_data_2026) |> 
+  mutate(
+    inspection_date = mdy(inspection_date),
+    inspection_year = year(inspection_date),
+    inspection_month = month(inspection_date),
+    inspection_day = day(inspection_date)
+  ) |> 
+  mutate(
+    inspection_month = month(inspection_month, label = TRUE, abbr = TRUE),
+    inspection_year = factor(inspection_year)
+  ) |> 
+  filter(!is.na(inspection_date))
+  
+violation_count = all_data |> 
+  group_by(inspection_year, inspection_month, inspection_day) |> 
+  summarize(
+    daily_count = n(),
+    .groups = "drop"
+  )
+```
+
+Once we combined our data and defined our new variables for the inspection date, we counted each violation per day in our time period. In later analysis, the variable for rent-impairing is a simple character type, so we assume "Y" as a true value and summed those. 
+
+```{r eval=FALSE, echo=TRUE}
+all_data |> 
+  filter(!is.na(rent_impairing)) |> 
+  group_by(inspection_year, borough) |> 
+  summarize(
+    total = n(),
+    RI_true = sum(rent_impairing == "Y"),
+    prop = RI_true/total,
+    .groups = "drop"
+  )
+```
+
+Additional information about the data can be found in the Data section of our page.
 
 ## 311 Service Requests
 
@@ -278,6 +343,22 @@ The underlying code and processed datasets are available through our [GitHub rep
 
 ## Housing Code Violations
 
+## Initial Violation Count differences
+
+First, we identified how the total number counts of violations between the two number periods compared, looking for any large differences in distribution or distinct peaks. We observed that the distribution of violation counts between 2025 and 2026 were relatively similar, with flat values throughout most months and a sharp peak in the late spring/early summer months. We zoomed in on the peaks to see whether there was statistical inference we could make, but after doing some research, the likely reason we saw peaks were due to NYC heat season, which runs through May 31st and the Housing Preservation and Development violation records often close out backlogged spring inspections at the end.
+
+### Were boroughs impacted differently?
+
+Next, we investigated whether the borough-specific code violations saw differences between the years. In our observations, it was remarkably similar between each borough between the two years, with even Brooklyn and Queens experiencing the peak of code violations at the same time. Creating a table that marked the change in number of code violations between boroughs, we can see that the change was less than 10% between 2026 and 2025, except for Staten island that saw an increase by 15 percent. However, due to the relatively small sample size in Staten Island compared to the other boroughs and lack of change in the other boroughs, our results fail to reject the notion that Mamdani's time as mayor has impacted the Housing Maintenance Violation Code. 
+
+| Borough | Change in Violation Code Counts |
+| --- | ---: |
+| Bronx | −00.5% |
+| Brooklyn | +5.0% |
+| Manhattan | +8.3% |
+| Queens | +2.6% |
+| Staten Island | +15.2% |
+
 ## 311 Service Requests
 
 ### How did request counts change by borough?
@@ -328,6 +409,14 @@ We also explored weekday versus weekend ridership, month-by-borough changes, and
 
 ## Housing Maintenance Code Violations
 
+### Does class of violation impact results
+
+Further stratifying our data, we can investigate whether class of violation reveals differences in our data, where class is split into four classes: Class A (non-hazardous), Class B (hazardous), Class C (immediately hazardous) and Class I (information orders). In our observations, we see that the stratified distributions still share similar shapes between 2025 and 2026. When we calculate the differences per borough per class, we can see that the majority of the changes are positive, and after removing the low sample size for class I, we see an even larger proportion of differences that are positive. This would point to Mamdani's time as mayor having a positive association with code violation counts.
+
+### Does Rent-Impairing status impact violation results
+
+Instead of stratifying into class, we can identify whether rent-impairing status, which describes is a physical condition severe enough to where the tenant has the legal power to withhold rent if it is not fixed within a certain time period, can impact our results. We observe that the proportion of rent-impairing code violations in all violations from 2025 to 2026 shows a positive increase along all boroughs. 
+
 ## 311 Service Requests
 
 We used a Pearson chi-square test of independence to assess whether the mix of 311 service requests differed between 2025 and 2026. We summed requests across months and boroughs to create a table of counts for each year and each of the 13 selected complaint types. Both years covered January 1 through November 15. The null hypothesis was that each complaint type accounted for the same proportion of requests in both years.
@@ -350,6 +439,20 @@ We first fit a citywide model with year, borough, day of week, and month as pred
 
 ## Housing Maintenance Code Violations
 
+## Housing Maintenance Code Violations
+
+Observing Housing Maintenance Code Violations from Jan 1st to Nov 15th in 2025, which included 752,821 observations, and from Jan 1st to Nov 15th in 2026, which included 778,791 observations, we found that the total number counts and distribution between the years are similar. Stratifying by borough shows a likely positive association between number of code violations from 2025 to 2026. Further stratifying into violation code class, we see that 75% of change of number of violation codes between the two time periods increases and removing the small sample size of class I, we see than proportion jump to 80% of changes are positive. Lastly, filtering by violation codes that were rent-impairing, we can see that every borough had an increasing proportion of violation codes be rent-impairing. 
+
+| Borough | Proportion of Rent-Impairing Code Violations |
+| --- | ---: |
+| Bronx | 7.4% | 8.1% |
+| Brooklyn | 7.4% | 7.9% |
+| Manhattan | 9.1% | 10.1% |
+| Queens | 5.5% | 6.0% |
+| Staten Island | 4.9% | 5.3% |
+
+While the absolute changes are relatively small, the relative changes range from 5-10%, which is significant when considering how similar the number count of code violations are.
+
 ## 311 Service Requests
 
 Across the 13 selected complaint types, requests increased from 873,710 in 2025 to 924,483 in 2026, a 5.8% increase. The distribution of requests across complaint types also differed by year (χ²(12) = 43,343.50, p < 0.001). Cramér’s V was 0.1553, indicating a modest association. Water Maintenance and Street Condition had the largest positive standardized residuals in 2026, and residential noise had the largest negative residual.
@@ -367,6 +470,12 @@ After adjusting for borough, day of week, and month, citywide subway ridership w
 ## Unemployment
 
 ## Housing Maintenance Code Violations
+
+While the overall changes to the number of housing code violations per borough were negligible, we were able to identify patterns in our data that suggest that Mamdani's time as mayor has subtly increased the number of code violation, especially when considering rent-impairing code violations. Since Mamdani's policies targeted freezing low-rent apartments and ensuring that they were in proper living condition, which protects the renters, there is a possibility that violations that had landlords had not previously been considered not rent-impairing had changed status. 
+
+Seeing similar changes when stratifying by class further empowers our evidence that Mamdani's time as mayor has increased the number of code violations across classes as well. However, this doesn't strictly mean that the absolute number of code violations observed increased, but rather could be the number of recognized code violations and renter empowerment that caused the slight rise. 
+
+The limitations of this dataset and analysis is that there are many different confounders that can impact our data, most obvious would be weather. Since our data doesn't include any weather tracking statistics, its impossible to know for certain which regions experienced worse or better weather than the prior year.
 
 ## 311 Service Requests
 
@@ -391,6 +500,8 @@ Our regression models treat each day as an independent observation, even though 
 ## Unemployment
 
 ## Housing Maintenance Code Violations
+
+In the year before Mamdani took office compared to his first year in office, we found that the proportion of rent-impairing housing maintenance code violations increased among all borough by 5-10%. Observing other subgroups like class and larger groups like total monthly count per borough, we see the change in the number of code violations is inconsistent as the distribution follows similarly between the two years. As more focus is placed on renter-landlord equality, we can argue that an increase of recognized code violations, especially rent-impairing, is an indication of movement towards improved living conditions for NYC residents.
 
 ## 311 Service Requests
 
