@@ -439,8 +439,6 @@ We first fit a citywide model with year, borough, day of week, and month as pred
 
 ## Housing Maintenance Code Violations
 
-## Housing Maintenance Code Violations
-
 Observing Housing Maintenance Code Violations from Jan 1st to Nov 15th in 2025, which included 752,821 observations, and from Jan 1st to Nov 15th in 2026, which included 778,791 observations, we found that the total number counts and distribution between the years are similar. Stratifying by borough shows a likely positive association between number of code violations from 2025 to 2026. Further stratifying into violation code class, we see that 75% of change of number of violation codes between the two time periods increases and removing the small sample size of class I, we see than proportion jump to 80% of changes are positive. Lastly, filtering by violation codes that were rent-impairing, we can see that every borough had an increasing proportion of violation codes be rent-impairing. 
 
 | Borough | Proportion of Rent-Impairing Code Violations |
@@ -451,7 +449,7 @@ Observing Housing Maintenance Code Violations from Jan 1st to Nov 15th in 2025, 
 | Queens | 5.5% | 6.0% |
 | Staten Island | 4.9% | 5.3% |
 
-While the absolute changes are relatively small, the relative changes range from 5-10%, which is significant when considering how similar the number count of code violations are.
+While the absolute changes are relatively small, the relative changes range from 5-10% are statistically significant, verified by a two sample proportion test with p-values below 0.05 for 4 out of the 5 boroughs.
 
 ## 311 Service Requests
 
@@ -501,7 +499,7 @@ Our regression models treat each day as an independent observation, even though 
 
 ## Housing Maintenance Code Violations
 
-In the year before Mamdani took office compared to his first year in office, we found that the proportion of rent-impairing housing maintenance code violations increased among all borough by 5-10%. Observing other subgroups like class and larger groups like total monthly count per borough, we see the change in the number of code violations is inconsistent as the distribution follows similarly between the two years. As more focus is placed on renter-landlord equality, we can argue that an increase of recognized code violations, especially rent-impairing, is an indication of movement towards improved living conditions for NYC residents.
+In the year before Mamdani took office compared to his first year in office, we found that the proportion of rent-impairing housing maintenance code violations increased among all borough by 5-10%, which was statistically significant (p-value < 0.05) for 4 out of the 5. Observing other subgroups like class and larger groups like total monthly count per borough, we see the change in the number of code violations is inconsistent as the distribution follows similarly between the two years. As more focus is placed on renter-landlord equality, we can argue that an increase of recognized code violations, especially rent-impairing, is an indication of movement towards improved living conditions for NYC residents.
 
 ## 311 Service Requests
 
