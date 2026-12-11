@@ -10,6 +10,105 @@ output:
 
 Building upon our exploratory data analysis, we conduct additional statistical analyses to investigate changes in selected indicators of quality of life across New York City between 2025 and 2026. These analyses aim to quantify observed differences, assess statistical significance, and investigate potential explanations for emerging trends.
 
+## Local Area Unemployment Statistics
+
+```{r, include=FALSE}
+library(tidyverse)
+library(lubridate)
+
+unemployment_df =
+  read_tsv(
+    "data/unemployment.csv",
+    locale = locale(encoding = "UTF-16LE"),
+    col_types = cols(.default = col_character())
+  ) |>
+  janitor::clean_names() |>
+  mutate(
+    year = as.integer(year),
+    month_num = match(month, month.name),
+    date = make_date(year, month_num, 1),
+    across(
+      c(employed, unemployed, labor_force,
+        unemployment_rate),
+      parse_number
+    ),
+    administration = if_else(
+      year >= 2026,
+      "Mamdani", "Pre-Mamdani"
+    ),
+    month = factor(month, levels = month.name)
+  ) |>
+  select(-area_name, -adjusted) |>
+  arrange(date)
+
+unemployment_df
+
+unemployment_compare_df =
+  unemployment_df |>
+  filter(month_num <= 9)
+```
+
+Although our exploratory analysis shows lower unemployment rates during the summer of 2026, a decline in unemployment does not necessarily indicate increased employment opportunities. To further investigate this pattern, we examine the employed population, unemployed population, and total labor force.
+
+```{r unemployment-workforce, echo=FALSE, warning=FALSE, message=FALSE, fig.width=9, fig.height=8, fig.align="center"}
+unemployment_compare_df |>
+  select(year, month, employed,
+         unemployed, labor_force) |>
+  pivot_longer(
+    cols = c(employed, unemployed, labor_force),
+    names_to = "indicator",
+    values_to = "population"
+  ) |>
+  mutate(
+    indicator = recode(
+      indicator,
+      employed = "Employed Population",
+      unemployed = "Unemployed Population",
+      labor_force = "Total Labor Force"
+    )
+  ) |>
+  ggplot(
+    aes(
+      x = month,
+      y = population,
+      color = factor(year),
+      group = year
+    )
+  ) +
+  geom_line(linewidth = 0.8) +
+  geom_point(size = 2) +
+  facet_wrap(
+    ~ indicator,
+    scales = "free_y",
+    ncol = 1
+  ) +
+  scale_color_manual(
+    values = c(
+      "2025" = "#006BB6",
+      "2026" = "#D55E00"
+    )
+  ) +
+  scale_y_continuous(
+    labels = scales::label_comma()
+  ) +
+  labs(
+    title = "NYC Labor Market Indicators",
+    subtitle = "Comparison between January–September 2025 and 2026",
+    x = "Month",
+    y = "Number of people",
+    color = "Year"
+  ) +
+  theme_minimal() +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1),
+    legend.position = "bottom"
+  )
+```
+Employment levels in 2026 were generally higher than those in 2025 during the first seven months, peaking at approximately 4.22 million in March. However, employment fell below the corresponding 2025 levels in August and September. The total labor force also shifted from higher levels during the first six months to lower levels from July through September.
+
+Although the unemployed population decreased considerably during the summer of 2026 relative to 2025, the simultaneous decline in employment and labor force size in August and September suggests that lower unemployment rates may partly reflect a shrinking labor force rather than increased employment opportunities alone. Therefore, unemployment rates should be interpreted alongside other labor market indicators when evaluating economic well-being.
+
+
 ## Housing Maintenance Code Violations
 
 For some additional analysis, we can investigate which subgroups of our data were positively or negatively impacted through Mamdani's time as Mayor. One crucial variable we can analyze in "class", which represents the severity of the code violation and includes Class A (non-hazardous), Class B (hazardous), Class C (immediately hazardous) and Class I (information orders). 
@@ -457,103 +556,6 @@ Citywide, daily subway ridership was an estimated 2.6% higher in 2026 than in 20
 
 Daily ridership is correlated over time, so these models likely understate uncertainty, and confidence intervals should be interpreted cautiously. Holidays and weather events are also not accounted for, which may impact ridership behavior in uncharacteristic ways. Finally, these estimates overall reflect associations rather than causal effects of policy changes. 
 
-## Local Area Unemployment Statistics
-
-```{r, include=FALSE}
-library(tidyverse)
-library(lubridate)
-
-unemployment_df =
-  read_tsv(
-    "data/unemployment.csv",
-    locale = locale(encoding = "UTF-16LE"),
-    col_types = cols(.default = col_character())
-  ) |>
-  janitor::clean_names() |>
-  mutate(
-    year = as.integer(year),
-    month_num = match(month, month.name),
-    date = make_date(year, month_num, 1),
-    across(
-      c(employed, unemployed, labor_force,
-        unemployment_rate),
-      parse_number
-    ),
-    administration = if_else(
-      year >= 2026,
-      "Mamdani", "Pre-Mamdani"
-    ),
-    month = factor(month, levels = month.name)
-  ) |>
-  select(-area_name, -adjusted) |>
-  arrange(date)
-
-unemployment_df
-
-unemployment_compare_df =
-  unemployment_df |>
-  filter(month_num <= 9)
-```
-
-Although our exploratory analysis shows lower unemployment rates during the summer of 2026, a decline in unemployment does not necessarily indicate increased employment opportunities. To further investigate this pattern, we examine the employed population, unemployed population, and total labor force.
-
-```{r unemployment-workforce, echo=FALSE, warning=FALSE, message=FALSE, fig.width=9, fig.height=8, fig.align="center"}
-unemployment_compare_df |>
-  select(year, month, employed,
-         unemployed, labor_force) |>
-  pivot_longer(
-    cols = c(employed, unemployed, labor_force),
-    names_to = "indicator",
-    values_to = "population"
-  ) |>
-  mutate(
-    indicator = recode(
-      indicator,
-      employed = "Employed Population",
-      unemployed = "Unemployed Population",
-      labor_force = "Total Labor Force"
-    )
-  ) |>
-  ggplot(
-    aes(
-      x = month,
-      y = population,
-      color = factor(year),
-      group = year
-    )
-  ) +
-  geom_line(linewidth = 0.8) +
-  geom_point(size = 2) +
-  facet_wrap(
-    ~ indicator,
-    scales = "free_y",
-    ncol = 1
-  ) +
-  scale_color_manual(
-    values = c(
-      "2025" = "#006BB6",
-      "2026" = "#D55E00"
-    )
-  ) +
-  scale_y_continuous(
-    labels = scales::label_comma()
-  ) +
-  labs(
-    title = "NYC Labor Market Indicators",
-    subtitle = "Comparison between January–September 2025 and 2026",
-    x = "Month",
-    y = "Number of people",
-    color = "Year"
-  ) +
-  theme_minimal() +
-  theme(
-    axis.text.x = element_text(angle = 45, hjust = 1),
-    legend.position = "bottom"
-  )
-```
-Employment levels in 2026 were generally higher than those in 2025 during the first seven months, peaking at approximately 4.22 million in March. However, employment fell below the corresponding 2025 levels in August and September. The total labor force also shifted from higher levels during the first six months to lower levels from July through September.
-
-Although the unemployed population decreased considerably during the summer of 2026 relative to 2025, the simultaneous decline in employment and labor force size in August and September suggests that lower unemployment rates may partly reflect a shrinking labor force rather than increased employment opportunities alone. Therefore, unemployment rates should be interpreted alongside other labor market indicators when evaluating economic well-being.
 
 ## Park Inspection Program
 

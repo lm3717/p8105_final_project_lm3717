@@ -381,188 +381,6 @@ complete and multi-faceted analysis of Mamdani’s impact in New York’s
 Quality of Life. Using concepts from class, we import and tidy data,
 adjust our observations to show different findings, and visualize our
 results for interpretation and discussion.</p>
-<div id="housing-maintenance-code-violations" class="section level1">
-<h1>Housing Maintenance Code Violations</h1>
-<p>We first import our dataset, set the NA values, and clean the names
-so that they have consistent formatting. Starting with some simple
-analysis, we can take a look at the raw number of violations per month
-in 2025 compared to 2026. We count a violation as the day its inspected,
-and we can confirm that there are 0 data entries with missing inspection
-dates. Additionally there are 0 missing approved dates, so all
-inspections in this dataset are followed by an approval.</p>
-<p><img src="eda_files/figure-html/unnamed-chunk-3-1.png" alt="" width="672" /></p>
-<p>As we can see in this initial plot, the average monthly number of
-violations between 2025 and 2026 is similar, with both peaking in
-May/June and relatively consistent numbers for the other months. Note,
-November monthly count for both years is low because we only counted
-half of the month. Since it seems like the most change happens during
-the late spring and early summer months, we can zoom in on the daily
-count distribution for those months.</p>
-<p><img src="eda_files/figure-html/unnamed-chunk-4-1.png" alt="" width="672" /></p>
-<p>Looking at the plot above, we can see peaks for 2025 between June 4th
-and June 13th, and for 2026, the peak is between May 1st to May 9th.
-After conducting some literature review and web surfing, we were able to
-find that that the NYC heat season runs through May 31st, so when the
-season comes to an end, the Housing Preservation and Development
-violation records often close out backlogged spring inspections, which
-would explain some of the increase during those periods. Ignoring those
-two peaks, the violation counts are remarkably similar between the two
-years, with 2026 having slightly increased numbers during this period.
-From this plot alone, there is insufficient evidence that Mandani’s
-changes to rent stabilization and housing increased or decreased the
-number of housing violations in NYC as a whole.</p>
-<p>Instead of looking at NYC as a whole, we can break down the
-violations between different boroughs, given that Mandani’s policies had
-a variety of impact on different areas. To do this, we re-create our
-violation count dataset, but include a grouping by borough.</p>
-<p><img src="eda_files/figure-html/unnamed-chunk-5-1.png" alt="" width="672" /></p>
-<p>We can also show in a table the different total counts per borough
-per year.</p>
-<table>
-<thead>
-<tr class="header">
-<th align="left">borough</th>
-<th align="right">years_2025</th>
-<th align="right">years_2026</th>
-<th align="right">change</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td align="left">BRONX</td>
-<td align="right">275993</td>
-<td align="right">274668</td>
-<td align="right">-0.005</td>
-</tr>
-<tr class="even">
-<td align="left">BROOKLYN</td>
-<td align="right">244683</td>
-<td align="right">257026</td>
-<td align="right">0.050</td>
-</tr>
-<tr class="odd">
-<td align="left">MANHATTAN</td>
-<td align="right">124950</td>
-<td align="right">135376</td>
-<td align="right">0.083</td>
-</tr>
-<tr class="even">
-<td align="left">QUEENS</td>
-<td align="right">93418</td>
-<td align="right">95855</td>
-<td align="right">0.026</td>
-</tr>
-<tr class="odd">
-<td align="left">STATEN ISLAND</td>
-<td align="right">13777</td>
-<td align="right">15866</td>
-<td align="right">0.152</td>
-</tr>
-</tbody>
-</table>
-<p>From the table, we can see that most of the boroughs, when measuring
-by total violations counted yearly, are minimally impacted between last
-year and when Mamdani took office. You could argue that the Mamdani’s
-era has increased the number of violations, but potential variance and
-confounders that are related to housing violations, given the magnitude
-of change, could explain the changes and do not allow us to make
-concrete associations.</p>
-</div>
-<div id="service-requests" class="section level1">
-<h1>311 Service Requests</h1>
-<p>To examine changes in reported quality-of-life concerns across New
-York City, we analyze 311 service requests across 13 selected complaint
-categories. Consistent with our four other dataset analyses, we compare
-January 1 through November 15 of 2025 and 2026, allowing for equivalent
-observation periods across both years.</p>
-<p>We begin by examining the total number of reported quality-of-life
-complaints across the five boroughs in 2025 and 2026.</p>
-<p><img src="eda_files/figure-html/unnamed-chunk-8-1.png" alt="" width="672" /></p>
-<p>During our initial exploratory analysis, we identified a substantial
-increase in Water Maintenance complaints, potentially reflecting changes
-in 311 complaint classification rather than changes in infrastructure
-conditions. To assess whether this influences our findings, we compare
-borough-level percentage changes with and without Water Maintenance
-complaints.</p>
-<p><img src="eda_files/figure-html/unnamed-chunk-10-1.png" alt="" width="672" /></p>
-<p>The sensitivity analysis reveals that the direction of year-over-year
-changes in reported quality-of-life complaints remains consistent after
-excluding Water Maintenance complaints. Queens (19.2%), Staten Island
-(19.1%), Brooklyn (13.5%), and Manhattan (5.6%) experienced increases,
-while the Bronx experienced a 22.3% decrease. Although excluding Water
-Maintenance reduces the magnitude of increases across four boroughs, the
-overall geographic pattern remains unchanged. These findings suggest
-that the observed differences are not solely attributable to potential
-changes in water-related complaint classification. However, changes in
-reported complaint volume do not necessarily reflect equivalent changes
-in underlying quality-of-life conditions.</p>
-<p>To better understand the factors contributing to these borough-level
-trends, we examine year-over-year percentage changes across individual
-complaint categories. Water Maintenance complaints are excluded to
-improve comparability between the two observation periods.</p>
-<p><img src="eda_files/figure-html/unnamed-chunk-12-1.png" alt="" width="864" /></p>
-<p>Across all five boroughs, street condition, indoor air quality, and
-dirty condition complaints increased between 2025 and 2026, while rodent
-and lead complaints decreased. Street condition complaints experienced
-particularly substantial increases, ranging from 56% in Manhattan to
-106% in Queens. Other complaint categories exhibited considerable
-geographic variation, particularly vehicle noise, residential noise, and
-air quality. Notably, the Bronx experienced a 43% decrease in
-residential noise complaints despite increases across several other
-categories. These findings highlight the importance of examining
-individual complaint categories rather than relying solely on aggregate
-complaint volumes when assessing changes in quality of life across New
-York City.</p>
-</div>
-<div id="mta-daily-ridership-and-traffic" class="section level1">
-<h1>MTA Daily Ridership and Traffic</h1>
-<p>To examine changes in New Yorkers’ travel methods around the city, we
-analyzed MTA ridership using two datasets from NY Open Data: daily
-citywide bus and subway ridership, and hourly subway ridership. These
-datasets were summarized into daily totals by borough and monthly totals
-by fare type, utilizing data ranging from January 1st to November 15th
-of 2025 and 2026. The data were downloaded and cleaned in a separate R
-markdown before being saved as separate CSV files for ease of use.</p>
-<p>We begin by comparing average daily subway ridership in each borough
-between the two years.</p>
-<p><img src="eda_files/figure-html/unnamed-chunk-14-1.png" alt="" width="672" /></p>
-<p>Average daily subway ridership increased in four of the five
-boroughs. Staten Island had the largest increase (about 4.5%), followed
-by Manhattan and Brooklyn (around 3% each) and Queens (about 1%). The
-Bronx was the only borough with a decline, at about 1.5%. Notably, the
-Bronx was also the only borough where reported 311 quality-of-life
-complaints decreased.</p>
-<p>To see whether these trends extended beyond the subway, we compared
-modes of transport, observing monthly changes in citywide bus and subway
-ridership.</p>
-<p><img src="eda_files/figure-html/unnamed-chunk-15-1.png" alt="" width="672" /></p>
-<p>Subway ridership was slightly higher than it was in 2025 for most of
-the year. Bus ridership followed a different pattern: it was 5–15% below
-2025 levels from January through September, then returned to around 2025
-levels in October and November. Bus ridership counts are largely
-estimated from fare payments. Due to this fact, we recognized that
-changes in fare collection methods should be considered when
-interpreting these findings.</p>
-<p>Finally, we examined changes in subway ridership by fare type. A
-major shift in fare payment systems occurred when the MTA ended
-MetroCard sales at the end of 2025 and moved riders to OMNY. Due to
-this, we combined MetroCard and OMNY ridership within each rider group
-so both payment methods were counted as the same type of ridership.</p>
-<p><img src="eda_files/figure-html/unnamed-chunk-16-1.png" alt="" width="672" /></p>
-<p>Ridership grew the most among reduced-fare riders, defined as seniors
-and people with disabilities (about 22%) and Fair Fares users (about
-16%). Full-fare ridership increased only slightly (about 2%), student
-ridership decreased slightly (about 3%), and the “Other” category had
-the largest decrease (about 14%). Part of the growth for reduced-fare
-ridership may be a result of more accurate classification after the
-switch to OMNY. A logical next step might be comparing these results
-with Fair Fares enrollment data to determine how much of this growth
-reflects true new riders versus reclassified riders.</p>
-<p>Overall, subway ridership grew modestly in 2026, with the most
-distinctive increases in reduced-fare riders and in every borough except
-the Bronx. Bus ridership lagged behind 2025’s rates for most of the
-year.</p>
-</div>
 <div id="local-area-unemployment-statistics" class="section level1">
 <h1>Local Area Unemployment Statistics</h1>
 <p>To evaluate changes in NYC’s economic well-being, we examine monthly
@@ -714,6 +532,188 @@ employment and labor force size, the nearly unchanged mean unemployment
 rate suggests limited overall improvement in labor market conditions
 compared with 2025.</p>
 </div>
+<div id="housing-maintenance-code-violations" class="section level1">
+<h1>Housing Maintenance Code Violations</h1>
+<p>We first import our dataset, set the NA values, and clean the names
+so that they have consistent formatting. Starting with some simple
+analysis, we can take a look at the raw number of violations per month
+in 2025 compared to 2026. We count a violation as the day its inspected,
+and we can confirm that there are 0 data entries with missing inspection
+dates. Additionally there are 0 missing approved dates, so all
+inspections in this dataset are followed by an approval.</p>
+<p><img src="eda_files/figure-html/unnamed-chunk-4-1.png" alt="" width="672" /></p>
+<p>As we can see in this initial plot, the average monthly number of
+violations between 2025 and 2026 is similar, with both peaking in
+May/June and relatively consistent numbers for the other months. Note,
+November monthly count for both years is low because we only counted
+half of the month. Since it seems like the most change happens during
+the late spring and early summer months, we can zoom in on the daily
+count distribution for those months.</p>
+<p><img src="eda_files/figure-html/unnamed-chunk-5-1.png" alt="" width="672" /></p>
+<p>Looking at the plot above, we can see peaks for 2025 between June 4th
+and June 13th, and for 2026, the peak is between May 1st to May 9th.
+After conducting some literature review and web surfing, we were able to
+find that that the NYC heat season runs through May 31st, so when the
+season comes to an end, the Housing Preservation and Development
+violation records often close out backlogged spring inspections, which
+would explain some of the increase during those periods. Ignoring those
+two peaks, the violation counts are remarkably similar between the two
+years, with 2026 having slightly increased numbers during this period.
+From this plot alone, there is insufficient evidence that Mandani’s
+changes to rent stabilization and housing increased or decreased the
+number of housing violations in NYC as a whole.</p>
+<p>Instead of looking at NYC as a whole, we can break down the
+violations between different boroughs, given that Mandani’s policies had
+a variety of impact on different areas. To do this, we re-create our
+violation count dataset, but include a grouping by borough.</p>
+<p><img src="eda_files/figure-html/unnamed-chunk-6-1.png" alt="" width="672" /></p>
+<p>We can also show in a table the different total counts per borough
+per year.</p>
+<table>
+<thead>
+<tr class="header">
+<th align="left">borough</th>
+<th align="right">years_2025</th>
+<th align="right">years_2026</th>
+<th align="right">change</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">BRONX</td>
+<td align="right">275993</td>
+<td align="right">274668</td>
+<td align="right">-0.005</td>
+</tr>
+<tr class="even">
+<td align="left">BROOKLYN</td>
+<td align="right">244683</td>
+<td align="right">257026</td>
+<td align="right">0.050</td>
+</tr>
+<tr class="odd">
+<td align="left">MANHATTAN</td>
+<td align="right">124950</td>
+<td align="right">135376</td>
+<td align="right">0.083</td>
+</tr>
+<tr class="even">
+<td align="left">QUEENS</td>
+<td align="right">93418</td>
+<td align="right">95855</td>
+<td align="right">0.026</td>
+</tr>
+<tr class="odd">
+<td align="left">STATEN ISLAND</td>
+<td align="right">13777</td>
+<td align="right">15866</td>
+<td align="right">0.152</td>
+</tr>
+</tbody>
+</table>
+<p>From the table, we can see that most of the boroughs, when measuring
+by total violations counted yearly, are minimally impacted between last
+year and when Mamdani took office. You could argue that the Mamdani’s
+era has increased the number of violations, but potential variance and
+confounders that are related to housing violations, given the magnitude
+of change, could explain the changes and do not allow us to make
+concrete associations.</p>
+</div>
+<div id="service-requests" class="section level1">
+<h1>311 Service Requests</h1>
+<p>To examine changes in reported quality-of-life concerns across New
+York City, we analyze 311 service requests across 13 selected complaint
+categories. Consistent with our four other dataset analyses, we compare
+January 1 through November 15 of 2025 and 2026, allowing for equivalent
+observation periods across both years.</p>
+<p>We begin by examining the total number of reported quality-of-life
+complaints across the five boroughs in 2025 and 2026.</p>
+<p><img src="eda_files/figure-html/unnamed-chunk-9-1.png" alt="" width="672" /></p>
+<p>During our initial exploratory analysis, we identified a substantial
+increase in Water Maintenance complaints, potentially reflecting changes
+in 311 complaint classification rather than changes in infrastructure
+conditions. To assess whether this influences our findings, we compare
+borough-level percentage changes with and without Water Maintenance
+complaints.</p>
+<p><img src="eda_files/figure-html/unnamed-chunk-11-1.png" alt="" width="672" /></p>
+<p>The sensitivity analysis reveals that the direction of year-over-year
+changes in reported quality-of-life complaints remains consistent after
+excluding Water Maintenance complaints. Queens (19.2%), Staten Island
+(19.1%), Brooklyn (13.5%), and Manhattan (5.6%) experienced increases,
+while the Bronx experienced a 22.3% decrease. Although excluding Water
+Maintenance reduces the magnitude of increases across four boroughs, the
+overall geographic pattern remains unchanged. These findings suggest
+that the observed differences are not solely attributable to potential
+changes in water-related complaint classification. However, changes in
+reported complaint volume do not necessarily reflect equivalent changes
+in underlying quality-of-life conditions.</p>
+<p>To better understand the factors contributing to these borough-level
+trends, we examine year-over-year percentage changes across individual
+complaint categories. Water Maintenance complaints are excluded to
+improve comparability between the two observation periods.</p>
+<p><img src="eda_files/figure-html/unnamed-chunk-13-1.png" alt="" width="864" /></p>
+<p>Across all five boroughs, street condition, indoor air quality, and
+dirty condition complaints increased between 2025 and 2026, while rodent
+and lead complaints decreased. Street condition complaints experienced
+particularly substantial increases, ranging from 56% in Manhattan to
+106% in Queens. Other complaint categories exhibited considerable
+geographic variation, particularly vehicle noise, residential noise, and
+air quality. Notably, the Bronx experienced a 43% decrease in
+residential noise complaints despite increases across several other
+categories. These findings highlight the importance of examining
+individual complaint categories rather than relying solely on aggregate
+complaint volumes when assessing changes in quality of life across New
+York City.</p>
+</div>
+<div id="mta-daily-ridership-and-traffic" class="section level1">
+<h1>MTA Daily Ridership and Traffic</h1>
+<p>To examine changes in New Yorkers’ travel methods around the city, we
+analyzed MTA ridership using two datasets from NY Open Data: daily
+citywide bus and subway ridership, and hourly subway ridership. These
+datasets were summarized into daily totals by borough and monthly totals
+by fare type, utilizing data ranging from January 1st to November 15th
+of 2025 and 2026. The data were downloaded and cleaned in a separate R
+markdown before being saved as separate CSV files for ease of use.</p>
+<p>We begin by comparing average daily subway ridership in each borough
+between the two years.</p>
+<p><img src="eda_files/figure-html/unnamed-chunk-15-1.png" alt="" width="672" /></p>
+<p>Average daily subway ridership increased in four of the five
+boroughs. Staten Island had the largest increase (about 4.5%), followed
+by Manhattan and Brooklyn (around 3% each) and Queens (about 1%). The
+Bronx was the only borough with a decline, at about 1.5%. Notably, the
+Bronx was also the only borough where reported 311 quality-of-life
+complaints decreased.</p>
+<p>To see whether these trends extended beyond the subway, we compared
+modes of transport, observing monthly changes in citywide bus and subway
+ridership.</p>
+<p><img src="eda_files/figure-html/unnamed-chunk-16-1.png" alt="" width="672" /></p>
+<p>Subway ridership was slightly higher than it was in 2025 for most of
+the year. Bus ridership followed a different pattern: it was 5–15% below
+2025 levels from January through September, then returned to around 2025
+levels in October and November. Bus ridership counts are largely
+estimated from fare payments. Due to this fact, we recognized that
+changes in fare collection methods should be considered when
+interpreting these findings.</p>
+<p>Finally, we examined changes in subway ridership by fare type. A
+major shift in fare payment systems occurred when the MTA ended
+MetroCard sales at the end of 2025 and moved riders to OMNY. Due to
+this, we combined MetroCard and OMNY ridership within each rider group
+so both payment methods were counted as the same type of ridership.</p>
+<p><img src="eda_files/figure-html/unnamed-chunk-17-1.png" alt="" width="672" /></p>
+<p>Ridership grew the most among reduced-fare riders, defined as seniors
+and people with disabilities (about 22%) and Fair Fares users (about
+16%). Full-fare ridership increased only slightly (about 2%), student
+ridership decreased slightly (about 3%), and the “Other” category had
+the largest decrease (about 14%). Part of the growth for reduced-fare
+ridership may be a result of more accurate classification after the
+switch to OMNY. A logical next step might be comparing these results
+with Fair Fares enrollment data to determine how much of this growth
+reflects true new riders versus reclassified riders.</p>
+<p>Overall, subway ridership grew modestly in 2026, with the most
+distinctive increases in reduced-fare riders and in every borough except
+the Bronx. Bus ridership lagged behind 2025’s rates for most of the
+year.</p>
+</div>
 <div id="park-inspection-program" class="section level1">
 <h1>Park Inspection Program</h1>
 <p>To evaluate changes in the quality and maintenance of NYC’s public
@@ -726,30 +726,13 @@ unacceptable ratings as the primary indicator of park conditions.</p>
 <div id="overall-inspection-ratings-in-2025-and-2026"
 class="section level2">
 <h2>Overall Inspection Ratings in 2025 and 2026</h2>
-<pre class="r"><code>year_summary &lt;- park_inspection |&gt;
-  group_by(calendar_year) |&gt;
-  summarize(
-    n_inspections = n(),
-    n_properties = n_distinct(prop_id),
-    n_A = sum(overall_condition == &quot;A&quot;, na.rm = TRUE),
-    n_U = sum(overall_condition == &quot;U&quot;, na.rm = TRUE),
-    n_N = sum(overall_condition == &quot;N&quot;, na.rm = TRUE),
-    n_rated_A_or_U = n_A + n_U,
-    a_share = if_else(
-      n_rated_A_or_U &gt; 0,
-      n_A / n_rated_A_or_U,
-      NA_real_
-    ),
-    .groups = &quot;drop&quot;
-  ) |&gt;
-  mutate(a_share = scales::percent(a_share, accuracy = 0.1))
-
-year_summary</code></pre>
+<pre class="r"><code>year_summary</code></pre>
 <pre><code>## # A tibble: 2 × 8
-##   calendar_year n_inspections n_properties   n_A   n_U   n_N n_rated_A_or_U a_share
-##           &lt;dbl&gt;         &lt;int&gt;        &lt;int&gt; &lt;int&gt; &lt;int&gt; &lt;int&gt;          &lt;int&gt; &lt;chr&gt;  
-## 1          2025          4556         2879  3924   614    18           4538 86.5%  
-## 2          2026          4623         2914  3949   647    27           4596 85.9%</code></pre>
+##   calendar_year n_inspections n_properties   n_A   n_U   n_N n_rated_A_or_U
+##           &lt;dbl&gt;         &lt;int&gt;        &lt;int&gt; &lt;int&gt; &lt;int&gt; &lt;int&gt;          &lt;int&gt;
+## 1          2025          4556         2879  3924   614    18           4538
+## 2          2026          4623         2914  3949   647    27           4596
+## # ℹ 1 more variable: a_share &lt;chr&gt;</code></pre>
 <p><code>A</code> is acceptable, <code>U</code> is unacceptable, and
 <code>N</code> is retained in the rating counts. From January through
 September, NYC Parks conducted 4,556 inspections covering 2,879
@@ -766,74 +749,28 @@ aggregated results may conceal variation throughout the year. We
 therefore examine monthly inspection trends to identify potential
 seasonal patterns.</p>
 <pre><code>## # A tibble: 18 × 9
-##    year  month n_inspections n_properties   n_A   n_U   n_N n_rated_A_or_U a_share
-##    &lt;fct&gt; &lt;fct&gt;         &lt;int&gt;        &lt;int&gt; &lt;int&gt; &lt;int&gt; &lt;int&gt;          &lt;int&gt; &lt;chr&gt;  
-##  1 2025  Jan             549          549   460    85     4            545 84.4%  
-##  2 2025  Feb             495          495   439    54     2            493 89.0%  
-##  3 2025  Mar             538          538   471    66     1            537 87.7%  
-##  4 2025  Apr             542          542   490    51     1            541 90.6%  
-##  5 2025  May             412          412   358    50     4            408 87.7%  
-##  6 2025  Jun             464          464   392    70     2            462 84.8%  
-##  7 2025  Jul             534          534   460    73     1            533 86.3%  
-##  8 2025  Aug             509          509   420    89     0            509 82.5%  
-##  9 2025  Sep             513          513   434    76     3            510 85.1%  
-## 10 2026  Jan             553          553   492    58     3            550 89.5%  
-## 11 2026  Feb             492          492   434    50     8            484 89.7%  
-## 12 2026  Mar             555          555   481    70     4            551 87.3%  
-## 13 2026  Apr             585          585   514    69     2            583 88.2%  
-## 14 2026  May             350          350   293    54     3            347 84.4%  
-## 15 2026  Jun             465          465   393    72     0            465 84.5%  
-## 16 2026  Jul             538          538   438    98     2            536 81.7%  
-## 17 2026  Aug             556          556   449   104     3            553 81.2%  
-## 18 2026  Sep             529          529   455    72     2            527 86.3%</code></pre>
-<pre class="r"><code>monthly_a_share = 
-  ggplot(
-  monthly_summary,
-  aes(x = month, y = a_share, color = year, group = year)
-) +
-  geom_line(linewidth = 0.9, na.rm = TRUE) +
-  geom_point(aes(size = n_inspections), na.rm = TRUE) +
-  scale_y_continuous(
-    labels = scales::label_percent(),
-  breaks = seq(0.75, 0.95, 0.05)
-) +
-coord_cartesian(ylim = c(0.75, 0.95)
-  ) +
-  scale_color_manual(values = c(&quot;2025&quot; = &quot;#F58426&quot;, &quot;2026&quot; = &quot;#006BB6&quot;)) +
-  scale_size_continuous(name = &quot;Inspection records&quot;, range = c(2, 6)) +
-  labs(
-    title = &quot;Share of PIP Inspections Rated Acceptable by Month&quot;,
-    subtitle = &quot;January–September; point size represents monthly inspection count&quot;,
-    x = &quot;Month&quot;,
-    y = &quot;A share among A/U ratings&quot;,
-    color = &quot;Calendar year&quot;
-  ) +
-  theme_minimal() +
-  theme(axis.text.x = element_text(angle = 45, hjust = 1))
-
-monthly_rating_mix &lt;- park_inspection |&gt;
-  filter(overall_condition %in% c(&quot;A&quot;, &quot;U&quot;, &quot;N&quot;)) |&gt;
-  count(calendar_year, month, overall_condition, name = &quot;n&quot;)
-
-monthly_rating_portion = 
-  ggplot(monthly_rating_mix, aes(x = month, y = n, fill = overall_condition)) +
-  geom_col(position = &quot;fill&quot;) +
-  facet_wrap(~ calendar_year, ncol = 1) +
-  scale_y_continuous(labels = scales::label_percent()) +
-  scale_fill_manual(
-    values = c(A = &quot;#006BB6&quot;, U = &quot;#F58426&quot;, N = &quot;#969696&quot;),
-    labels = c(A = &quot;Acceptable (A)&quot;, U = &quot;Unacceptable (U)&quot;, N = &quot;N&quot;)
-  ) +
-  labs(
-    title = &quot;Monthly Mix of Overall Inspection Ratings&quot;,
-    x = &quot;Month&quot;,
-    y = &quot;Share of inspection records&quot;,
-    fill = &quot;Overall condition&quot;
-  ) +
-  theme_minimal() +
-  theme(axis.text.x = element_text(angle = 45, hjust = 1))
-
-(monthly_a_share | monthly_rating_portion) +
+##    year  month n_inspections n_properties   n_A   n_U   n_N n_rated_A_or_U
+##    &lt;fct&gt; &lt;fct&gt;         &lt;int&gt;        &lt;int&gt; &lt;int&gt; &lt;int&gt; &lt;int&gt;          &lt;int&gt;
+##  1 2025  Jan             549          549   460    85     4            545
+##  2 2025  Feb             495          495   439    54     2            493
+##  3 2025  Mar             538          538   471    66     1            537
+##  4 2025  Apr             542          542   490    51     1            541
+##  5 2025  May             412          412   358    50     4            408
+##  6 2025  Jun             464          464   392    70     2            462
+##  7 2025  Jul             534          534   460    73     1            533
+##  8 2025  Aug             509          509   420    89     0            509
+##  9 2025  Sep             513          513   434    76     3            510
+## 10 2026  Jan             553          553   492    58     3            550
+## 11 2026  Feb             492          492   434    50     8            484
+## 12 2026  Mar             555          555   481    70     4            551
+## 13 2026  Apr             585          585   514    69     2            583
+## 14 2026  May             350          350   293    54     3            347
+## 15 2026  Jun             465          465   393    72     0            465
+## 16 2026  Jul             538          538   438    98     2            536
+## 17 2026  Aug             556          556   449   104     3            553
+## 18 2026  Sep             529          529   455    72     2            527
+## # ℹ 1 more variable: a_share &lt;chr&gt;</code></pre>
+<pre class="r"><code>(monthly_a_share | monthly_rating_portion) +
   plot_layout(widths = c(1, 1)) +
   plot_annotation(
     title = &quot;Monthly Park Inspection Outcomes&quot;,
@@ -846,8 +783,8 @@ monthly_rating_portion =
     axis.text.x = element_text(angle = 0),
     panel.grid.minor = element_blank()
   )</code></pre>
-<p><img src="eda_files/figure-html/monthly-a-share-1.png" alt="" width="100%" style="display: block; margin: auto;" />
-The monthly inspection results show similar patterns across 2025 and
+<p><img src="eda_files/figure-html/unnamed-chunk-21-1.png" alt="" width="100%" style="display: block; margin: auto;" /></p>
+<p>The monthly inspection results show similar patterns across 2025 and
 2026, with acceptable shares generally ranging from 80% to 90%. Both
 years exhibit a decline in acceptable shares during the summer months,
 followed by a recovery in September. This decline is more pronounced in
@@ -864,33 +801,6 @@ inspection records to the All Sites (MAPPED) dataset, which provides
 borough and location information for individual park properties and
 sub-properties. Records are matched using the unique property identifier
 (prop_id).</p>
-<pre class="r"><code>park_sites &lt;- read_csv(
-  &quot;./data/Parks_Inspection_Program_–_All_Sites_MAPPED.csv&quot;,
-  col_types = cols(.default = col_character())
-) |&gt;
-  janitor::clean_names() |&gt;
-  mutate(
-    boro = str_to_upper(str_trim(boro)),
-    borough = case_when(
-      boro == &quot;B&quot; ~ &quot;Brooklyn&quot;,
-      boro == &quot;X&quot; ~ &quot;Bronx&quot;,
-      boro == &quot;M&quot; ~ &quot;Manhattan&quot;,
-      boro == &quot;Q&quot; ~ &quot;Queens&quot;,
-      boro == &quot;R&quot; ~ &quot;Staten Island&quot;,
-      TRUE ~ NA_character_
-    ),
-    acres = readr::parse_number(acres)
-  )
-
-park_inspection_mapped &lt;- park_inspection |&gt;
-  left_join(
-    park_sites |&gt;
-      select(
-        prop_id, prop_num, boro, borough, prop_name, site_name, acres,
-        category, sub_category, rated, public_restroom, multipolygon
-      ),
-    by = &quot;prop_id&quot;
-  )</code></pre>
 <div id="inspection-ratings-by-borough" class="section level3">
 <h3>Inspection Ratings by Borough</h3>
 <p>To examine geographic differences in park conditions, we compare
@@ -932,33 +842,9 @@ equally, meaning that frequently inspected sites contribute more to the
 overall results. To account for differences in inspection coverage, we
 restrict the analysis to sites with acceptable or unacceptable ratings
 in both years and give each site equal weight.</p>
-<pre class="r"><code>matched_borough_plot_data &lt;- matched_sites |&gt;
-  group_by(borough) |&gt;
-  summarize(mean_change = mean(change_in_a_share), .groups = &quot;drop&quot;)
-
-ggplot(
-  matched_borough_plot_data,
-  aes(x = borough, y = mean_change, fill = mean_change &gt;= 0)
-) +
-  geom_col() +
-  geom_hline(yintercept = 0, color = &quot;grey40&quot;) +
-  scale_y_continuous(labels = function(x) sprintf(&quot;%.1f&quot;, x * 100)) +
-  scale_fill_manual(
-    values = c(&quot;TRUE&quot; = &quot;#F58426&quot;, &quot;FALSE&quot; = &quot;#006BB6&quot;),
-    labels = c(&quot;TRUE&quot; = &quot;Higher A share&quot;, &quot;FALSE&quot; = &quot;Lower A share&quot;),
-    name = &quot;Mean change&quot;
-  ) +
-  labs(
-    title = &quot;Change in Acceptable Share by Borough&quot;,
-  subtitle = &quot;Matched sites only; January–September 2026 vs. 2025&quot;,
-  x = NULL,
-  y = &quot;Mean change (percentage points)&quot;,
-  fill = &quot;Direction of change&quot;
-  ) +
-  theme_minimal() +
-  theme(axis.text.x = element_text(angle = 25, hjust = 1))</code></pre>
-<p><img src="eda_files/figure-html/matched-borough-change-plot-1.png" alt="" width="672" />
-Among the matched sites, Manhattan was the only borough to show an
+<pre class="r"><code>Change_Acceptable_Share_by_Borough</code></pre>
+<p><img src="eda_files/figure-html/unnamed-chunk-22-1.png" alt="" width="672" /></p>
+<p>Among the matched sites, Manhattan was the only borough to show an
 increase in its average acceptable share, improving by approximately 1.3
 percentage points. The Bronx experienced the largest decline (1.7
 percentage points), followed by Queens and Brooklyn. Notably, Staten
