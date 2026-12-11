@@ -535,7 +535,32 @@ While overall inspection ratings provide a general assessment of park conditions
 
 The Feature Ratings dataset contains one record per rated park feature and is linked to the inspection dataset through Inspection ID. Consistent with the previous analysis, we compare January–September 2025 and 2026.
 
-```{r import-and-join-feature-ratings}
+```{r import-and-join-feature-ratings, include=FALSE}
+park_inspection <- read_csv(
+  "./data/Parks_Inspection_Program_–_Inspections.csv",
+  col_types = cols(.default = col_character())
+) |>
+  janitor::clean_names() |>
+  filter(inspection_type == "PIP") |>
+  select(-round, -begin_inspection, -end_inspection, -inspector, -inspector2, -comments, -insp_added_date) |>
+  mutate(
+    inspection_date = parse_date_time(
+      date,
+      orders = "Y b d I:M:S p",
+      quiet = TRUE
+    ),
+    calendar_year = year(inspection_date),
+    month_num = month(inspection_date),
+    month = factor(month.abb[month_num], levels = month.abb),
+    season = str_to_title(str_trim(season)),
+    overall_condition = str_to_upper(str_trim(overall_condition)),
+    cleanliness = str_to_upper(str_trim(cleanliness))
+  ) |>
+  filter(
+  calendar_year %in% c(2025, 2026),
+  month_num %in% 1:9
+)
+
 pip_features <- c(
   "Athletic Fields", "Benches", "Fences", "Glass", "Graffiti",
   "Horticultural Areas", "Ice", "Lawns", "Litter", "Paved Surfaces",
@@ -595,7 +620,7 @@ feature_year_summary |>
          n_unacceptable, unacceptable_share)
 ```
 
-```{r feature-year-comparison-plot}
+```{r feature-year-comparison-plot, echo=FALSE}
 feature_order <- feature_year_summary |>
   group_by(feature) |>
   summarize(mean_share = mean(unacceptable_share, na.rm = TRUE), .groups = "drop") |>
@@ -624,7 +649,7 @@ Each point shows the unacceptable share for one feature and year. Point size rep
 #### Year-to-year change in feature ratings
 To assess changes in park conditions between 2025 and 2026, we calculate the difference in unacceptable shares for each feature over the same nine-month period. Positive values indicate a higher unacceptable share in 2026, while negative values indicate an improvement. Only features with eligible ratings in both periods are included.
 
-```{r feature-change: 25-26 change in feature-level unacceptable share}
+```{r feature-change: 25-26 change in feature-level unacceptable share, echo=FALSE}
 feature_change <- feature_year_summary |>
   select(feature, calendar_year, n_feature_ratings, n_unacceptable, unacceptable_share) |>
   pivot_wider(
@@ -665,7 +690,7 @@ Most features (14 out of 17) experienced an increase in unacceptable shares in 2
 
 ### Further into the top 5 features
 Building on the feature-level comparison, we examine monthly trends for the five park features with the highest pooled unacceptable shares across 2025 and 2026: horticultural areas, litter, paved surfaces, trees, and weeds. By comparing the same months across both years, we aim to identify potential seasonal patterns and assess whether these features consistently experience poor conditions or show changes over time.
-```{r top-features-monthly, fig.width=10, fig.height=9}
+```{r top-features-monthly, fig.width=10, fig.height=9, echo=FALSE}
 top_features <- feature_year_summary |>
   group_by(feature) |>
   summarize(
