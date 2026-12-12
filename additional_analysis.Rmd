@@ -757,12 +757,6 @@ feature_monthly <- feature_inspection |>
     year = factor(calendar_year)
   )
 
-feature_monthly |>
-  arrange(feature, calendar_year, month_num) |>
-  mutate(unacceptable_share = scales::percent(unacceptable_share, accuracy = 0.1)) |>
-  select(feature, year, month, n_feature_ratings, n_unacceptable, unacceptable_share) |>
-  knitr::kable(caption = "Monthly unacceptable shares for the five highest-rate features")
-
 ggplot(
   feature_monthly,
   aes(x = month, y = unacceptable_share, color = year, group = year)
