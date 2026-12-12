@@ -531,7 +531,7 @@ and government agencies.</p>
 <td>Public transportation</td>
 </tr>
 <tr class="even">
-<td>Income and Employment</td>
+<td>Local Unemployment</td>
 <td>Economic conditions</td>
 </tr>
 <tr class="odd">
@@ -548,9 +548,64 @@ comparisons and minimize the influence of seasonal variation.</p>
 <h2>Unemployment</h2>
 <div id="data-acquisition" class="section level3">
 <h3>Data Acquisition</h3>
+<p>We obtained monthly employment data from <a
+href="https://dol.ny.gov/local-area-unemployment-statistics">Local Area
+Unemployment Statistics (LAUS)</a> program provided by the New York
+State Department of Labor. The primary variables of interest were the
+unemployment rate, employed population, unemployed population, and total
+labor force. These indicators were selected to evaluate changes in
+employment conditions as a dimension of residents’ economic
+well-being.</p>
+<p>The available data cover January through December 2025 and January
+through October 2026, with the exception of October 2025. To ensure
+consistent observation periods, we restricted our quantitative
+comparisons to January through September of both years, resulting in 18
+monthly observations.</p>
 </div>
 <div id="data-cleaning-and-processing" class="section level3">
 <h3>Data Cleaning and Processing</h3>
+<p>We imported the unemployment dataset using UTF-16LE encoding,
+standardized column names, and converted employment-related variables to
+numeric values. We constructed a date variable, ordered months
+chronologically, created an administration indicator, and removed
+unnecessary columns.</p>
+<pre class="r"><code>library(tidyverse)
+unemployment_df =
+  read_tsv(
+    &quot;data/unemployment.csv&quot;,
+    locale = locale(encoding = &quot;UTF-16LE&quot;),
+    col_types = cols(.default = col_character())
+  ) |&gt;
+  janitor::clean_names() |&gt;
+  mutate(
+    year = as.integer(year),
+    month_num = match(month, month.name),
+    date = make_date(year, month_num, 1),
+    across(
+      c(employed, unemployed, labor_force,
+        unemployment_rate),
+      parse_number
+    ),
+    administration = if_else(
+      year &gt;= 2026,
+      &quot;Mamdani&quot;, &quot;Pre-Mamdani&quot;
+    ),
+    month = factor(month, levels = month.name)
+  ) |&gt;
+  select(-area_name, -adjusted) |&gt;
+  arrange(date)
+
+unemployment_df</code></pre>
+<p>The missing October 2025 observation was represented as a gap in the
+visualization without imputation. Year-over-year comparisons and summary
+statistics were restricted to January through September of both years to
+ensure consistent observation periods.</p>
+<pre class="r"><code>unemployment_compare_df =
+  unemployment_df |&gt;
+  filter(
+    year %in% c(2025, 2026),
+    month_num &lt;= 9
+  )</code></pre>
 </div>
 </div>
 <div id="housing-maintenance-code-violations" class="section level2">
@@ -852,6 +907,32 @@ are provided on our <a href="data.html">Data page</a>.</p>
 <h1>Exploratory Data Analysis</h1>
 <div id="unemployment-1" class="section level2">
 <h2>Unemployment</h2>
+<div
+id="how-did-monthly-unemployment-rates-change-between-2025-and-2026"
+class="section level3">
+<h3>How did monthly unemployment rates change between 2025 and
+2026?</h3>
+<p>We first compared monthly unemployment rates to identify changes in
+labor market conditions across the two years. Unemployment rates were
+higher from January through May 2026 than during the corresponding
+months in 2025. The pattern reversed after June, with consistently lower
+unemployment rates observed from July through September.</p>
+</div>
+<div
+id="were-changes-in-unemployment-consistent-throughout-the-study-period"
+class="section level3">
+<h3>Were changes in unemployment consistent throughout the study
+period?</h3>
+<p>We then examined year-over-year differences for each comparable
+month. Five months experienced higher unemployment in 2026, three
+experienced lower unemployment, and one remained unchanged. Although
+unemployment increased during more months than it decreased, the
+magnitude of the summer reductions largely offset the increases observed
+earlier in the year.</p>
+<p>These findings motivated further investigation into whether the lower
+unemployment rates reflected increased employment opportunities or
+changes in the size of the labor force.</p>
+</div>
 </div>
 <div id="housing-code-violations" class="section level2">
 <h2>Housing Code Violations</h2>
@@ -1032,6 +1113,25 @@ class="section level1">
 <h1>Statistical Methods and Additional Analyses</h1>
 <div id="unemployment-2" class="section level2">
 <h2>Unemployment</h2>
+<p>We used descriptive statistical methods to characterize changes in
+NYC’s labor market. Year-over-year differences were calculated by
+subtracting the 2025 unemployment rate from the corresponding 2026 rate,
+with differences expressed in percentage points. Comparing corresponding
+months helped partially account for recurring seasonal patterns.</p>
+<p>We calculated the mean, median, and standard deviation of monthly
+unemployment rates to evaluate changes in overall unemployment levels
+and variability. Average monthly employment, unemployment, and labor
+force counts were also compared between the two periods.</p>
+<p>To further investigate the summer reductions in unemployment, we
+examined monthly trends in the employed population, unemployed
+population, and total labor force. This additional analysis allowed us
+to assess whether lower unemployment rates were accompanied by
+employment growth or a contraction in the labor force.</p>
+<p><span class="math display">\[
+\text{Unemployment Rate} =
+\frac{\text{Unemployed Population}}
+{\text{Total Labor Force}} \times 100
+\]</span></p>
 </div>
 <div id="housing-maintenance-code-violations-1" class="section level2">
 <h2>Housing Maintenance Code Violations</h2>
@@ -1105,6 +1205,71 @@ estimated percentage change with its 95% confidence interval.</p>
 <h1>Results</h1>
 <div id="unemployment-3" class="section level2">
 <h2>Unemployment</h2>
+<p>From January through September, the mean unemployment rate decreased
+slightly from 5.17% in 2025 to 5.13% in 2026, while the median increased
+from 4.80% to 5.20%. The standard deviation decreased from 0.60 to 0.45
+percentage points, indicating less variability in monthly unemployment
+rates. February recorded the largest year-over-year increase of 1.3
+percentage points (27.7%), while July experienced the largest decrease
+of 1.4 percentage points (23.7%).</p>
+<p>Across the nine comparable months, the average employed population
+increased by approximately 11,633 individuals, the average unemployed
+population decreased by 956, and the total labor force expanded by
+10,678. However, the labor force was smaller from July through September
+2026 compared with the corresponding months in 2025, while employment
+levels also declined in August and September relative to 2025. These
+findings indicate that reductions in unemployment were not consistently
+accompanied by employment growth.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Economic Indicator</th>
+<th align="right">2025</th>
+<th align="right">2026</th>
+<th align="right">Change</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Mean unemployment rate (%)</td>
+<td align="right">5.17</td>
+<td align="right">5.13</td>
+<td align="right">-0.03</td>
+</tr>
+<tr class="even">
+<td>Median unemployment rate (%)</td>
+<td align="right">4.80</td>
+<td align="right">5.20</td>
+<td align="right">+0.40</td>
+</tr>
+<tr class="odd">
+<td>SD of unemployment rate</td>
+<td align="right">0.60</td>
+<td align="right">0.45</td>
+<td align="right">-0.15</td>
+</tr>
+<tr class="even">
+<td>Average employed population</td>
+<td align="right">4,164,644</td>
+<td align="right">4,176,278</td>
+<td align="right">+11,633</td>
+</tr>
+<tr class="odd">
+<td>Average unemployed population</td>
+<td align="right">227,000</td>
+<td align="right">226,044</td>
+<td align="right">-956</td>
+</tr>
+<tr class="even">
+<td>Average labor force</td>
+<td align="right">4,391,644</td>
+<td align="right">4,402,322</td>
+<td align="right">+10,678</td>
+</tr>
+</tbody>
+</table>
+<p><em>Note: Changes were calculated before rounding. All comparisons
+cover January through September of both years.</em></p>
 </div>
 <div id="housing-maintenance-code-violations-2" class="section level2">
 <h2>Housing Maintenance Code Violations</h2>
@@ -1189,6 +1354,28 @@ included zero.</p>
 <h1>Discussion and Limitations</h1>
 <div id="unemployment-4" class="section level2">
 <h2>Unemployment</h2>
+<p>Our findings suggest mixed changes in NYC’s labor market during the
+first nine months of Mamdani’s administration. Although unemployment
+declined during the summer relative to 2025, the simultaneous
+contraction in employment and labor force size in August and September
+indicates that lower unemployment does not necessarily reflect greater
+job opportunities.</p>
+<p>Several economic initiatives introduced in 2026 provide context for
+these trends, including the $80 million NYC Future Fund launched in
+March, the removal of municipal hiring restrictions in May, and the OPEN
+for Small Business reforms announced in July. According to the NYC
+Comptroller, the city’s full-time municipal workforce increased by 3,815
+employees between May and September. While these initiatives were
+intended to support business growth and employment opportunities, their
+contribution to the observed summer reductions in unemployment remains
+uncertain.</p>
+<p>Our analysis is limited by the short observation period, citywide
+aggregation, and potential influences of seasonal patterns and broader
+economic conditions. Without a control group or adjustment for
+confounding factors, the observed changes cannot be directly attributed
+to the administration’s policies. Future analyses could incorporate
+longer observation periods and sector-specific employment data to better
+evaluate policy impacts.</p>
 </div>
 <div id="housing-maintenance-code-violations-3" class="section level2">
 <h2>Housing Maintenance Code Violations</h2>
@@ -1274,6 +1461,13 @@ the mayoral administration itself caused any of these changes.</p>
 <h1>Conclusions</h1>
 <div id="unemployment-5" class="section level2">
 <h2>Unemployment</h2>
+<p>NYC’s labor market exhibited mixed changes during the first nine
+months of Mamdani’s administration. Although unemployment rates were
+lower during the summer of 2026, these reductions did not consistently
+coincide with employment growth. Overall, the findings provide limited
+evidence of substantial improvement in employment conditions and
+highlight the importance of considering multiple labor market indicators
+when assessing changes in residents’ economic well-being.</p>
 </div>
 <div id="housing-maintenance-code-violations-4" class="section level2">
 <h2>Housing Maintenance Code Violations</h2>
@@ -1325,6 +1519,20 @@ holidays, and weather to give more reliable estimates.</p>
 <h1>References</h1>
 <p>NYC Open Data. <em>311 Service Requests from 2020 to Present</em>. <a
 href="https://data.cityofnewyork.us/d/erm2-nwe9">Dataset</a>.</p>
+<p>NYC Mayor’s Office. (2026, March 17). <a
+href="https://www.nyc.gov/mayors-office/news/2026/03/mayor-mamdani-launches--80m-nyc-future-fund--expanding-affordabl">Mayor
+Mamdani Launches $80M NYC Future Fund, Expanding Affordable Financing
+for Small Businesses</a>.</p>
+<p>Office of the New York City Comptroller. (2026, October). <a
+href="https://comptroller.nyc.gov/newsroom/newsletter/new-york-by-the-numbers-monthly-economic-and-fiscal-outlook-no-118-oct-2026/">New
+York by the Numbers: Monthly Economic and Fiscal Outlook
+No. 118</a>.</p>
+<p>NYC Mayor’s Office. (2026, July 20). <a
+href="https://www.nyc.gov/site/dca/news/052-26/mayor-mamdani-open-small-business-50-reforms-slash-red-tape-increase">Mayor
+Mamdani Announces OPEN for Small Business</a>.</p>
+<p>New York State Department of Labor. <em>Local Area Unemployment
+Statistics (LAUS)</em>. <a
+href="https://dol.ny.gov/local-area-unemployment-statistics">Dataset</a>.</p>
 </div>
 
 

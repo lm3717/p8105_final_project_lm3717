@@ -84,7 +84,7 @@ To capture the multidimensional nature of quality of life in New York City, we s
 | Housing Maintenance Code Violations | Housing conditions |
 | 311 Service Requests | Neighborhood conditions |
 | MTA Ridership | Public transportation |
-| Income and Employment | Economic conditions |
+| Local Unemployment | Economic conditions |
 | Parks Inspection Program | Public spaces |
 
 Where data availability permitted, we restricted our analyses to comparable periods in 2025 and 2026 to facilitate year-over-year comparisons and minimize the influence of seasonal variation.
@@ -92,8 +92,53 @@ Where data availability permitted, we restricted our analyses to comparable peri
 ## Unemployment
 
 ### Data Acquisition
+We obtained monthly employment data from [Local Area Unemployment Statistics (LAUS)](https://dol.ny.gov/local-area-unemployment-statistics) program provided by the New York State Department of Labor. The primary variables of interest were the unemployment rate, employed population, unemployed population, and total labor force. These indicators were selected to evaluate changes in employment conditions as a dimension of residents' economic well-being.
+
+The available data cover January through December 2025 and January through October 2026, with the exception of October 2025. To ensure consistent observation periods, we restricted our quantitative comparisons to January through September of both years, resulting in 18 monthly observations.
 
 ### Data Cleaning and Processing
+We imported the unemployment dataset using UTF-16LE encoding, standardized column names, and converted employment-related variables to numeric values. We constructed a date variable, ordered months chronologically, created an administration indicator, and removed unnecessary columns.
+```{r eval=FALSE, echo=TRUE}
+library(tidyverse)
+unemployment_df =
+  read_tsv(
+    "data/unemployment.csv",
+    locale = locale(encoding = "UTF-16LE"),
+    col_types = cols(.default = col_character())
+  ) |>
+  janitor::clean_names() |>
+  mutate(
+    year = as.integer(year),
+    month_num = match(month, month.name),
+    date = make_date(year, month_num, 1),
+    across(
+      c(employed, unemployed, labor_force,
+        unemployment_rate),
+      parse_number
+    ),
+    administration = if_else(
+      year >= 2026,
+      "Mamdani", "Pre-Mamdani"
+    ),
+    month = factor(month, levels = month.name)
+  ) |>
+  select(-area_name, -adjusted) |>
+  arrange(date)
+
+unemployment_df
+
+```
+
+The missing October 2025 observation was represented as a gap in the visualization without imputation. Year-over-year comparisons and summary statistics were restricted to January through September of both years to ensure consistent observation periods.
+
+```{r eval=FALSE, echo=TRUE}
+unemployment_compare_df =
+  unemployment_df |>
+  filter(
+    year %in% c(2025, 2026),
+    month_num <= 9
+  )
+```
 
 ## Housing Maintenance Code Violations
 
@@ -341,6 +386,16 @@ The underlying code and processed datasets are available through our [GitHub rep
 
 ## Unemployment 
 
+### How did monthly unemployment rates change between 2025 and 2026?
+
+We first compared monthly unemployment rates to identify changes in labor market conditions across the two years. Unemployment rates were higher from January through May 2026 than during the corresponding months in 2025. The pattern reversed after June, with consistently lower unemployment rates observed from July through September.
+
+### Were changes in unemployment consistent throughout the study period?
+
+We then examined year-over-year differences for each comparable month. Five months experienced higher unemployment in 2026, three experienced lower unemployment, and one remained unchanged. Although unemployment increased during more months than it decreased, the magnitude of the summer reductions largely offset the increases observed earlier in the year.
+
+These findings motivated further investigation into whether the lower unemployment rates reflected increased employment opportunities or changes in the size of the labor force.
+
 ## Housing Code Violations
 
 ## Initial Violation Count differences
@@ -407,6 +462,18 @@ We also explored weekday versus weekend ridership, month-by-borough changes, and
 
 ## Unemployment
 
+We used descriptive statistical methods to characterize changes in NYC's labor market. Year-over-year differences were calculated by subtracting the 2025 unemployment rate from the corresponding 2026 rate, with differences expressed in percentage points. Comparing corresponding months helped partially account for recurring seasonal patterns.
+
+We calculated the mean, median, and standard deviation of monthly unemployment rates to evaluate changes in overall unemployment levels and variability. Average monthly employment, unemployment, and labor force counts were also compared between the two periods.
+
+To further investigate the summer reductions in unemployment, we examined monthly trends in the employed population, unemployed population, and total labor force. This additional analysis allowed us to assess whether lower unemployment rates were accompanied by employment growth or a contraction in the labor force.
+
+$$
+\text{Unemployment Rate} =
+\frac{\text{Unemployed Population}}
+{\text{Total Labor Force}} \times 100
+$$
+
 ## Housing Maintenance Code Violations
 
 ### Does class of violation impact results
@@ -436,6 +503,22 @@ We first fit a citywide model with year, borough, day of week, and month as pred
 # Results
 
 ## Unemployment
+
+From January through September, the mean unemployment rate decreased slightly from 5.17% in 2025 to 5.13% in 2026, while the median increased from 4.80% to 5.20%. The standard deviation decreased from 0.60 to 0.45 percentage points, indicating less variability in monthly unemployment rates. February recorded the largest year-over-year increase of 1.3 percentage points (27.7%), while July experienced the largest decrease of 1.4 percentage points (23.7%).
+
+Across the nine comparable months, the average employed population increased by approximately 11,633 individuals, the average unemployed population decreased by 956, and the total labor force expanded by 10,678. However, the labor force was smaller from July through September 2026 compared with the corresponding months in 2025, while employment levels also declined in August and September relative to 2025. These findings indicate that reductions in unemployment were not consistently accompanied by employment growth.
+
+| Economic Indicator | 2025 | 2026 | Change |
+|---|---:|---:|---:|
+| Mean unemployment rate (%) | 5.17 | 5.13 | -0.03 |
+| Median unemployment rate (%) | 4.80 | 5.20 | +0.40 |
+| SD of unemployment rate | 0.60 | 0.45 | -0.15 |
+| Average employed population | 4,164,644 | 4,176,278 | +11,633 |
+| Average unemployed population | 227,000 | 226,044 | -956 |
+| Average labor force | 4,391,644 | 4,402,322 | +10,678 |
+
+*Note: Changes were calculated before rounding. All comparisons
+cover January through September of both years.*
 
 ## Housing Maintenance Code Violations
 
@@ -467,6 +550,12 @@ After adjusting for borough, day of week, and month, citywide subway ridership w
 
 ## Unemployment
 
+Our findings suggest mixed changes in NYC's labor market during the first nine months of Mamdani's administration. Although unemployment declined during the summer relative to 2025, the simultaneous contraction in employment and labor force size in August and September indicates that lower unemployment does not necessarily reflect greater job opportunities.
+
+Several economic initiatives introduced in 2026 provide context for these trends, including the $80 million NYC Future Fund launched in March, the removal of municipal hiring restrictions in May, and the OPEN for Small Business reforms announced in July. According to the NYC Comptroller, the city's full-time municipal workforce increased by 3,815 employees between May and September. While these initiatives were intended to support business growth and employment opportunities, their contribution to the observed summer reductions in unemployment remains uncertain.
+
+Our analysis is limited by the short observation period, citywide aggregation, and potential influences of seasonal patterns and broader economic conditions. Without a control group or adjustment for confounding factors, the observed changes cannot be directly attributed to the administration's policies. Future analyses could incorporate longer observation periods and sector-specific employment data to better evaluate policy impacts.
+
 ## Housing Maintenance Code Violations
 
 While the overall changes to the number of housing code violations per borough were negligible, we were able to identify patterns in our data that suggest that Mamdani's time as mayor has subtly increased the number of code violation, especially when considering rent-impairing code violations. Since Mamdani's policies targeted freezing low-rent apartments and ensuring that they were in proper living condition, which protects the renters, there is a possibility that violations that had landlords had not previously been considered not rent-impairing had changed status. 
@@ -497,6 +586,8 @@ Our regression models treat each day as an independent observation, even though 
 
 ## Unemployment
 
+NYC's labor market exhibited mixed changes during the first nine months of Mamdani's administration. Although unemployment rates were lower during the summer of 2026, these reductions did not consistently coincide with employment growth. Overall, the findings provide limited evidence of substantial improvement in employment conditions and highlight the importance of considering multiple labor market indicators when assessing changes in residents' economic well-being.
+
 ## Housing Maintenance Code Violations
 
 In the year before Mamdani took office compared to his first year in office, we found that the proportion of rent-impairing housing maintenance code violations increased among all borough by 5-10%, which was statistically significant (p-value < 0.05) for 4 out of the 5. Observing other subgroups like class and larger groups like total monthly count per borough, we see the change in the number of code violations is inconsistent as the distribution follows similarly between the two years. As more focus is placed on renter-landlord equality, we can argue that an increase of recognized code violations, especially rent-impairing, is an indication of movement towards improved living conditions for NYC residents.
@@ -515,4 +606,11 @@ Comparing across January 1 to November 15 in 2025 versus 2026, subway ridership 
 
 NYC Open Data. *311 Service Requests from 2020 to Present*. [Dataset](https://data.cityofnewyork.us/d/erm2-nwe9).
 
+NYC Mayor's Office. (2026, March 17). [Mayor Mamdani Launches $80M NYC Future Fund, Expanding Affordable Financing for Small Businesses](https://www.nyc.gov/mayors-office/news/2026/03/mayor-mamdani-launches--80m-nyc-future-fund--expanding-affordabl).
 
+Office of the New York City Comptroller. (2026, October). [New York by the Numbers: Monthly Economic and Fiscal Outlook No. 118](https://comptroller.nyc.gov/newsroom/newsletter/new-york-by-the-numbers-monthly-economic-and-fiscal-outlook-no-118-oct-2026/).
+
+NYC Mayor's Office. (2026, July 20). [Mayor Mamdani Announces OPEN for Small Business](https://www.nyc.gov/site/dca/news/052-26/mayor-mamdani-open-small-business-50-reforms-slash-red-tape-increase).
+
+New York State Department of Labor. *Local Area Unemployment
+Statistics (LAUS)*. [Dataset](https://dol.ny.gov/local-area-unemployment-statistics).
