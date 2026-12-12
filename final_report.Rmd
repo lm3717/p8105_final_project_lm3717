@@ -308,7 +308,7 @@ The processed dataset contained 1,429 rows representing 1,798,193 service reques
 
 ### Data Acquisition
 
-We used two datasets from NY Open Data. For citywide trends, we used the MTA Daily Ridership and Traffic dataset, which reports estimated daily ridership counts for each MTA mode of transit. We downloaded this dataset as a CSV file.
+We used two datasets from NY Open Data. For citywide trends, we used the [MTA Daily Ridership and Traffic](https://data.ny.gov/Transportation/MTA-Daily-Ridership-and-Traffic-Beginning-2020/sayj-mze2/about_data) dataset, which reports estimated daily ridership counts for each MTA mode of transit. We downloaded this dataset as a CSV file.
 
 For borough and fare specific details, we used the [MTA Subway Hourly Ridership: Beginning 2025](https://data.ny.gov/d/5wq4-mkjj) dataset, which estimates ridership by hour, station complex, and fare class. This dataset contains tens of millions of rows, making it too large to download as a CSV. As an alternative, we used the Socrata Open Data API to sum ridership before downloading. We made two queries: daily ridership by borough, and monthly ridership by fare class category. As with our other datasets, both queries covered January 1 through November 15 of 2025 and 2026.
 
@@ -343,7 +343,7 @@ fare_df = read_csv(url_fare)
 
 ### Data Cleaning and Processing
 
-For the citywide dataset, we standardized variable names, converted dates and ridership counts to the correct formats, and kept ridership for only only busses and subways from January 1 through November 15 of each year.
+For the citywide dataset, we standardized variable names, converted dates and ridership counts to the correct formats, and kept ridership for only buses and subways from January 1 through November 15 of each year.
 
 ```{r report_mta_cleaning, eval=FALSE, echo=TRUE}
 citywide_df =
@@ -745,3 +745,7 @@ NYC Mayor's Office. (2026, July 20). [Mayor Mamdani Announces OPEN for Small Bus
 
 New York State Department of Labor. *Local Area Unemployment
 Statistics (LAUS)*. [Dataset](https://dol.ny.gov/local-area-unemployment-statistics).
+
+New York State Open Data. *MTA Daily Ridership and Traffic: Beginning 2020*. [Dataset](https://data.ny.gov/Transportation/MTA-Daily-Ridership-and-Traffic-Beginning-2020/sayj-mze2/about_data).
+
+New York State Open Data. *MTA Subway Hourly Ridership: Beginning 2025*. [Dataset](https://data.ny.gov/Transportation/MTA-Subway-Hourly-Ridership-Beginning-2025/5wq4-mkjj/about_data).

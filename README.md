@@ -14,6 +14,8 @@ Housing Violations: https://data.cityofnewyork.us/Housing-Development/Housing-Ma
 
 Daily MTA Ridership: https://data.ny.gov/Transportation/MTA-Daily-Ridership-and-Traffic-Beginning-2020/sayj-mze2/about_data
 
+Hourly MTA Ridership (subway): https://data.ny.gov/Transportation/MTA-Subway-Hourly-Ridership-Beginning-2025/5wq4-mkjj/about_data
+
 Unemployment data: https://dol.ny.gov/local-area-unemployment-statistics
 
 Parks Inspection Program: https://data.cityofnewyork.us/dataset/Parks-Inspection-Program-Inspections/yg3y-7juh/about_data, https://data.cityofnewyork.us/City-Government/Parks-Inspection-Program-All-Sites-MAPPED-/buk3-3qpr/about_data

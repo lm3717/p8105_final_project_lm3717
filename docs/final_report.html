@@ -805,8 +805,10 @@ for a single month, borough, and complaint type.</p>
 <div id="data-acquisition-3" class="section level3">
 <h3>Data Acquisition</h3>
 <p>We used two datasets from NY Open Data. For citywide trends, we used
-the MTA Daily Ridership and Traffic dataset, which reports estimated
-daily ridership counts for each MTA mode of transit. We downloaded this
+the <a
+href="https://data.ny.gov/Transportation/MTA-Daily-Ridership-and-Traffic-Beginning-2020/sayj-mze2/about_data">MTA
+Daily Ridership and Traffic</a> dataset, which reports estimated daily
+ridership counts for each MTA mode of transit. We downloaded this
 dataset as a CSV file.</p>
 <p>For borough and fare specific details, we used the <a
 href="https://data.ny.gov/d/5wq4-mkjj">MTA Subway Hourly Ridership:
@@ -848,8 +850,8 @@ fare_df = read_csv(url_fare)</code></pre>
 <h3>Data Cleaning and Processing</h3>
 <p>For the citywide dataset, we standardized variable names, converted
 dates and ridership counts to the correct formats, and kept ridership
-for only only busses and subways from January 1 through November 15 of
-each year.</p>
+for only buses and subways from January 1 through November 15 of each
+year.</p>
 <pre class="r"><code>citywide_df =
   read_csv(&quot;data/MTA_Daily_Ridership_and_Traffic.csv&quot;) |&gt;
   janitor::clean_names() |&gt;
@@ -1751,6 +1753,12 @@ Mamdani Announces OPEN for Small Business</a>.</p>
 <p>New York State Department of Labor. <em>Local Area Unemployment
 Statistics (LAUS)</em>. <a
 href="https://dol.ny.gov/local-area-unemployment-statistics">Dataset</a>.</p>
+<p>New York State Open Data. <em>MTA Daily Ridership and Traffic:
+Beginning 2020</em>. <a
+href="https://data.ny.gov/Transportation/MTA-Daily-Ridership-and-Traffic-Beginning-2020/sayj-mze2/about_data">Dataset</a>.</p>
+<p>New York State Open Data. <em>MTA Subway Hourly Ridership: Beginning
+2025</em>. <a
+href="https://data.ny.gov/Transportation/MTA-Subway-Hourly-Ridership-Beginning-2025/5wq4-mkjj/about_data">Dataset</a>.</p>
 </div>
 
 
