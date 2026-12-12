@@ -885,9 +885,122 @@ later analyses wouldn’t need to query the API again.</p>
 <h2>Parks Inspection Program</h2>
 <div id="data-acquisition-4" class="section level3">
 <h3>Data Acquisition</h3>
+<p>We obtained data from the <a
+href="https://data.cityofnewyork.us/browse?Data-Collection_Data-Collection=Parks+Inspection+Program+%28PIP%29&amp;sortBy=alpha&amp;page=1&amp;pageSize=20">NYC
+Parks Inspection Program (PIP)</a>, administered by the NYC Department
+of Parks and Recreation. Our primary source was the <a
+href="https://data.cityofnewyork.us/dataset/Parks-Inspection-Program-Inspections/yg3y-7juh/about_data">PIP
+Inspections dataset</a>, which records park inspections and includes
+inspection dates and overall condition ratings.</p>
+<p>We focused on inspections conducted from January through September in
+2025 and 2026 to compare the same months across years. For borough
+comparisons, we used the <a
+href="https://data.cityofnewyork.us/City-Government/Parks-Inspection-Program-All-Sites-MAPPED-/buk3-3qpr/about_data">All
+Sites (Mapped) dataset</a>, which provides site and borough information.
+For feature-level analysis, we used the <a
+href="https://data.cityofnewyork.us/City-Government/Parks-Inspection-Program-Feature-Ratings/5mma-5n3h/about_data">PIP
+Feature Ratings dataset</a>, which contains ratings for individual park
+features linked to inspections. We downloaded the datasets as CSV files
+and used the inspection records to compare overall ratings, with the
+mapped-site and feature-rating data supporting the additional
+analyses.</p>
 </div>
 <div id="data-cleaning-and-processing-4" class="section level3">
 <h3>Data Cleaning and Processing</h3>
+<p>We retained PIP inspection records from January through September of
+2025 and 2026. We standardized column names, parsed inspection dates to
+derive calendar year and month. We joined the mapped-site data to
+inspection records by prop_id to add borough and site information. For
+feature-level analyses, we joined feature ratings to inspections by
+inspection_id and retained the 17 standard PIP features. We used a left
+join for site information to keep inspection records even when site
+metadata was unavailable, and an inner join for feature ratings so that
+only inspections with matching feature records were included.</p>
+<ol style="list-style-type: decimal">
+<li>Inspection records: filtering to PIP inspections, cleaning fields,
+deriving dates, and selecting January–September 2025 and 2026.</li>
+</ol>
+<pre class="r"><code>park_inspection &lt;- read_csv(
+  &quot;./data/Parks_Inspection_Program_–_Inspections.csv&quot;,
+  col_types = cols(.default = col_character())
+) |&gt;
+  janitor::clean_names() |&gt;
+  filter(inspection_type == &quot;PIP&quot;) |&gt;
+  select(-round, -begin_inspection, -end_inspection, -inspector, -inspector2, -comments, -insp_added_date) |&gt;
+  mutate(
+    inspection_date = parse_date_time(
+      date,
+      orders = &quot;Y b d I:M:S p&quot;,
+      quiet = TRUE
+    ),
+    calendar_year = year(inspection_date),
+    month_num = month(inspection_date),
+    month = factor(month.abb[month_num], levels = month.abb),
+    season = str_to_title(str_trim(season)),
+    overall_condition = str_to_upper(str_trim(overall_condition)),
+    cleanliness = str_to_upper(str_trim(cleanliness))
+  ) |&gt;
+  filter(
+  calendar_year %in% c(2025, 2026),
+  month_num %in% 1:9
+)</code></pre>
+<ol start="2" style="list-style-type: decimal">
+<li>Mapped sites: cleaning borough information and joining it to
+inspections by prop_id.</li>
+</ol>
+<pre class="r"><code>park_sites &lt;- read_csv(
+  &quot;./data/Parks_Inspection_Program_–_All_Sites_MAPPED.csv&quot;,
+  col_types = cols(.default = col_character())
+) |&gt;
+  janitor::clean_names() |&gt;
+  mutate(
+    boro = str_to_upper(str_trim(boro)),
+    borough = case_when(
+      boro == &quot;B&quot; ~ &quot;Brooklyn&quot;,
+      boro == &quot;X&quot; ~ &quot;Bronx&quot;,
+      boro == &quot;M&quot; ~ &quot;Manhattan&quot;,
+      boro == &quot;Q&quot; ~ &quot;Queens&quot;,
+      boro == &quot;R&quot; ~ &quot;Staten Island&quot;,
+      TRUE ~ NA_character_
+    )
+  )
+
+park_inspection_mapped &lt;- park_inspection |&gt;
+  left_join(
+    park_sites |&gt;
+      select(
+        prop_id, prop_num, boro, borough, prop_name, site_name, acres,
+        category, sub_category, rated, public_restroom, multipolygon
+      ),
+    by = &quot;prop_id&quot;
+  )</code></pre>
+<ol start="3" style="list-style-type: decimal">
+<li>Feature ratings: keeping the 17 features and joining their ratings
+to inspections by inspection_id.</li>
+</ol>
+<pre class="r"><code>pip_features &lt;- c(
+  &quot;Athletic Fields&quot;, &quot;Benches&quot;, &quot;Fences&quot;, &quot;Glass&quot;, &quot;Graffiti&quot;,
+  &quot;Horticultural Areas&quot;, &quot;Ice&quot;, &quot;Lawns&quot;, &quot;Litter&quot;, &quot;Paved Surfaces&quot;,
+  &quot;Play Equipment&quot;, &quot;Safety Surface&quot;, &quot;Sidewalks&quot;, &quot;Trails&quot;, &quot;Trees&quot;,
+  &quot;Water Bodies&quot;, &quot;Weeds&quot;
+)
+
+feature_ratings &lt;- read_csv(
+  &quot;./data/Parks_Inspection_Program_–_Feature_Ratings.csv&quot;,
+  col_types = cols(.default = col_character())
+) |&gt;
+  janitor::clean_names() |&gt;
+  transmute(
+    inspection_id = str_trim(inspection_id),
+    feature = str_squish(feature),
+    rating = str_to_upper(str_trim(rating)),
+    ia = str_trim(ia)
+  ) |&gt;
+  filter(feature %in% pip_features)
+
+feature_inspection &lt;- park_inspection |&gt;
+  select(inspection_id, prop_id, calendar_year, month_num, month, season) |&gt;
+  inner_join(feature_ratings, by = &quot;inspection_id&quot;)</code></pre>
 </div>
 </div>
 <div id="reproducibility" class="section level2">
@@ -1106,6 +1219,43 @@ because they largely repeated the patterns above.</p>
 </div>
 <div id="parks-inspection-program-1" class="section level2">
 <h2>Parks Inspection Program</h2>
+<div
+id="how-did-overall-inspection-ratings-change-between-2025-and-2026"
+class="section level3">
+<h3>How did overall inspection ratings change between 2025 and
+2026?</h3>
+<p>We compared NYC Parks inspections from January through September in
+both years. The number of inspections increased from 4,556 across 2,879
+sites in 2025 to 4,623 across 2,914 sites in 2026. Among inspections
+rated acceptable or unacceptable, the share rated acceptable fell
+slightly from 86.5% to 85.9%.</p>
+</div>
+<div id="were-changes-consistent-throughout-the-study-period"
+class="section level3">
+<h3>Were changes consistent throughout the study period?</h3>
+<p>The acceptable share reached its lowest point in August in both years
+and rebounded in September. The summer decline was more pronounced in
+2026. July showed the largest year-over-year drop, from about 86% in
+2025 to 82% in 2026. By September, the 2026 share was slightly higher
+than in the same month of 2025.</p>
+</div>
+<div id="did-the-results-vary-across-boroughs" class="section level3">
+<h3>Did the results vary across boroughs?</h3>
+<p>Staten Island had the highest acceptable share in both years, at
+about 95%, and Brooklyn had the lowest, at about 78%. When each
+inspection counted equally, the share rose slightly in Manhattan and
+Staten Island and fell in the Bronx, Brooklyn, and Queens. The
+differences between boroughs were larger than the year-over-year changes
+within them.</p>
+<p>We then restricted the comparison to sites with an acceptable or
+unacceptable rating in both years and gave each site equal weight.
+Manhattan was the only borough where the average acceptable share
+increased, by about 1.3%. The Bronx had the largest decline, at about
+1.7%. Staten Island’s slight increase in the inspection-level comparison
+became a slight decline in the matched-site comparison, showing that the
+mix of sites and how often they were inspected can affect borough-level
+results.</p>
+</div>
 </div>
 </div>
 <div id="statistical-methods-and-additional-analyses"
@@ -1199,6 +1349,23 @@ estimated percentage change with its 95% confidence interval.</p>
 </div>
 <div id="parks-inspection-program-2" class="section level2">
 <h2>Parks Inspection Program</h2>
+<p>We used descriptive comparisons to examine changes in individual park
+features from January through September in 2025 and 2026. We joined the
+Feature Ratings dataset to the inspection records by inspection ID. For
+each feature and year, we calculated the share of ratings classified as
+unacceptable by dividing the number of U and U/S ratings by the total
+number of A, U, and U/S ratings.</p>
+<p>We compared features with eligible ratings in both years.
+Year-over-year differences were calculated by subtracting the 2025
+unacceptable share from the 2026 share and expressing the result in
+percentage points. This allowed us to identify which features had the
+largest changes in either direction.</p>
+<p>To examine monthly patterns, we pooled ratings across both years and
+selected the five features with the highest unacceptable shares. These
+were horticultural areas, litter, paved surfaces, trees, and weeds. We
+compared monthly shares for each of these features to see whether
+unacceptable ratings clustered in particular months or persisted
+throughout the study period.</p>
 </div>
 </div>
 <div id="results" class="section level1">
@@ -1348,6 +1515,21 @@ included zero.</p>
 </div>
 <div id="parks-inspection-program-3" class="section level2">
 <h2>Parks Inspection Program</h2>
+<p>Overall park inspection ratings were relatively stable from January
+through September. The share of rated inspections marked acceptable
+declined slightly from 86.5% in 2025 to 85.9% in 2026. Among sites with
+eligible ratings in both years, Manhattan was the only borough where the
+average acceptable share increased (+1.3%). The Bronx had the largest
+decline (-1.7%), followed by Queens and Brooklyn.</p>
+<p>At the feature level, 14 of 17 park features had a higher share of
+unacceptable ratings in 2026. Horticultural areas recorded the largest
+increase (+2.2%), followed by fences and paved surfaces. Unacceptable
+shares decreased for litter, graffiti, and athletic fields.</p>
+<p>In both years, the overall acceptable share reached its lowest point
+in August and rose again in September. The monthly results suggest a
+seasonal pattern for vegetation-related features. Unacceptable ratings
+for horticultural areas became more common during warmer months, and the
+unacceptable share for weeds peaked in July in both years.</p>
 </div>
 </div>
 <div id="discussion-and-limitations" class="section level1">
@@ -1455,6 +1637,35 @@ the mayoral administration itself caused any of these changes.</p>
 </div>
 <div id="parks-inspection-program-4" class="section level2">
 <h2>Parks Inspection Program</h2>
+<p>The small change in overall park ratings masked declines in several
+features, including fences and paved surfaces. On August 24, 2026, the
+Mamdani administration launched Renew Crew to make targeted repairs at
+playgrounds and other recreation sites. By December 2, the city reported
+that the crew had completed work at five playgrounds, one in each
+borough, and planned to take on up to 30 projects annually. Because the
+work includes repairs to play equipment, fences, and safety surfaces,
+those features are where we would expect improvements to appear first at
+participating sites.</p>
+<p>The administration also announced investments with longer timelines.
+In March, it committed $50 million to reconstruct 10 parks in
+underserved neighborhoods through the existing Community Parks
+Initiative. In December, it reported that five accessible park restrooms
+were under construction, with openings expected in early 2027. The
+2027–2031 Streets Plan, unveiled December 1, also calls for 250 car-free
+School Streets over five years. As these projects are completed, park
+inspections can track conditions at renovated sites, while opening dates
+and location data can show where residents gained access to new
+amenities and public spaces.</p>
+<p>Our inspection data end on September 30, about five weeks after Renew
+Crew launched. That leaves little time for repaired sites to be
+inspected again, and a citywide average can obscure changes concentrated
+at a handful of playgrounds. Comparing the same months helps account for
+seasonality, but two years of data offer limited evidence about whether
+the summer decline is typical or reflects differences in weather,
+inspection timing, or ongoing maintenance. A follow-up could use actual
+repair completion dates to compare ratings at repaired playgrounds with
+those at similar sites during the same months, then track whether any
+improvements persist into a later season.</p>
 </div>
 </div>
 <div id="conclusions" class="section level1">
@@ -1513,6 +1724,13 @@ holidays, and weather to give more reliable estimates.</p>
 </div>
 <div id="parks-inspection-program-5" class="section level2">
 <h2>Parks Inspection Program</h2>
+<p>NYC’s overall park inspection ratings changed little during the first
+nine months of Mamdani’s administration, with the acceptable share
+slipping from 86.5% to 85.9%. Unacceptable ratings became more common
+for 14 of 17 park features, and Manhattan was the only borough to
+improve among sites rated in both years. Overall, the findings provide
+limited evidence of widespread improvement in park conditions during the
+study period.</p>
 </div>
 </div>
 <div id="references" class="section level1">
