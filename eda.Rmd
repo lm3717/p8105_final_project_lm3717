@@ -697,7 +697,7 @@ park_inspection <- read_csv(
 ```
 
 ## Overall Inspection Ratings in 2025 and 2026
-```{r yearly-summary, include = FALSE}
+```{r yearly-summary, echo=FALSE}
 year_summary <- park_inspection |>
   group_by(calendar_year) |>
   summarize(
@@ -717,15 +717,21 @@ year_summary <- park_inspection |>
   mutate(a_share = scales::percent(a_share, accuracy = 0.1))
 ```
 
-```{r}
-year_summary
+```{r, echo=FALSE}
+year_summary |>
+  knitr::kable(
+    caption = "Park inspection summary by year",
+    digits = 1,
+    format.args = list(big.mark = ","),
+    align = "c"
+  )
 ```
 `A` is acceptable, `U` is unacceptable, and `N` is retained in the rating counts. 
 From January through September, NYC Parks conducted 4,556 inspections covering 2,879 properties in 2025 and 4,623 inspections covering 2,914 properties in 2026. The acceptable share decreased slightly from 86.5% to 85.9%, representing a decline of 0.6 percentage points. Overall, observed park conditions remained relatively stable despite a modest increase in inspection coverage.
 
 ## Monthly Inspection Trends
 While annual inspection outcomes show relatively little change, aggregated results may conceal variation throughout the year. We therefore examine monthly inspection trends to identify potential seasonal patterns.
-```{r, echo=FALSE, message=FALSE, warning=FALSE}
+```{r, include=FALSE, message=FALSE, warning=FALSE}
 monthly_summary <- park_inspection |>
   group_by(calendar_year, month_num) |>
   summarize(
@@ -766,7 +772,7 @@ monthly_summary |>
   mutate(a_share = scales::percent(a_share, accuracy = 0.1))
 ```
 
-```{r monthly-a-share, fig.width=12, fig.height=6, out.width="100%", fig.align="center", include=FALSE}
+```{r monthly-a-share, fig.width=12, fig.height=6, out.width="100%", fig.align="center", echo=FALSE}
 monthly_a_share = 
   ggplot(
   monthly_summary,
@@ -815,7 +821,7 @@ monthly_rating_portion =
   theme(axis.text.x = element_text(angle = 45, hjust = 1))
 ```
 
-```{r, fig.width=12, fig.height=6, out.width="100%", fig.align="center"}
+```{r, fig.width=12, fig.height=6, out.width="100%", fig.align="center", echo=FALSE}
 (monthly_a_share | monthly_rating_portion) +
   plot_layout(widths = c(1, 1)) +
   plot_annotation(
@@ -868,7 +874,7 @@ park_inspection_mapped <- park_inspection |>
 
 ### Inspection Ratings by Borough
 To examine geographic differences in park conditions, we compare acceptable inspection shares across the five boroughs
-```{r borough-summary, include = FALSE}
+```{r borough-summary, include = FALSE, echo=FALSE}
 borough_year_summary <- park_inspection_mapped |>
   filter(
     !is.na(borough),
@@ -889,7 +895,7 @@ borough_year_summary|>
   mutate(a_share = scales::percent(a_share, accuracy = 0.1))
 ```
 
-```{r borough-a-share-plot}
+```{r borough-a-share-plot, echo=FALSE}
 ggplot(
   borough_year_summary,
   aes(x = borough, y = a_share, fill = factor(calendar_year))
@@ -915,7 +921,7 @@ Acceptable inspection shares vary across the five boroughs, with Staten Island c
 ### Matched-Site Comparison by Borough
 The previous borough-level comparison weights each inspection equally, meaning that frequently inspected sites contribute more to the overall results. To account for differences in inspection coverage, we restrict the analysis to sites with acceptable or unacceptable ratings in both years and give each site equal weight.
 
-```{r matched-site-borough-analysis, include = FALSE}
+```{r matched-site-borough-analysis, echo=FALSE}
 site_year_summary <- park_inspection_mapped |>
   filter(
     !is.na(borough),
@@ -957,10 +963,9 @@ matched_borough_summary <- matched_sites |>
     )
   )
 
-matched_borough_summary
 ```
 
-```{r matched-borough-change-plot, include=FALSE}
+```{r matched-borough-change-plot, echo=FALSE}
 matched_borough_plot_data <- matched_sites |>
   group_by(borough) |>
   summarize(mean_change = mean(change_in_a_share), .groups = "drop")
@@ -986,10 +991,6 @@ Change_Acceptable_Share_by_Borough = ggplot(
   ) +
   theme_minimal() +
   theme(axis.text.x = element_text(angle = 25, hjust = 1))
-```
-
-```{r}
-Change_Acceptable_Share_by_Borough
 ```
 
 Among the matched sites, Manhattan was the only borough to show an increase in its average acceptable share, improving by approximately 1.3 percentage points. The Bronx experienced the largest decline (1.7 percentage points), followed by Queens and Brooklyn. Notably, Staten Island showed a slight decline despite its improvement in the previous inspection-level comparison. This difference highlights how inspection frequency and the composition of inspected sites may influence borough-level results.
