@@ -382,8 +382,12 @@ to public spaces collectively shape the experiences of millions of New
 Yorkers. Understanding how these conditions change over time is
 important for identifying emerging challenges, evaluating urban
 development, and informing public policy.</p>
-<p>The transition to Mamdani’s mayoral administration in 2026 provides a
-relevant temporal framework for examining changes in these indicators.
+<p><a
+href="https://www.nyc.gov/mayors-office/news/2026/01/mayor-zohran-mamdani-inaugural-address">Zohran
+Mamdani took office on January 1, 2026</a>, providing a starting point
+for comparing New York City’s quality-of-life indicators in 2025 and
+2026.The transition to Mamdani’s mayoral administration in 2026 provides
+a relevant temporal framework for examining changes in these indicators.
 Rather than attempting to evaluate the direct effectiveness of the
 administration, this project seeks to characterize changes in measurable
 aspects of urban quality of life between 2025 and 2026 using publicly
@@ -548,19 +552,22 @@ comparisons and minimize the influence of seasonal variation.</p>
 <h2>Unemployment</h2>
 <div id="data-acquisition" class="section level3">
 <h3>Data Acquisition</h3>
-<p>We obtained monthly employment data from <a
+<p>We obtained monthly New York City labor force estimates without
+seasonal adjustment from the New York State Department of Labor’s <a
 href="https://dol.ny.gov/local-area-unemployment-statistics">Local Area
-Unemployment Statistics (LAUS)</a> program provided by the New York
-State Department of Labor. The primary variables of interest were the
-unemployment rate, employed population, unemployed population, and total
-labor force. These indicators were selected to evaluate changes in
-employment conditions as a dimension of residents’ economic
-well-being.</p>
-<p>The available data cover January through December 2025 and January
-through October 2026, with the exception of October 2025. To ensure
-consistent observation periods, we restricted our quantitative
-comparisons to January through September of both years, resulting in 18
-monthly observations.</p>
+Unemployment Statistics (LAUS) dashboard</a>. The primary variables of
+interest were the unemployment rate, employed population, unemployed
+population, and total labor force. These indicators were selected to
+evaluate changes in employment conditions as a dimension of residents’
+economic well-being.</p>
+<p>Our New York City unemployment extract covers January through
+December 2025 and January through October 2026, with a gap in October
+2025. The <a
+href="https://www.bls.gov/news.release/archives/laus_01072026.htm">U.S.
+Bureau of Labor Statistics</a> reported that the federal government
+shutdown interrupted household survey collection that October. We
+restricted our comparisons to January through September of both years,
+giving us 18 monthly observations.</p>
 </div>
 <div id="data-cleaning-and-processing" class="section level3">
 <h3>Data Cleaning and Processing</h3>
@@ -612,15 +619,12 @@ ensure consistent observation periods.</p>
 <h2>Housing Maintenance Code Violations</h2>
 <div id="data-acquisition-1" class="section level3">
 <h3>Data Acquisition</h3>
-<p>To gather the data for Housing Maintenance Code Violations, we used
-data from the <a
-href="https://data.cityofnewyork.us/Housing-Development/Housing-Maintenance-Code-Violations/wvxf-dwi5/about_data">Department
-of Housing Preservation and Development</a> for the time periods Jan
-1st-Nov 15th 2025 and the same time period for 2026 to compare our
-pre-to-post Mamdani impact. In the data, our primary variables of
-interest were inspection date, borough, class (included 4 different
-categories of violation), and whether it was a rent-impairing violation
-as well.</p>
+<p>We used the NYC Department of Housing Preservation and Development’s
+<a href="https://data.cityofnewyork.us/d/wvxf-dwi5">Housing Maintenance
+Code Violations dataset</a> to compare recorded violations from January
+1 through November 15 in both 2025 and 2026. We focused on inspection
+date, borough, violation class, and whether each violation was flagged
+as rent-impairing.</p>
 <pre class="r"><code>library(tidyverse)
 #Data from Jan 1st-Nov 15th 2026
 housing_data_2026 = 
@@ -698,7 +702,11 @@ conditions. The API counted requests by month, borough, and complaint
 type before returning the data.</p>
 <p>We queried January 1 through November 15 in both 2025 and 2026 so the
 two years covered the same period. The query uses November 16 as the
-exclusive end date, so November is a partial month in both years.</p>
+exclusive end date, so November is a partial month in both years. For
+the water and sewer comparison, we used a separate extract from the same
+311 dataset. The extract contains monthly counts for Water System, Water
+Maintenance, Sewer, and Sewer Maintenance and is saved as
+data/nyc_311_water_sewer_2025_2026.csv.</p>
 <pre class="r"><code>library(tidyverse)
 library(httr2)
 
@@ -870,15 +878,14 @@ write_csv(subway_boro_df, &quot;data/mta_subway_boro_clean.csv&quot;)
 write_csv(fare_df, &quot;data/mta_fare_clean.csv&quot;)</code></pre>
 <p>The borough dataset contained 3,190 rows, one for each of the 319
 days in each year’s study period and each of the five boroughs.</p>
-<p>The MTA ended MetroCard sales at the end of 2025 and moved riders to
-OMNY, so the original fare class categories separate the same rider
-groups by payment method (for example, “OMNY - Fair Fare” and “Metrocard
-- Fair Fare”). To prevent the change in payment method from appearing as
-a change in ridership, we removed the payment prefix and combined each
-rider group across MetroCard and OMNY when analyzing the fare data. We
-counted MetroCard 7-day and 30-day unlimited passes as Full Fare, since
-OMNY doesn’t sell these passes and instead caps how much riders pay each
-week.</p>
+<p><a
+href="https://portal.311.nyc.gov/article/?kanumber=KA-01014">MetroCard
+sales ended on December 31, 2025</a>, during the transition to OMNY. To
+compare fare groups across years, we combined MetroCard and OMNY
+categories for the same rider group. For example, we combined “OMNY -
+Fair Fare” and “Metrocard - Fair Fare.” We grouped MetroCard 7-day and
+30-day unlimited passes under Full Fare. OMNY offers a <a
+href="https://omny.info/fares">seven-day fare cap</a>.</p>
 <p>Lastly, we saved all three processed datasets as CSV files so that
 later analyses wouldn’t need to query the API again.</p>
 </div>
@@ -1059,12 +1066,11 @@ between the two number periods compared, looking for any large
 differences in distribution or distinct peaks. We observed that the
 distribution of violation counts between 2025 and 2026 were relatively
 similar, with flat values throughout most months and a sharp peak in the
-late spring/early summer months. We zoomed in on the peaks to see
-whether there was statistical inference we could make, but after doing
-some research, the likely reason we saw peaks were due to NYC heat
-season, which runs through May 31st and the Housing Preservation and
-Development violation records often close out backlogged spring
-inspections at the end.</p>
+late spring/early summer months. NYC’s <a
+href="https://www.nyc.gov/site/hpd/services-and-information/heat-and-hot-water-information.page">heat
+season</a> runs from October 1 through May 31. The cause of the
+late-spring and early-summer peaks in recorded violations remains
+uncertain.</p>
 <div id="were-boroughs-impacted-differently" class="section level3">
 <h3>Were boroughs impacted differently?</h3>
 <p>Next, we investigated whether the borough-specific code violations
@@ -1289,28 +1295,24 @@ employment growth or a contraction in the labor force.</p>
 <h2>Housing Maintenance Code Violations</h2>
 <div id="does-class-of-violation-impact-results" class="section level3">
 <h3>Does class of violation impact results</h3>
-<p>Further stratifying our data, we can investigate whether class of
-violation reveals differences in our data, where class is split into
-four classes: Class A (non-hazardous), Class B (hazardous), Class C
-(immediately hazardous) and Class I (information orders). In our
-observations, we see that the stratified distributions still share
-similar shapes between 2025 and 2026. When we calculate the differences
-per borough per class, we can see that the majority of the changes are
-positive, and after removing the low sample size for class I, we see an
-even larger proportion of differences that are positive. This would
-point to Mamdani’s time as mayor having a positive association with code
-violation counts.</p>
+<p>We compared recorded violations by class. <a
+href="https://www.nyc.gov/site/hpd/services-and-information/clear-violations.page">HPD
+defines Class A as non-hazardous, Class B as hazardous, and Class C as
+immediately hazardous</a>. HPD uses Class I for orders to repair and
+orders to repair or vacate. The timing of recorded violations was
+similar in 2025 and 2026 within each class. Counts increased in most
+borough and class combinations, and the share of increases was larger
+when we excluded Class I, which had relatively few records.</p>
 </div>
 <div id="does-rent-impairing-status-impact-violation-results"
 class="section level3">
 <h3>Does Rent-Impairing status impact violation results</h3>
-<p>Instead of stratifying into class, we can identify whether
-rent-impairing status, which describes is a physical condition severe
-enough to where the tenant has the legal power to withhold rent if it is
-not fixed within a certain time period, can impact our results. We
-observe that the proportion of rent-impairing code violations in all
-violations from 2025 to 2026 shows a positive increase along all
-boroughs.</p>
+<p>We used HPD’s rent-impairing flag to identify violations designated
+under <a href="https://www.nysenate.gov/legislation/laws/MDW/302-A">New
+York Multiple Dwelling Law § 302-a</a>. The law sets out the conditions
+under which a qualifying violation can affect an owner’s ability to
+recover rent. The share of recorded violations flagged as rent-impairing
+increased from 2025 to 2026 in all five boroughs.</p>
 </div>
 </div>
 <div id="service-requests-2" class="section level2">
@@ -1338,11 +1340,11 @@ Maintenance.</p>
 </div>
 <div id="mta-ridership-2" class="section level2">
 <h2>MTA Ridership</h2>
-<p>We used log-linear regression to estimate the change in daily subway
-ridership between 2025 and 2026 while adjusting for differences in day
-of week and month. The outcome was the natural log of daily ridership.
-Since we utilized a log transformation, the year coefficient could be
-converted to a percentage change by calculating exp(β) − 1.</p>
+<p>We used log-linear regression to estimate the change in daily rail
+ridership between 2025 and 2026 while accounting for day of week and
+month. The analysis includes Staten Island Railway. The outcome was the
+natural log of daily ridership. We converted the year coefficient to a
+percentage change using <code>100 × (exp(β) − 1)</code>.</p>
 <p>We first fit a citywide model with year, borough, day of week, and
 month as predictors. To assess whether the change differed across
 boroughs, we then fit the same model separately within each borough,
@@ -1353,10 +1355,11 @@ estimated percentage change with its 95% confidence interval.</p>
 <h2>Parks Inspection Program</h2>
 <p>We used descriptive comparisons to examine changes in individual park
 features from January through September in 2025 and 2026. We joined the
-Feature Ratings dataset to the inspection records by inspection ID. For
-each feature and year, we calculated the share of ratings classified as
-unacceptable by dividing the number of U and U/S ratings by the total
-number of A, U, and U/S ratings.</p>
+<a href="https://data.cityofnewyork.us/d/5mma-5n3h">Parks Inspection
+Program Feature Ratings dataset</a> to the inspection records by
+inspection ID. For each feature and year, we calculated the share of
+ratings classified as unacceptable by dividing the number of U and U/S
+ratings by the total number of A, U, and U/S ratings.</p>
 <p>We compared features with eligible ratings in both years.
 Year-over-year differences were calculated by subtracting the 2025
 unacceptable share from the 2026 share and expressing the result in
@@ -1458,29 +1461,35 @@ proportion of violation codes be rent-impairing.</p>
 <thead>
 <tr class="header">
 <th>Borough</th>
-<th align="right">Proportion of Rent-Impairing Code Violations</th>
+<th align="right">2025 rent-impairing share</th>
+<th align="right">2026 rent-impairing share</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td>Bronx</td>
 <td align="right">7.4%</td>
+<td align="right">8.1%</td>
 </tr>
 <tr class="even">
 <td>Brooklyn</td>
 <td align="right">7.4%</td>
+<td align="right">7.9%</td>
 </tr>
 <tr class="odd">
 <td>Manhattan</td>
 <td align="right">9.1%</td>
+<td align="right">10.1%</td>
 </tr>
 <tr class="even">
 <td>Queens</td>
 <td align="right">5.5%</td>
+<td align="right">6.0%</td>
 </tr>
 <tr class="odd">
 <td>Staten Island</td>
 <td align="right">4.9%</td>
+<td align="right">5.3%</td>
 </tr>
 </tbody>
 </table>
@@ -1507,13 +1516,13 @@ Island and declined in the Bronx.</p>
 </div>
 <div id="mta-ridership-3" class="section level2">
 <h2>MTA Ridership</h2>
-<p>After adjusting for borough, day of week, and month, citywide subway
-ridership was an estimated 2.6% higher in 2026 than in 2025 (95% CI:
-[0.7% to 4.6%], p = 0.008). When modeled separately, three boroughs
-showed statistically significant increases: Manhattan, Brooklyn, and
-Staten Island. Estimates for Queens (a roughly 1% increase) and the
-Bronx (a roughly 2% decrease) were small, and their confidence intervals
-included zero.</p>
+<p>In the pooled borough analysis, estimated daily rail ridership was
+2.6% higher in 2026 than in 2025 after adjustment for borough, day of
+week, and month (95% CI 0.7% to 4.6%, p = 0.008). The analysis includes
+Staten Island Railway. In separate borough models, Manhattan, Brooklyn,
+and Staten Island showed statistically significant increases. The
+estimates for Queens (about a 1% increase) and the Bronx (about a 2%
+decrease) were small, and both confidence intervals included zero.</p>
 </div>
 <div id="parks-inspection-program-3" class="section level2">
 <h2>Parks Inspection Program</h2>
@@ -1544,15 +1553,17 @@ declined during the summer relative to 2025, the simultaneous
 contraction in employment and labor force size in August and September
 indicates that lower unemployment does not necessarily reflect greater
 job opportunities.</p>
-<p>Several economic initiatives introduced in 2026 provide context for
-these trends, including the $80 million NYC Future Fund launched in
-March, the removal of municipal hiring restrictions in May, and the OPEN
-for Small Business reforms announced in July. According to the NYC
-Comptroller, the city’s full-time municipal workforce increased by 3,815
-employees between May and September. While these initiatives were
-intended to support business growth and employment opportunities, their
-contribution to the observed summer reductions in unemployment remains
-uncertain.</p>
+<p>In March 2026, the city launched the <a
+href="https://www.nyc.gov/mayors-office/news/2026/03/mayor-mamdani-launches--80m-nyc-future-fund--expanding-affordabl">$80
+million NYC Future Fund</a> to expand access to small-business
+financing. In May, the city lifted its 2-for-1 municipal hiring freeze.
+The <a
+href="https://comptroller.nyc.gov/newsroom/newsletter/new-york-by-the-numbers-monthly-economic-and-fiscal-outlook-no-118-oct-2026/">NYC
+Comptroller</a> reported a net increase of 3,815 full-time city
+employees from May through September. In July, the city announced its <a
+href="https://www.nyc.gov/site/dca/news/052-26/mayor-mamdani-open-small-business-50-reforms-slash-red-tape-increase">OPEN
+for Small Business reforms</a>. The contribution of these initiatives to
+the summer decline in unemployment remains uncertain.</p>
 <p>Our analysis is limited by the short observation period, citywide
 aggregation, and potential influences of seasonal patterns and broader
 economic conditions. Without a control group or adjustment for
@@ -1563,21 +1574,11 @@ evaluate policy impacts.</p>
 </div>
 <div id="housing-maintenance-code-violations-3" class="section level2">
 <h2>Housing Maintenance Code Violations</h2>
-<p>While the overall changes to the number of housing code violations
-per borough were negligible, we were able to identify patterns in our
-data that suggest that Mamdani’s time as mayor has subtly increased the
-number of code violation, especially when considering rent-impairing
-code violations. Since Mamdani’s policies targeted freezing low-rent
-apartments and ensuring that they were in proper living condition, which
-protects the renters, there is a possibility that violations that had
-landlords had not previously been considered not rent-impairing had
-changed status.</p>
-<p>Seeing similar changes when stratifying by class further empowers our
-evidence that Mamdani’s time as mayor has increased the number of code
-violations across classes as well. However, this doesn’t strictly mean
-that the absolute number of code violations observed increased, but
-rather could be the number of recognized code violations and renter
-empowerment that caused the slight rise.</p>
+<p>The share of recorded violations flagged as rent-impairing increased
+in all five boroughs. Recorded counts also increased in most borough and
+violation-class combinations. Changes in housing conditions, reporting,
+inspection activity, or enforcement could contribute to these patterns.
+The available records leave the role of each factor uncertain.</p>
 <p>The limitations of this dataset and analysis is that there are many
 different confounders that can impact our data, most obvious would be
 weather. Since our data doesn’t include any weather tracking statistics,
@@ -1597,37 +1598,39 @@ consistent with a possible administrative reclassification. The records
 alone cannot confirm whether the labels changed or what caused the
 change. The borough sensitivity comparison shows that the geographic
 pattern was still present after removing Water Maintenance.</p>
-<p>The analysis covers 13 selected categories, and 311 counts depend on
-residents’ willingness and ability to report issues and on how agencies
-record them. Multiple requests can also refer to the same incident or
-location, which may violate the chi-square test’s independence
-assumption. With nearly 1.8 million requests, the test can detect modest
-differences, so we interpreted the p-value alongside Cramér’s V and the
-category-level patterns. The comparison describes changes in reported
-concerns during the two study periods and cannot establish the effect of
-the mayoral administration.</p>
+<p>Our analysis covers 13 selected complaint types. Request counts can
+reflect residents’ willingness and ability to report issues and how
+agencies classify them. <a
+href="https://cs.nyu.edu/~neill/papers/AOAS2003.pdf">Boxer et
+al. (2025)</a> documented underreporting in NYC 311 complaints about
+heating and hot water. Multiple requests can also refer to the same
+incident or location, which may violate the chi-square test’s
+independence assumption. With nearly 1.8 million requests, the test can
+detect modest differences, so we interpreted the p-value alongside
+Cramér’s V and the category-level patterns. The comparison describes
+changes in reported concerns during the two study periods and cannot
+establish the effect of the mayoral administration.</p>
 </div>
 <div id="mta-ridership-4" class="section level2">
 <h2>MTA Ridership</h2>
-<p>Subway ridership grew modestly across New York City, but the growth
-was uneven when parsed into boroughs. Manhattan, Brooklyn, and Staten
-Island had significant increases, while the Bronx and decline seen in
-our exploratory analysis, along with the small increase from Queens,
-could not be distinguished from no change after adjustment. Staten
-Island’s large estimate and wide confidence interval reflected its
-relatively small and more variable daily ridership.</p>
-<p>Several points in the data collection processes may affect these
-comparisons. Bus ridership is estimated largely from fare payments, so
-changes in fare collection could affect bus ridership counts
-independently of how many people actually rode. The switch from
-MetroCard to OMNY may also have affected fare class counts — some of the
-growth among Fair Fares users and seniors may reflect riders being
-classified more accurately rather than representing new trips. Comparing
-these results with Fair Fares enrollment data could help separate the
-two. Finally, borough-level ridership includes all modes in the hourly
-dataset; for example, ridership data for the Staten Island borough comes
-from the Staten Island Railway due to the fact that Staten Island has no
-NYC subway system lines.</p>
+<p>Estimated daily rail ridership, including Staten Island Railway,
+increased modestly across the five boroughs combined. In the
+borough-specific models, Manhattan, Brooklyn, and Staten Island showed
+statistically significant increases. The Bronx and Queens estimates were
+inconclusive after adjustment. Staten Island’s large estimate and wide
+confidence interval reflected its relatively small and more variable
+daily ridership.</p>
+<p>The <a href="https://data.ny.gov/d/sayj-mze2">MTA daily series</a>
+reports estimated bus ridership. Changes in how riders paid during the
+MetroCard-to-OMNY transition may also have affected how trips were
+assigned to fare categories. The increases recorded for Fair Fares users
+and seniors should be interpreted in light of that possibility. Our
+borough analysis groups the hourly data by station borough without
+filtering by transit mode. The borough totals therefore include Staten
+Island Railway, which the <a
+href="https://stage.osc.ny.gov/reports/osdc/subway-recovery-tracker">New
+York State Comptroller’s subway tracker</a> excludes from its
+subway-only analysis.</p>
 <p>Our regression models treat each day as an independent observation,
 even though ridership on one day is closely tied to ridership on nearby
 days. As a result, the true uncertainty around our estimates is likely
@@ -1641,23 +1644,28 @@ the mayoral administration itself caused any of these changes.</p>
 <h2>Parks Inspection Program</h2>
 <p>The small change in overall park ratings masked declines in several
 features, including fences and paved surfaces. On August 24, 2026, the
-Mamdani administration launched Renew Crew to make targeted repairs at
-playgrounds and other recreation sites. By December 2, the city reported
-that the crew had completed work at five playgrounds, one in each
-borough, and planned to take on up to 30 projects annually. Because the
-work includes repairs to play equipment, fences, and safety surfaces,
-those features are where we would expect improvements to appear first at
-participating sites.</p>
-<p>The administration also announced investments with longer timelines.
-In March, it committed $50 million to reconstruct 10 parks in
-underserved neighborhoods through the existing Community Parks
-Initiative. In December, it reported that five accessible park restrooms
-were under construction, with openings expected in early 2027. The
-2027–2031 Streets Plan, unveiled December 1, also calls for 250 car-free
-School Streets over five years. As these projects are completed, park
-inspections can track conditions at renovated sites, while opening dates
-and location data can show where residents gained access to new
-amenities and public spaces.</p>
+city <a
+href="https://www.nyc.gov/mayors-office/news/2026/08/transcript-_mayor-mamdani-launches--renew-crew--to-bring-faster-">launched
+Renew Crew</a> to make targeted repairs at playgrounds and other
+recreation sites. On December 2, the city <a
+href="https://www.nyc.gov/mayors-office/news/2026/12/mayor-mamdani-s-renew-crew-repairs-and-refreshes-playgrounds-acr">reported
+completing five playground projects</a>, one in each borough, and said
+it planned to take on up to 30 projects annually. The repairs included
+play equipment, fences, and safety surfaces. Future inspections at those
+sites could show whether ratings for the repaired features improve.</p>
+<p>In March, the city <a
+href="https://www.nyc.gov/mayors-office/news/2026/03/mayor-mamdani-announces--50-million-capital-investment-to-recons">committed
+$50 million to reconstruct 10 parks</a> in underserved neighborhoods
+through the Community Parks Initiative. In December, the city <a
+href="https://www.nyc.gov/mayors-office/news/2026/12/mayor-mamdani-announces-construction-underway-on-five-new-public">reported
+that five accessible park restrooms were under construction</a>, with
+the first openings expected in early 2027. The <a
+href="https://www.nyc.gov/mayors-office/news/2026/12/around-the-world-in-6-300-miles--mayor-mamdani-unveils-five-year">2027–2031
+NYC Streets Plan</a>, unveiled December 1, calls for 250 car-free School
+Streets over five years. As these projects are completed, inspection
+ratings can help track conditions at renovated parks, and opening dates
+and locations can show where residents gained new amenities and public
+spaces.</p>
 <p>Our inspection data end on September 30, about five weeks after Renew
 Crew launched. That leaves little time for repaired sites to be
 inspected again, and a citywide average can obscure changes concentrated
@@ -1684,17 +1692,12 @@ when assessing changes in residents’ economic well-being.</p>
 </div>
 <div id="housing-maintenance-code-violations-4" class="section level2">
 <h2>Housing Maintenance Code Violations</h2>
-<p>In the year before Mamdani took office compared to his first year in
-office, we found that the proportion of rent-impairing housing
-maintenance code violations increased among all borough by 5-10%, which
-was statistically significant (p-value &lt; 0.05) for 4 out of the 5.
-Observing other subgroups like class and larger groups like total
-monthly count per borough, we see the change in the number of code
-violations is inconsistent as the distribution follows similarly between
-the two years. As more focus is placed on renter-landlord equality, we
-can argue that an increase of recognized code violations, especially
-rent-impairing, is an indication of movement towards improved living
-conditions for NYC residents.</p>
+<p>From January 1 through November 15, the share of recorded violations
+flagged as rent-impairing was higher in 2026 than in 2025 in all five
+boroughs. The difference was statistically significant in four boroughs.
+Changes in total violation counts varied by borough and violation class.
+These results describe changes in recorded violations, and whether
+underlying housing conditions changed remains uncertain.</p>
 </div>
 <div id="service-requests-5" class="section level2">
 <h2>311 Service Requests</h2>
@@ -1709,20 +1712,22 @@ matter when comparing 311 records over time.</p>
 </div>
 <div id="mta-ridership-5" class="section level2">
 <h2>MTA Ridership</h2>
-<p>Comparing across January 1 to November 15 in 2025 versus 2026, subway
-ridership in NYC grew, but it was not spread evenly across boroughs.
-Manhattan, Brooklyn, and Staten Island saw significant increases, while
-the Bronx and Queens showed no clear change after adjustment. Observed
-growth among Fair Fares users and seniors may partly reflect more
-accurate fare classification after the switch to OMNY rather than new
-riders, and comparing these results with Fair Fares enrollment data
-could help separate the two. Additionally, our models treat days as
-independent and leave out holidays and major weather events, meaning
-that our confidence intervals are likely too narrow. Since this is an
-observational comparison, overall results describe changes in ridership
-but cannot ultimately prove causation by the Mamdani administration and
-its policy. Future work could account for day-to-day correlation,
-holidays, and weather to give more reliable estimates.</p>
+<p>From January 1 through November 15, estimated daily rail ridership
+was higher in 2026 than in 2025 after adjustment for borough, day of
+week, and month. The analysis includes Staten Island Railway. In
+separate borough models, Manhattan, Brooklyn, and Staten Island showed
+statistically significant increases, while the estimates for the Bronx
+and Queens were inconclusive. Observed growth among Fair Fares users and
+seniors may partly reflect more accurate fare classification after the
+switch to OMNY rather than new riders, and comparing these results with
+Fair Fares enrollment data could help separate the two. Additionally,
+our models treat days as independent and leave out holidays and major
+weather events, meaning that our confidence intervals are likely too
+narrow. Since this is an observational comparison, overall results
+describe changes in ridership but cannot ultimately prove causation by
+the Mamdani administration and its policy. Future work could account for
+day-to-day correlation, holidays, and weather to give more reliable
+estimates.</p>
 </div>
 <div id="parks-inspection-program-5" class="section level2">
 <h2>Parks Inspection Program</h2>
@@ -1737,28 +1742,97 @@ study period.</p>
 </div>
 <div id="references" class="section level1">
 <h1>References</h1>
-<p>NYC Open Data. <em>311 Service Requests from 2020 to Present</em>. <a
-href="https://data.cityofnewyork.us/d/erm2-nwe9">Dataset</a>.</p>
+<div id="datasets" class="section level2">
+<h2>Datasets</h2>
+<p>Metropolitan Transportation Authority. (n.d.). <a
+href="https://data.ny.gov/d/sayj-mze2"><em>MTA Daily Ridership and
+Traffic: Beginning 2020</em></a> [Data set]. New York State Open
+Data.</p>
+<p>Metropolitan Transportation Authority. (n.d.). <a
+href="https://data.ny.gov/d/5wq4-mkjj"><em>MTA Subway Hourly Ridership:
+Beginning 2025</em></a> [Data set]. New York State Open Data.</p>
+<p>New York State Department of Labor. (n.d.). <a
+href="https://dol.ny.gov/local-area-unemployment-statistics"><em>Local
+Area Unemployment Statistics</em></a> [Data dashboard]. Monthly New York
+City series without seasonal adjustment.</p>
+<p>NYC Department of Housing Preservation and Development. (n.d.). <a
+href="https://data.cityofnewyork.us/d/wvxf-dwi5"><em>Housing Maintenance
+Code Violations</em></a> [Data set]. NYC Open Data.</p>
+<p>NYC Department of Parks and Recreation. (n.d.). <a
+href="https://data.cityofnewyork.us/d/buk3-3qpr"><em>Parks Inspection
+Program – All Sites (MAPPED)</em></a> [Data set]. NYC Open Data.</p>
+<p>NYC Department of Parks and Recreation. (n.d.). <a
+href="https://data.cityofnewyork.us/d/5mma-5n3h"><em>Parks Inspection
+Program – Feature Ratings</em></a> [Data set]. NYC Open Data.</p>
+<p>NYC Department of Parks and Recreation. (n.d.). <a
+href="https://data.cityofnewyork.us/d/yg3y-7juh"><em>Parks Inspection
+Program – Inspections</em></a> [Data set]. NYC Open Data.</p>
+<p>NYC Open Data. (n.d.). <a
+href="https://data.cityofnewyork.us/d/erm2-nwe9"><em>311 Service
+Requests from 2020 to Present</em></a> [Data set].</p>
+</div>
+<div id="supporting-sources" class="section level2">
+<h2>Supporting sources</h2>
+<p>Boxer, K. S., Hong, B., Kontokosta, C. E., &amp; Neill, D. B. (2025).
+<a href="https://cs.nyu.edu/~neill/papers/AOAS2003.pdf">Estimating
+reporting bias in 311 complaint data</a>. <em>The Annals of Applied
+Statistics, 19</em>(2), 1691–1713. DOI 10.1214/24-AOAS2003.</p>
+<p>New York Multiple Dwelling Law § 302-a. (n.d.). <a
+href="https://www.nysenate.gov/legislation/laws/MDW/302-A"><em>Abatement
+of rent in the case of serious violations</em></a>.</p>
+<p>New York State Office of the State Comptroller. (n.d.). <a
+href="https://stage.osc.ny.gov/reports/osdc/subway-recovery-tracker"><em>Subway
+Recovery Tracker</em></a> [Methodology].</p>
+<p>NYC Department of Housing Preservation and Development. (n.d.). <a
+href="https://www.nyc.gov/site/hpd/services-and-information/clear-violations.page"><em>Clear
+Violations</em></a>.</p>
+<p>NYC Department of Housing Preservation and Development. (n.d.). <a
+href="https://www.nyc.gov/site/hpd/services-and-information/heat-and-hot-water-information.page"><em>Heat
+and Hot Water Information</em></a>.</p>
+<p>NYC Mayor’s Office. (2026, January 1). <a
+href="https://www.nyc.gov/mayors-office/news/2026/01/mayor-zohran-mamdani-inaugural-address"><em>Mayor
+Zohran Mamdani Inaugural Address</em></a>.</p>
+<p>NYC Mayor’s Office. (2026, March 5). <a
+href="https://www.nyc.gov/mayors-office/news/2026/03/mayor-mamdani-announces--50-million-capital-investment-to-recons"><em>Mayor
+Mamdani announces $50 million to reconstruct 10 parks</em></a>.</p>
 <p>NYC Mayor’s Office. (2026, March 17). <a
-href="https://www.nyc.gov/mayors-office/news/2026/03/mayor-mamdani-launches--80m-nyc-future-fund--expanding-affordabl">Mayor
-Mamdani Launches $80M NYC Future Fund, Expanding Affordable Financing
-for Small Businesses</a>.</p>
-<p>Office of the New York City Comptroller. (2026, October). <a
-href="https://comptroller.nyc.gov/newsroom/newsletter/new-york-by-the-numbers-monthly-economic-and-fiscal-outlook-no-118-oct-2026/">New
-York by the Numbers: Monthly Economic and Fiscal Outlook
-No. 118</a>.</p>
+href="https://www.nyc.gov/mayors-office/news/2026/03/mayor-mamdani-launches--80m-nyc-future-fund--expanding-affordabl"><em>Mayor
+Mamdani launches the $80 million NYC Future Fund</em></a>.</p>
 <p>NYC Mayor’s Office. (2026, July 20). <a
-href="https://www.nyc.gov/site/dca/news/052-26/mayor-mamdani-open-small-business-50-reforms-slash-red-tape-increase">Mayor
-Mamdani Announces OPEN for Small Business</a>.</p>
-<p>New York State Department of Labor. <em>Local Area Unemployment
-Statistics (LAUS)</em>. <a
-href="https://dol.ny.gov/local-area-unemployment-statistics">Dataset</a>.</p>
-<p>New York State Open Data. <em>MTA Daily Ridership and Traffic:
-Beginning 2020</em>. <a
-href="https://data.ny.gov/Transportation/MTA-Daily-Ridership-and-Traffic-Beginning-2020/sayj-mze2/about_data">Dataset</a>.</p>
-<p>New York State Open Data. <em>MTA Subway Hourly Ridership: Beginning
-2025</em>. <a
-href="https://data.ny.gov/Transportation/MTA-Subway-Hourly-Ridership-Beginning-2025/5wq4-mkjj/about_data">Dataset</a>.</p>
+href="https://www.nyc.gov/site/dca/news/052-26/mayor-mamdani-open-small-business-50-reforms-slash-red-tape-increase"><em>Mayor
+Mamdani announces OPEN for Small Business</em></a>.</p>
+<p>NYC Mayor’s Office. (2026, August 24). <a
+href="https://www.nyc.gov/mayors-office/news/2026/08/transcript-_mayor-mamdani-launches--renew-crew--to-bring-faster-"><em>Mayor
+Mamdani launches Renew Crew</em></a> [Transcript].</p>
+<p>NYC Mayor’s Office. (2026, December 1). <a
+href="https://www.nyc.gov/mayors-office/news/2026/12/around-the-world-in-6-300-miles--mayor-mamdani-unveils-five-year"><em>Mayor
+Mamdani unveils the 2027–2031 NYC Streets Plan</em></a>.</p>
+<p>NYC Mayor’s Office. (2026, December 2). <a
+href="https://www.nyc.gov/mayors-office/news/2026/12/mayor-mamdani-s-renew-crew-repairs-and-refreshes-playgrounds-acr"><em>Renew
+Crew completes first-season playground repairs across all five
+boroughs</em></a>.</p>
+<p>NYC Mayor’s Office. (2026, December 7). <a
+href="https://www.nyc.gov/mayors-office/news/2026/12/mayor-mamdani-announces-construction-underway-on-five-new-public"><em>Construction
+underway on five new public restrooms in city parks</em></a>.</p>
+<p>NYC Open Data. (n.d.). <a
+href="https://www.nyc.gov/opendata/news/all-news/311-Service-Requests-Updates"><em>311
+Service Requests Updates</em></a>.</p>
+<p>NYC Rent Guidelines Board. (2026, July 24). <a
+href="https://www.nyc.gov/assets/dcas/downloads/pdf/cityrecord/2026/cityrecord-07-24-26.pdf#page=11"><em>Apartment
+Order No. 58</em></a>. <em>The City Record</em>.</p>
+<p>NYC311. (n.d.). <a
+href="https://portal.311.nyc.gov/article/?kanumber=KA-01014"><em>Buses
+and Subways</em></a>.</p>
+<p>Office of the New York City Comptroller. (2026, October). <a
+href="https://comptroller.nyc.gov/newsroom/newsletter/new-york-by-the-numbers-monthly-economic-and-fiscal-outlook-no-118-oct-2026/"><em>New
+York by the Numbers: Monthly Economic and Fiscal Outlook
+No. 118</em></a>.</p>
+<p>OMNY. (n.d.). <a href="https://omny.info/fares"><em>Weekly Fare
+Cap</em></a>.</p>
+<p>U.S. Bureau of Labor Statistics. (2026, January 7). <a
+href="https://www.bls.gov/news.release/archives/laus_01072026.htm"><em>State
+Employment and Unemployment — November 2025</em></a>.</p>
+</div>
 </div>
 
 
